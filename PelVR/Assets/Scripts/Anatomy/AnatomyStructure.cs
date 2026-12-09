@@ -13,8 +13,6 @@ namespace PelVR.Anatomy
     [DisallowMultipleComponent]
     public class AnatomyStructure : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
-        public enum Highlight { None, Hover, Selected }
-
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         static readonly int ColorId = Shader.PropertyToID("_Color");
 
@@ -25,7 +23,7 @@ namespace PelVR.Anatomy
         readonly List<Collider> colliders = new List<Collider>();
         readonly List<Color> baseColors = new List<Color>();
         MaterialPropertyBlock block;
-        Highlight highlight;
+        Color currentTint = Color.clear;
         bool visible = true;
 
         public string Id => AnatomyDatabase.NormalizeId(structureId);
@@ -63,7 +61,7 @@ namespace PelVR.Anatomy
         public void OnPointerClick(PointerEventData eventData)
         {
             if (eventData.button != PointerEventData.InputButton.Left) return;
-            AnatomySelection.Instance?.ToggleSelect(Id);
+            AnatomySelection.Instance?.Click(Id);
         }
 
         public void SetVisible(bool show)
@@ -73,19 +71,19 @@ namespace PelVR.Anatomy
             foreach (var c in colliders) c.enabled = show;
         }
 
-        public void SetHighlight(Highlight state, Color hoverTint, Color selectedTint)
+        /// <summary>Blends the renderers towards tint.rgb by tint.a (0 = original colours).</summary>
+        public void SetTint(Color tint)
         {
-            if (state == highlight || block == null) return;
-            highlight = state;
+            if (block == null || tint == currentTint) return;
+            currentTint = tint;
             for (int i = 0; i < renderers.Count; i++)
             {
                 var r = renderers[i];
-                if (state == Highlight.None)
+                if (tint.a <= 0f)
                 {
                     r.SetPropertyBlock(null);
                     continue;
                 }
-                Color tint = state == Highlight.Selected ? selectedTint : hoverTint;
                 Color c = Color.Lerp(baseColors[i], tint, tint.a);
                 c.a = baseColors[i].a;
                 r.GetPropertyBlock(block);

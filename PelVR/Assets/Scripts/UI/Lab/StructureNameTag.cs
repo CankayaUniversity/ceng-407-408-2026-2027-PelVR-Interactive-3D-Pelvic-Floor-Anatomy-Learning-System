@@ -17,6 +17,12 @@ namespace PelVR.UI
 
         string shownId = string.Empty;
 
+        /// <summary>Hides names while the student must find a structure on their own.</summary>
+        public static bool Suppressed { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Suppressed = false;
+
         public void Configure(TMP_Text text, CanvasGroup canvasGroup)
         {
             label = text;
@@ -30,7 +36,7 @@ namespace PelVR.UI
         void LateUpdate()
         {
             var selection = AnatomySelection.Instance;
-            string id = selection == null ? string.Empty
+            string id = selection == null || Suppressed ? string.Empty
                 : !string.IsNullOrEmpty(selection.HoveredId) ? selection.HoveredId
                 : selection.SelectedId;
 

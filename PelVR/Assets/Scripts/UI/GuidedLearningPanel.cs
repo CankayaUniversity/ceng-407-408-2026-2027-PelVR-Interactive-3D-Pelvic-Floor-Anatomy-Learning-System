@@ -1,3 +1,4 @@
+using PelVR.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -89,18 +90,19 @@ namespace PelVR
             var step = sequence.steps[index];
             int total = sequence.steps.Length;
 
-            titleText.text = step.Title(lang);
-            if (latinText) latinText.text = string.IsNullOrEmpty(step.titleLatin) ? "" : step.titleLatin;
-            bodyText.text = step.Body(lang);
+            // Falls back to the anatomy database for Portuguese and for steps still marked "[Fill from ...]".
+            titleText.text = LearningStepText.Title(step, lang);
+            if (latinText) latinText.text = LearningStepText.Latin(step);
+            bodyText.text = LearningStepText.Body(step, lang);
 
             if (stepIndicator)
-                stepIndicator.text = lang == Lang.TR ? $"Adým {index + 1} / {total}" : $"Step {index + 1} of {total}";
+                stepIndicator.text = string.Format(LabStrings.Get("guided.step", lang), index + 1, total);
             if (progressBar) progressBar.value = (index + 1f) / total;
 
             backButton.interactable = index > 0;
             bool last = index == total - 1;
             if (nextButtonLabel)
-                nextButtonLabel.text = last ? (lang == Lang.TR ? "Bitir" : "Finish") : (lang == Lang.TR ? "Ýleri" : "Next");
+                nextButtonLabel.text = LabStrings.Get(last ? "guided.finish" : "guided.next", lang);
             if (languageButtonLabel) languageButtonLabel.text = lang == Lang.TR ? "EN" : "TR";
         }
     }

@@ -25,7 +25,7 @@ namespace PelVR.UI.Editor
         const string SeedPath = "Assets/Scripts/Editor/Anatomy/anatomy_content_seed.json";
         const string ContentDir = "Assets/Data/Anatomy";
         const string DatabasePath = "Assets/Resources/PelVR/AnatomyDatabase.asset";
-        const string ModelPrefabPath = "Assets/Prefabs/Anatomy/PelVR_PelvisPlaceholder.prefab";
+        internal const string ModelPrefabPath = "Assets/Prefabs/Anatomy/PelVR_PelvisPlaceholder.prefab";
         const string LabRootName = "PelVR_Lab";
         static readonly string[] LegacyRoots = { "XR Origin (VR)", "Canvas", "EventSystem" };
 
@@ -139,6 +139,7 @@ namespace PelVR.UI.Editor
             Under(systems, lab.transform);
             systems.AddComponent<AnatomySelection>();
             systems.AddComponent<AnatomyLayerController>();
+            systems.AddComponent<AnatomyPlacement>().Configure(LearningBuilder.TargetMaterial());
 
             var model = LobbyBuilder.Prefab(ModelPrefabPath, null, "AnatomyModel");
             Under(model, lab.transform);
@@ -146,7 +147,8 @@ namespace PelVR.UI.Editor
             var viewer = model.GetComponent<AnatomyModelViewer>();
 
             BuildNameTag(lab.transform);
-            BuildControlsPanel(lab.transform, viewer);
+            var guided = LearningBuilder.BuildGuidedPanel(lab.transform, systems);
+            BuildControlsPanel(lab.transform, viewer, guided);
             var info = BuildInfoPanel(lab.transform);
             systems.AddComponent<AnatomyInfoPanel>().Configure(info.panel, info.latin, info.tr, info.en, info.pt, info.la,
                 info.location, info.function, info.clinical, info.sections, info.missing, info.draft, info.scroll);
@@ -259,7 +261,7 @@ namespace PelVR.UI.Editor
                 LobbyBuilder.LitMaterial("PelVR_Floor_1C2638", new Color(0.11f, 0.15f, 0.22f), 0.25f);
         }
 
-        static void BuildNameTag(Transform lab)
+        internal static void BuildNameTag(Transform lab)
         {
             var theme = Theme;
             var tag = UIKitBuilder.NewUI("StructureNameTag", lab);
@@ -287,7 +289,7 @@ namespace PelVR.UI.Editor
             tag.AddComponent<StructureNameTag>().Configure(label, group);
         }
 
-        static void BuildControlsPanel(Transform lab, AnatomyModelViewer viewer)
+        static void BuildControlsPanel(Transform lab, AnatomyModelViewer viewer, UIPanel guidedPanel)
         {
             var panel = LobbyBuilder.ScenePanel("Lab_Controls", "Anatomy Laboratory", new Vector2(940f, 790f), -52f, 1.05f, -0.16f);
             Under(panel, lab);
@@ -337,7 +339,14 @@ namespace PelVR.UI.Editor
             LobbyBuilder.SetWidth(dropdown, 260f);
             dropdown.AddComponent<LanguageDropdown>();
 
-            var ai = LobbyBuilder.Prefab(UIKitBuilder.PrimaryButtonPath, content, "AskAI");
+            var actions = LobbyBuilder.Row(content, "Actions");
+            var actionsLayout = actions.GetComponent<HorizontalLayoutGroup>();
+            actionsLayout.spacing = 16f;
+            actionsLayout.childForceExpandWidth = true;
+            var guided = LobbyBuilder.Prefab(UIKitBuilder.PrimaryButtonPath, actions, "GuidedLearning");
+            Localized(guided.transform.Find("Label").GetComponent<TMP_Text>(), "lab.guided");
+            guided.AddComponent<PanelButton>().Configure(PanelButton.PanelAction.Toggle, guidedPanel);
+            var ai = LobbyBuilder.Prefab(UIKitBuilder.SecondaryButtonPath, actions, "AskAI");
             Localized(ai.transform.Find("Label").GetComponent<TMP_Text>(), "lab.askai");
             ai.AddComponent<RoomButton>().Room = Room.AIQARoom;
         }
@@ -398,7 +407,7 @@ namespace PelVR.UI.Editor
 
         // ------------------------------------------------------------------ small builders
 
-        static Transform Column(Transform parent, string name)
+        internal static Transform Column(Transform parent, string name)
         {
             var column = LobbyBuilder.Stack(parent, name);
             column.GetComponent<VerticalLayoutGroup>().spacing = 14f;
@@ -408,14 +417,14 @@ namespace PelVR.UI.Editor
             return column;
         }
 
-        static void Section(Transform parent, string key)
+        internal static void Section(Transform parent, string key)
         {
             var label = LobbyBuilder.Text(parent, "", TextStyle.Caption, ThemeColor.AccentSoft);
             label.fontStyle = FontStyles.Bold | FontStyles.UpperCase;
             Localized(label, key);
         }
 
-        static void ControlRow(Transform parent, string name, string key, AnatomyModelViewer viewer,
+        internal static void ControlRow(Transform parent, string name, string key, AnatomyModelViewer viewer,
             params (string glyph, ModelControlButton.ModelAction action)[] buttons)
         {
             var row = LobbyBuilder.Row(parent, name);
@@ -470,11 +479,11 @@ namespace PelVR.UI.Editor
             return label;
         }
 
-        static void Localized(TMP_Text text, string key) => text.gameObject.AddComponent<LocalizedLabel>().Configure(key);
+        internal static void Localized(TMP_Text text, string key) => text.gameObject.AddComponent<LocalizedLabel>().Configure(key);
 
-        static void Under(GameObject go, Transform parent) => go.transform.SetParent(parent, true);
+        internal static void Under(GameObject go, Transform parent) => go.transform.SetParent(parent, true);
 
-        static void EnsurePhysicsRaycasterOnUISystems()
+        internal static void EnsurePhysicsRaycasterOnUISystems()
         {
             var contents = PrefabUtility.LoadPrefabContents(XRSetupBuilder.UISystemsPrefabPath);
             if (contents.GetComponent<TrackedDevicePhysicsRaycaster>() == null)

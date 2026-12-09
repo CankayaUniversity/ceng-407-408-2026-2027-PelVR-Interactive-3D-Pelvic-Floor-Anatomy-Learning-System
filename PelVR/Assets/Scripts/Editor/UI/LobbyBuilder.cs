@@ -23,7 +23,7 @@ namespace PelVR.UI.Editor
         public const string NavBarPrefabPath = "Assets/Prefabs/UI/PelVR_RoomNavBar.prefab";
         internal const string MaterialDir = "Assets/Art/Materials";
         const string LobbyScenePath = "Assets/Scenes/Lobby.unity";
-        const string AssessmentScenePath = "Assets/Scenes/AssessmentRoom.unity";
+        internal const string AssessmentScenePath = "Assets/Scenes/AssessmentRoom.unity";
         const string AIScenePath = "Assets/Scenes/AIQARoom.unity";
         internal const string AnatomyScenePath = "Assets/Scenes/AnatomyLearning.unity";
         internal const float EyeHeight = 1.6f;
@@ -56,9 +56,7 @@ namespace PelVR.UI.Editor
             if (AssetDatabase.LoadAssetAtPath<GameObject>(KeyboardPrefabPath) == null) BuildRoomPrefabs();
 
             if (overwriteLobby || !File.Exists(LobbyScenePath)) BuildLobbyScene();
-            if (!File.Exists(AssessmentScenePath))
-                BuildRoomScene(AssessmentScenePath, "Assessment Room",
-                    "The assessment interface is being built. Use the bar below to return to the lobby or open settings.");
+            if (!File.Exists(AssessmentScenePath)) LearningBuilder.BuildAssessmentRoom();
             if (!File.Exists(AIScenePath))
                 BuildRoomScene(AIScenePath, "AI Q&A Room",
                     "The AI assistant is being built and is not connected to a server yet. Use the bar below to return to the lobby.");
