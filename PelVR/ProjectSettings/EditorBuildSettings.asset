@@ -6,7 +6,22 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Lobby.unity
+    guid: bf19d3af5e6143749995e46f8698f693
+  - enabled: 1
+    path: Assets/Scenes/AnatomyLearning.unity
+    guid: 0a9b1af0ee7cddc4598a74cbf1b0ea2d
+  - enabled: 1
+    path: Assets/Scenes/AssessmentRoom.unity
+    guid: f6b1a3f56bff5454dba10a01eafd28cb
+  - enabled: 1
+    path: Assets/Scenes/AIQARoom.unity
+    guid: be185237398a8b0458d381ba4a0ee705
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: d2ad300377e3b014993557dc9331190b, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 387cfe735fb2d034e806ede83efc19ad, type: 2}

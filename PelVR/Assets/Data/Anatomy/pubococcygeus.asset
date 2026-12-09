@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: pubococcygeus
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: pubococcygeus
+  layer: pelvic_floor
+  displayName:
+    tr: "Pubokoksigeus kas\u0131"
+    en: Pubococcygeus
+    pt: "M\xFAsculo pubococc\xEDgeo"
+  latinName: M. pubococcygeus
+  location:
+    tr: "Levator aninin bir par\xE7as\u0131d\u0131r. Pubis g\xF6vdesinin arkas\u0131ndan ba\u015Flar; \xFCretra, vajina ve rektumun yan\u0131ndan geriye do\u011Fru anokoksigeal cisme ve koksikse uzan\u0131r."
+    en: Part of the levator ani. It runs from the back of the pubic body backwards, beside the urethra, vagina and rectum, to the anococcygeal body and coccyx.
+    pt: "Parte do levantador do \xE2nus. Vai da face posterior do corpo do p\xFAbis para tr\xE1s, ao lado da uretra, da vagina e do reto, at\xE9 o corpo anococc\xEDgeo e o c\xF3ccix."
+  function:
+    tr: "Pelvik organlar\u0131 destekler; idrar ve gaita kontinans\u0131n\u0131n sa\u011Flanmas\u0131na yard\u0131mc\u0131 olur. Baz\u0131 lifleri \xFCretra, vajina ve perineal cisme tutunur."
+    en: Supports the pelvic organs and helps keep urinary and faecal continence. Some fibres attach to the urethra, vagina and perineal body.
+    pt: "Sustenta os \xF3rg\xE3os p\xE9lvicos e ajuda a manter a contin\xEAncia urin\xE1ria e fecal. Algumas fibras se inserem na uretra, na vagina e no corpo perineal."
+  clinicalRelevance:
+    tr: "Vajinal do\u011Fum s\u0131ras\u0131nda a\u015F\u0131r\u0131 gerilebilir veya y\u0131rt\u0131labilir; bu durum prolapsus ve inkontinansa katk\u0131da bulunur. Pelvik taban kas e\u011Fitimi bu kas\u0131 hedefler."
+    en: It can be overstretched or torn during vaginal birth, which contributes to prolapse and incontinence. Pelvic floor muscle training targets it.
+    pt: "Pode ser distendido em excesso ou lesionado durante o parto vaginal, contribuindo para prolapso e incontin\xEAncia. O treinamento dos m\xFAsculos do assoalho p\xE9lvico atua sobre ele."
+  status: 0
+  source: Starter draft written during UI development. Check against the ESEP course material, then set Status to Reviewed.

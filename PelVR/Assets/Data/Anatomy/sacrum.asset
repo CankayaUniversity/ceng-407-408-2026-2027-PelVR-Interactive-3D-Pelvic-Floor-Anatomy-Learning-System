@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: sacrum
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: sacrum
+  layer: bones
+  displayName:
+    tr: Sakrum
+    en: Sacrum
+    pt: Sacro
+  latinName: Os sacrum
+  location:
+    tr: "Be\u015F omurun kayna\u015Fmas\u0131yla olu\u015Fan \xFC\xE7gen bi\xE7imli kemiktir; pelvisin arkas\u0131nda iki kal\xE7a kemi\u011Fi aras\u0131na yerle\u015Fir."
+    en: Triangular bone made of five fused vertebrae, wedged between the two hip bones at the back of the pelvis.
+    pt: "Osso triangular formado por cinco v\xE9rtebras fundidas, encaixado entre os dois ossos do quadril na parte posterior da pelve."
+  function:
+    tr: "\xDCst v\xFCcudun a\u011F\u0131rl\u0131\u011F\u0131n\u0131 sakroiliak eklemler arac\u0131l\u0131\u011F\u0131yla pelvise iletir ve pelvis bo\u015Flu\u011Funun arka duvar\u0131n\u0131 olu\u015Fturur."
+    en: Transmits the weight of the upper body to the pelvis through the sacroiliac joints and forms the back wall of the pelvic cavity.
+    pt: "Transmite o peso da parte superior do corpo \xE0 pelve atrav\xE9s das articula\xE7\xF5es sacroil\xEDacas e forma a parede posterior da cavidade p\xE9lvica."
+  clinicalRelevance:
+    tr: "Promontorium, obstetrik konjugat\u0131n arka i\u015Faret noktas\u0131d\u0131r. Sakral foramenlerden pelvik taban\u0131 innerve eden S2\u2013S4 sinir k\xF6kleri ge\xE7er."
+    en: "The sacral promontory is the back landmark of the obstetric conjugate. The sacral foramina carry the S2\u2013S4 nerve roots that supply the pelvic floor."
+    pt: "O promont\xF3rio sacral \xE9 o ponto de refer\xEAncia posterior da conjugata obst\xE9trica. Os forames sacrais d\xE3o passagem \xE0s ra\xEDzes nervosas S2\u2013S4 que inervam o assoalho p\xE9lvico."
+  status: 0
+  source: Starter draft written during UI development. Check against the ESEP course material, then set Status to Reviewed.

@@ -1,0 +1,219 @@
+{
+  "note": "Starter content for the Anatomy Laboratory, used once to create the structure assets in Assets/Data/Anatomy. Edit the assets, not this file. All entries are drafts written during UI development and must be checked against the course (ESEP) material before being marked Reviewed.",
+  "layers": [
+    { "id": "bones", "tr": "Kemikler", "en": "Bones", "pt": "Ossos" },
+    { "id": "joints", "tr": "Eklemler", "en": "Joints", "pt": "Articulações" },
+    { "id": "pelvic_floor", "tr": "Pelvik taban kasları", "en": "Pelvic floor muscles", "pt": "Músculos do assoalho pélvico" }
+  ],
+  "structures": [
+    {
+      "id": "ilium", "layer": "bones", "latin": "Os ilium",
+      "name": { "tr": "İlium", "en": "Ilium", "pt": "Ílio" },
+      "location": {
+        "tr": "Kalça kemiğinin büyük, yelpaze biçimli üst bölümüdür. Kanadı (ala) büyük pelvisin yan duvarını oluşturur ve yukarıda krista iliaka ile sonlanır.",
+        "en": "The large, fan-shaped upper part of the hip bone. Its wing (ala) forms the side wall of the greater pelvis and ends above in the iliac crest.",
+        "pt": "A parte superior, grande e em forma de leque, do osso do quadril. Sua asa forma a parede lateral da pelve maior e termina superiormente na crista ilíaca."
+      },
+      "function": {
+        "tr": "Vücut ağırlığını sakrumdan kalça eklemlerine iletir; karın duvarı, sırt ve kalça kaslarına tutunma yeri sağlar.",
+        "en": "Transfers body weight from the sacrum to the hip joints and gives attachment to abdominal wall, back and hip muscles.",
+        "pt": "Transmite o peso corporal do sacro para as articulações do quadril e serve de inserção para músculos da parede abdominal, do dorso e do quadril."
+      },
+      "clinical": {
+        "tr": "Krista iliaka kolayca palpe edilebilen bir işaret noktasıdır; kemik iliği örneklemesi ve kemik grefti alınması için sık kullanılır.",
+        "en": "The iliac crest is an easily palpable landmark and a common site for bone marrow sampling and bone graft harvesting.",
+        "pt": "A crista ilíaca é um ponto de referência facilmente palpável e um local comum para coleta de medula óssea e de enxerto ósseo."
+      }
+    },
+    {
+      "id": "ischium", "layer": "bones", "latin": "Os ischii",
+      "name": { "tr": "İskium", "en": "Ischium", "pt": "Ísquio" },
+      "location": {
+        "tr": "Kalça kemiğinin asetabulumun altında kalan alt-arka bölümüdür. Spina iskiadika ve tuber iskiadikumu içerir.",
+        "en": "The lower, back part of the hip bone, below the acetabulum. It includes the ischial spine and the ischial tuberosity.",
+        "pt": "A parte inferior e posterior do osso do quadril, abaixo do acetábulo. Inclui a espinha isquiática e a tuberosidade isquiática."
+      },
+      "function": {
+        "tr": "Otururken vücut ağırlığını taşır (tuber iskiadikum). Spina iskiadika, sakrospinöz bağa ve koksigeus kasına tutunma yeri sağlar.",
+        "en": "Bears body weight when sitting (ischial tuberosity). The ischial spine anchors the sacrospinous ligament and the coccygeus muscle.",
+        "pt": "Suporta o peso corporal na posição sentada (tuberosidade isquiática). A espinha isquiática ancora o ligamento sacroespinal e o músculo coccígeo."
+      },
+      "clinical": {
+        "tr": "Spina iskiadikalar doğum sırasında fetüsün inişini (station) değerlendirmede referans alınır; pudendal sinir hemen arkalarından geçer (pudendal blok bölgesi).",
+        "en": "The ischial spines are the reference for fetal station during labour, and the pudendal nerve passes just behind them (site of a pudendal block).",
+        "pt": "As espinhas isquiáticas são a referência para a altura da apresentação fetal no trabalho de parto, e o nervo pudendo passa logo atrás delas (local do bloqueio pudendo)."
+      }
+    },
+    {
+      "id": "pubis", "layer": "bones", "latin": "Os pubis",
+      "name": { "tr": "Pubis", "en": "Pubis", "pt": "Púbis" },
+      "location": {
+        "tr": "Kalça kemiğinin ön-alt bölümüdür. İki pubis kemiği orta hatta simfizis pubiste birleşir.",
+        "en": "The front, lower part of the hip bone. The two pubic bones meet in the midline at the pubic symphysis.",
+        "pt": "A parte anterior e inferior do osso do quadril. Os dois ossos púbicos se unem na linha média, na sínfise púbica."
+      },
+      "function": {
+        "tr": "Pelvik halkayı önden kapatır. Pubis gövdesinin arka yüzü pubokoksigeus ve puborektal kasların başlangıç yeridir.",
+        "en": "Closes the front of the pelvic ring. The back of the pubic body gives origin to the pubococcygeus and puborectalis muscles.",
+        "pt": "Fecha a parte anterior do anel pélvico. A face posterior do corpo do púbis dá origem aos músculos pubococcígeo e puborretal."
+      },
+      "clinical": {
+        "tr": "Pubis ramus kırıkları yaşlılarda düşme sonrası sık görülür. Obstetride subpubik açı pelvis değerlendirmesinin bir parçasıdır.",
+        "en": "Pubic ramus fractures are common in older adults after a fall. In obstetrics the subpubic angle is part of the pelvic assessment.",
+        "pt": "As fraturas dos ramos púbicos são frequentes em idosos após quedas. Em obstetrícia, o ângulo subpúbico faz parte da avaliação da pelve."
+      }
+    },
+    {
+      "id": "sacrum", "layer": "bones", "latin": "Os sacrum",
+      "name": { "tr": "Sakrum", "en": "Sacrum", "pt": "Sacro" },
+      "location": {
+        "tr": "Beş omurun kaynaşmasıyla oluşan üçgen biçimli kemiktir; pelvisin arkasında iki kalça kemiği arasına yerleşir.",
+        "en": "Triangular bone made of five fused vertebrae, wedged between the two hip bones at the back of the pelvis.",
+        "pt": "Osso triangular formado por cinco vértebras fundidas, encaixado entre os dois ossos do quadril na parte posterior da pelve."
+      },
+      "function": {
+        "tr": "Üst vücudun ağırlığını sakroiliak eklemler aracılığıyla pelvise iletir ve pelvis boşluğunun arka duvarını oluşturur.",
+        "en": "Transmits the weight of the upper body to the pelvis through the sacroiliac joints and forms the back wall of the pelvic cavity.",
+        "pt": "Transmite o peso da parte superior do corpo à pelve através das articulações sacroilíacas e forma a parede posterior da cavidade pélvica."
+      },
+      "clinical": {
+        "tr": "Promontorium, obstetrik konjugatın arka işaret noktasıdır. Sakral foramenlerden pelvik tabanı innerve eden S2–S4 sinir kökleri geçer.",
+        "en": "The sacral promontory is the back landmark of the obstetric conjugate. The sacral foramina carry the S2–S4 nerve roots that supply the pelvic floor.",
+        "pt": "O promontório sacral é o ponto de referência posterior da conjugata obstétrica. Os forames sacrais dão passagem às raízes nervosas S2–S4 que inervam o assoalho pélvico."
+      }
+    },
+    {
+      "id": "coccyx", "layer": "bones", "latin": "Os coccygis",
+      "name": { "tr": "Koksiks", "en": "Coccyx", "pt": "Cóccix" },
+      "location": {
+        "tr": "Sakrumun tepesinin altında yer alan, üç ila beş segmentin kaynaşmasıyla oluşan küçük kuyruk sokumu kemiğidir.",
+        "en": "Small tailbone made of three to five fused segments, below the apex of the sacrum.",
+        "pt": "Pequeno osso formado por três a cinco segmentos fundidos, abaixo do ápice do sacro."
+      },
+      "function": {
+        "tr": "Koksigeus ve levator ani kaslarına (anokoksigeal cisim aracılığıyla) ve gluteus maksimusun bir bölümüne tutunma yeri sağlar.",
+        "en": "Anchor for the coccygeus and the levator ani (through the anococcygeal body) and for part of the gluteus maximus.",
+        "pt": "Ponto de ancoragem do músculo coccígeo e do levantador do ânus (através do corpo anococcígeo) e de parte do glúteo máximo."
+      },
+      "clinical": {
+        "tr": "Vajinal doğum sırasında geriye doğru hareket eder. Düşme veya doğuma bağlı yaralanması koksidiniye (otururken ağrı) yol açabilir.",
+        "en": "It moves backwards during vaginal birth. Injury, for example from a fall or a delivery, can cause coccydynia: pain when sitting.",
+        "pt": "Desloca-se para trás durante o parto vaginal. Lesões, por exemplo por queda ou parto, podem causar coccidínia: dor ao sentar."
+      }
+    },
+    {
+      "id": "sacroiliac_joint", "layer": "joints", "latin": "Articulatio sacroiliaca",
+      "name": { "tr": "Sakroiliak eklem", "en": "Sacroiliac joint", "pt": "Articulação sacroilíaca" },
+      "location": {
+        "tr": "Pelvisin arkasında, sakrum ile iliumun aurikuler yüzleri arasında bulunan çift eklemdir.",
+        "en": "Paired joint between the auricular surfaces of the sacrum and the ilium, at the back of the pelvis.",
+        "pt": "Articulação par entre as faces auriculares do sacro e do ílio, na parte posterior da pelve."
+      },
+      "function": {
+        "tr": "Güçlü bağlarla desteklenen çok stabil bir eklemdir. Yükü omurga ile bacaklar arasında aktarır ve yalnızca küçük hareketlere (nutasyon) izin verir.",
+        "en": "A very stable joint held by strong ligaments. It transfers load between the spine and the legs and allows only small movements (nutation).",
+        "pt": "Articulação muito estável, sustentada por ligamentos fortes. Transfere carga entre a coluna e os membros inferiores e permite apenas pequenos movimentos (nutação)."
+      },
+      "clinical": {
+        "tr": "Gebelik hormonları bağlarını gevşetir; bu, doğumda pelvisin genişlemesine yardımcı olur ancak pelvik kuşak ağrısına neden olabilir.",
+        "en": "Pregnancy hormones loosen its ligaments, which helps the pelvis widen for birth but can cause pelvic girdle pain.",
+        "pt": "Os hormônios da gravidez afrouxam seus ligamentos, o que ajuda a pelve a se alargar no parto, mas pode causar dor na cintura pélvica."
+      }
+    },
+    {
+      "id": "pubic_symphysis", "layer": "joints", "latin": "Symphysis pubica",
+      "name": { "tr": "Simfizis pubis", "en": "Pubic symphysis", "pt": "Sínfise púbica" },
+      "location": {
+        "tr": "Pelvisin önünde, iki pubis kemiğinin gövdeleri arasında orta hatta yer alan eklemdir.",
+        "en": "Midline joint between the bodies of the two pubic bones, at the front of the pelvis.",
+        "pt": "Articulação na linha média entre os corpos dos dois ossos púbicos, na parte anterior da pelve."
+      },
+      "function": {
+        "tr": "Fibrokartilaj bir disk içeren kartilajinöz bir eklemdir; pelvik halkayı önden kapatır ve çok az harekete izin verir.",
+        "en": "A cartilaginous joint with a fibrocartilage disc that closes the pelvic ring at the front and allows very little movement.",
+        "pt": "Articulação cartilagínea com um disco de fibrocartilagem que fecha o anel pélvico anteriormente e permite muito pouco movimento."
+      },
+      "clinical": {
+        "tr": "Gebelikte hafifçe genişler. Aşırı ayrılma (simfizis pubis disfonksiyonu) pelvisin önünde ağrıya yol açar.",
+        "en": "It widens slightly in pregnancy. Excessive separation (symphysis pubis dysfunction) causes pain at the front of the pelvis.",
+        "pt": "Alarga-se levemente na gravidez. Uma separação excessiva (disfunção da sínfise púbica) causa dor na parte anterior da pelve."
+      }
+    },
+    {
+      "id": "pubococcygeus", "layer": "pelvic_floor", "latin": "M. pubococcygeus",
+      "name": { "tr": "Pubokoksigeus kası", "en": "Pubococcygeus", "pt": "Músculo pubococcígeo" },
+      "location": {
+        "tr": "Levator aninin bir parçasıdır. Pubis gövdesinin arkasından başlar; üretra, vajina ve rektumun yanından geriye doğru anokoksigeal cisme ve koksikse uzanır.",
+        "en": "Part of the levator ani. It runs from the back of the pubic body backwards, beside the urethra, vagina and rectum, to the anococcygeal body and coccyx.",
+        "pt": "Parte do levantador do ânus. Vai da face posterior do corpo do púbis para trás, ao lado da uretra, da vagina e do reto, até o corpo anococcígeo e o cóccix."
+      },
+      "function": {
+        "tr": "Pelvik organları destekler; idrar ve gaita kontinansının sağlanmasına yardımcı olur. Bazı lifleri üretra, vajina ve perineal cisme tutunur.",
+        "en": "Supports the pelvic organs and helps keep urinary and faecal continence. Some fibres attach to the urethra, vagina and perineal body.",
+        "pt": "Sustenta os órgãos pélvicos e ajuda a manter a continência urinária e fecal. Algumas fibras se inserem na uretra, na vagina e no corpo perineal."
+      },
+      "clinical": {
+        "tr": "Vajinal doğum sırasında aşırı gerilebilir veya yırtılabilir; bu durum prolapsus ve inkontinansa katkıda bulunur. Pelvik taban kas eğitimi bu kası hedefler.",
+        "en": "It can be overstretched or torn during vaginal birth, which contributes to prolapse and incontinence. Pelvic floor muscle training targets it.",
+        "pt": "Pode ser distendido em excesso ou lesionado durante o parto vaginal, contribuindo para prolapso e incontinência. O treinamento dos músculos do assoalho pélvico atua sobre ele."
+      }
+    },
+    {
+      "id": "puborectalis", "layer": "pelvic_floor", "latin": "M. puborectalis",
+      "name": { "tr": "Puborektal kas", "en": "Puborectalis", "pt": "Músculo puborretal" },
+      "location": {
+        "tr": "Levator aninin en iç kısmıdır: sağ ve sol pubis kemiklerinden başlayıp anorektal bileşkenin arkasını dolanan U biçimli bir askıdır.",
+        "en": "The innermost part of the levator ani: a U-shaped sling from the left and right pubic bones around the back of the anorectal junction.",
+        "pt": "A parte mais interna do levantador do ânus: uma alça em forma de U que parte dos ossos púbicos direito e esquerdo e contorna a parte posterior da junção anorretal."
+      },
+      "function": {
+        "tr": "Anorektal bileşkeyi öne çekerek gaita kontinansında temel olan anorektal açıyı oluşturur. Defekasyon sırasında gevşer.",
+        "en": "Pulls the anorectal junction forward to form the anorectal angle, which is key for faecal continence. It relaxes during defecation.",
+        "pt": "Puxa a junção anorretal para a frente, formando o ângulo anorretal, essencial para a continência fecal. Relaxa durante a defecação."
+      },
+      "clinical": {
+        "tr": "Zayıflığı veya yaralanması gaita inkontinansına katkıda bulunur; gevşeyememesi (dissinerjik defekasyon) obstrüktif defekasyona neden olur.",
+        "en": "Weakness or injury contributes to faecal incontinence; failure to relax (dyssynergic defecation) causes obstructed defecation.",
+        "pt": "A fraqueza ou lesão contribui para a incontinência fecal; a incapacidade de relaxar (defecação dissinérgica) causa defecação obstruída."
+      }
+    },
+    {
+      "id": "iliococcygeus", "layer": "pelvic_floor", "latin": "M. iliococcygeus",
+      "name": { "tr": "İliokoksigeus kası", "en": "Iliococcygeus", "pt": "Músculo iliococcígeo" },
+      "location": {
+        "tr": "Levator aninin ince, arka-yan bölümüdür. Arkus tendineus levator ani ve spina iskiadikadan başlar; anokoksigeal cisme ve koksikse tutunur.",
+        "en": "The thin back-and-side part of the levator ani. It arises from the tendinous arch of the levator ani and the ischial spine and inserts into the anococcygeal body and coccyx.",
+        "pt": "A parte fina, posterolateral, do levantador do ânus. Origina-se no arco tendíneo do levantador do ânus e na espinha isquiática e se insere no corpo anococcígeo e no cóccix."
+      },
+      "function": {
+        "tr": "Pelvik organları aşağıdan destekleyen levator plağının büyük bölümünü oluşturur.",
+        "en": "Forms much of the levator plate, the shelf that supports the pelvic organs from below.",
+        "pt": "Forma grande parte da placa dos levantadores, a plataforma que sustenta os órgãos pélvicos por baixo."
+      },
+      "clinical": {
+        "tr": "İncelmesi veya ayrılması organ desteğini zayıflatır ve pelvik organ prolapsusu ile ilişkilidir.",
+        "en": "Thinning or detachment weakens organ support and is linked to pelvic organ prolapse.",
+        "pt": "O adelgaçamento ou a desinserção enfraquece o suporte dos órgãos e está associado ao prolapso de órgãos pélvicos."
+      }
+    },
+    {
+      "id": "coccygeus", "layer": "pelvic_floor", "latin": "M. coccygeus (M. ischiococcygeus)",
+      "name": { "tr": "Koksigeus kası", "en": "Coccygeus", "pt": "Músculo coccígeo" },
+      "location": {
+        "tr": "Levator aninin hemen arkasında yer alan üçgen biçimli kastır; spina iskiadikadan alt sakrum ve koksiksin yan kenarına uzanır. Sakrospinöz bağın üzerinde bulunur.",
+        "en": "Triangular muscle just behind the levator ani, from the ischial spine to the side of the lower sacrum and coccyx. It lies on the sacrospinous ligament.",
+        "pt": "Músculo triangular logo atrás do levantador do ânus, da espinha isquiática à margem lateral da parte inferior do sacro e do cóccix. Repousa sobre o ligamento sacroespinal."
+      },
+      "function": {
+        "tr": "Pelvik tabanın arka kısmını tamamlar ve koksiksi destekleyerek öne doğru çeker.",
+        "en": "Completes the back of the pelvic floor and supports the coccyx, pulling it forward.",
+        "pt": "Completa a parte posterior do assoalho pélvico e sustenta o cóccix, puxando-o para a frente."
+      },
+      "clinical": {
+        "tr": "Sakrospinöz bağ ile birlikte, vajinal kubbe prolapsusu için yapılan sakrospinöz fiksasyon ameliyatının uygulama yeridir.",
+        "en": "Together with the sacrospinous ligament it is the site of sacrospinous fixation, an operation for vaginal vault prolapse.",
+        "pt": "Juntamente com o ligamento sacroespinal, é o local da fixação sacroespinal, uma cirurgia para o prolapso da cúpula vaginal."
+      }
+    }
+  ]
+}

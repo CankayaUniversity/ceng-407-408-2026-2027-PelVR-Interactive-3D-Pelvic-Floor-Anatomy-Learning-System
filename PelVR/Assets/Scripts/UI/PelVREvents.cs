@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace PelVR
 {
-    public enum Lang { TR, EN }
+    // Append new languages at the end so stored values keep their meaning.
+    public enum Lang { TR, EN, PT }
 
 
     public static class PelVREvents
@@ -29,10 +30,22 @@ namespace PelVR
         public static void RaiseSequenceFinished(LearningSequence s) => OnSequenceFinished?.Invoke(s);
         public static void RaiseStructureSelected(string id) => OnStructureSelected?.Invoke(id);
 
+        const string LanguageKey = "PelVR.Language";
+
+        // Restores the language the student chose last time (saved on the headset).
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void LoadSavedLanguage()
+        {
+            int saved = PlayerPrefs.GetInt(LanguageKey, (int)Lang.TR);
+            if (Enum.IsDefined(typeof(Lang), saved)) CurrentLang = (Lang)saved;
+        }
+
         public static void SetLanguage(Lang l)
         {
             if (CurrentLang == l) return;
             CurrentLang = l;
+            PlayerPrefs.SetInt(LanguageKey, (int)l);
+            PlayerPrefs.Save();
             OnLanguageChanged?.Invoke(l);
         }
     }

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ef32a018188b9e4abc379396d14a28e, type: 3}
+  m_Name: AnatomyDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyDatabase
+  layers:
+  - id: bones
+    displayName:
+      tr: Kemikler
+      en: Bones
+      pt: Ossos
+  - id: joints
+    displayName:
+      tr: Eklemler
+      en: Joints
+      pt: "Articula\xE7\xF5es"
+  - id: pelvic_floor
+    displayName:
+      tr: "Pelvik taban kaslar\u0131"
+      en: Pelvic floor muscles
+      pt: "M\xFAsculos do assoalho p\xE9lvico"
+  structures:
+  - {fileID: 11400000, guid: ef3d9db2bf212e84abb722253cd72358, type: 2}
+  - {fileID: 11400000, guid: c8487b688d2a5a84f93e616d7685bfb2, type: 2}
+  - {fileID: 11400000, guid: a4ee3afb303e61746b527b14442f77c3, type: 2}
+  - {fileID: 11400000, guid: 7cf7d7ab8f61ef14a9740927a7daab75, type: 2}
+  - {fileID: 11400000, guid: 285ae33725352234086f1d29d9f37cfe, type: 2}
+  - {fileID: 11400000, guid: 900ef1f072d687345bcae30f2f08a21e, type: 2}
+  - {fileID: 11400000, guid: f323cd047b961fe4f858d0a6b786ba8c, type: 2}
+  - {fileID: 11400000, guid: ecece0d358c524e4c85af82d9092ef40, type: 2}
+  - {fileID: 11400000, guid: 975999faa808f0a45ab68a65a3274fa8, type: 2}
+  - {fileID: 11400000, guid: abd1ea0df10df0d499b08ea3059ef1c9, type: 2}
+  - {fileID: 11400000, guid: 5ebe3f8adb1baad46b74d51cad6c3e03, type: 2}
