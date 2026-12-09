@@ -58,7 +58,8 @@ namespace PelVR.UI
             if (placement != null) placement.EndUserDrag();
         }
 
-        static bool TryGetRay(PointerEventData eventData, out Ray ray)
+        /// <summary>Pointer ray for XR controllers (from the ray points) or the mouse (from the camera).</summary>
+        public static bool TryGetRay(PointerEventData eventData, out Ray ray)
         {
             // XR controller: the ray is described by its sampled points (straight ray: origin + direction).
             if (eventData is TrackedDeviceEventData tracked && tracked.rayPoints != null && tracked.rayPoints.Count >= 2)
