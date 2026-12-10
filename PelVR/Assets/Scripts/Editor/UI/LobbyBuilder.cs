@@ -414,7 +414,8 @@ namespace PelVR.UI.Editor
 
         internal static void UpdateBuildScenes()
         {
-            var ordered = new[] { LobbyScenePath, AnatomyScenePath, AssessmentScenePath, AIScenePath };
+            // The hospital rooms are the app; the UI's own room scenes stay in the project but out of the build.
+            var ordered = PelVR.Core.SceneNames.All.Select(n => $"{HospitalRoomsBuilder.SceneFolder}/{n}.unity").ToArray();
             var scenes = ordered.Where(File.Exists).Select(p => new EditorBuildSettingsScene(p, true)).ToList();
             foreach (var existing in EditorBuildSettings.scenes)
                 if (!ordered.Contains(existing.path))

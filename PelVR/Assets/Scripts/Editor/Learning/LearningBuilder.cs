@@ -155,22 +155,7 @@ namespace PelVR.UI.Editor
             floorGo.GetComponent<Renderer>().sharedMaterial = L.LitMaterial("PelVR_Floor_1C2638", new Color(0.11f, 0.15f, 0.22f), 0.25f);
 
             L.Prefab(XRSetupBuilder.RigPrefabPath, null, "PelVR_XRRig");
-            L.Prefab(XRSetupBuilder.UISystemsPrefabPath, null, "PelVR_UISystems");
-            L.Prefab(L.SettingsPrefabPath, null, "Settings").SetActive(false);
-            var navBar = L.Prefab(L.NavBarPrefabPath, null, "RoomNavBar");
-            navBar.GetComponent<PanelPlacement>().Configure(1.0f, -52f, -0.62f, false, false, true, 45f);
-
-            var systems = new GameObject("AssessmentSystems");
-            systems.AddComponent<AnatomySelection>();
-            systems.AddComponent<AnatomyLayerController>();
-            systems.AddComponent<AnatomyPlacement>().Configure(TargetMaterial());
-
-            var model = L.Prefab(Lab.ModelPrefabPath, null, "AnatomyModel");
-            model.transform.position = new Vector3(0f, L.EyeHeight - 0.4f, 0.95f);
-            var viewer = model.GetComponent<AnatomyModelViewer>();
-
-            BuildAssessmentControls(viewer);
-            BuildAssessmentPanel(systems);
+            BuildAssessmentContent(null);
 
             EditorSceneManager.SaveScene(scene, L.AssessmentScenePath);
             if (previousActive.IsValid() && previousActive != scene)
@@ -182,7 +167,50 @@ namespace PelVR.UI.Editor
             Debug.Log("PelVR Assessment Room built.");
         }
 
-        static void BuildAssessmentControls(AnatomyModelViewer viewer)
+        /// <summary>
+        /// Adds the assessment (UI systems, settings, nav bar, model, controls and panel) to the active scene under
+        /// <paramref name="root"/>, or at the scene root when null. The scene provides the environment and player.
+        /// </summary>
+        static void BuildAssessmentContent(Transform root)
+        {
+            GameObject Add(GameObject go)
+            {
+                if (root != null) Lab.Under(go, root);
+                return go;
+            }
+
+            Add(L.Prefab(XRSetupBuilder.UISystemsPrefabPath, null, "PelVR_UISystems"));
+            Add(L.Prefab(L.SettingsPrefabPath, null, "Settings")).SetActive(false);
+            var navBar = Add(L.Prefab(L.NavBarPrefabPath, null, "RoomNavBar"));
+            navBar.GetComponent<PanelPlacement>().Configure(1.0f, -52f, -0.62f, false, false, true, 45f);
+
+            var systems = Add(new GameObject("AssessmentSystems"));
+            systems.AddComponent<AnatomySelection>();
+            systems.AddComponent<AnatomyLayerController>();
+            systems.AddComponent<AnatomyPlacement>().Configure(TargetMaterial());
+
+            var model = Add(L.Prefab(Lab.ModelPrefabPath, null, "AnatomyModel"));
+            model.transform.position = new Vector3(0f, L.EyeHeight - 0.4f, 0.95f);
+            var viewer = model.GetComponent<AnatomyModelViewer>();
+
+            Add(BuildAssessmentControls(viewer));
+            Add(BuildAssessmentPanel(systems));
+        }
+
+        /// <summary>Adds the assessment to an existing room scene (the hospital exam room) under one root object.</summary>
+        internal static void BuildAssessmentIn(Scene scene, string rootName)
+        {
+            Lab.ImportContentSeed();
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(Lab.ModelPrefabPath) == null) Lab.BuildPlaceholderModel();
+            Lab.EnsurePhysicsRaycasterOnUISystems();
+            foreach (var go in scene.GetRootGameObjects())
+                if (go.name == rootName) Object.DestroyImmediate(go);
+            var root = new GameObject(rootName);
+            SceneManager.MoveGameObjectToScene(root, scene);
+            BuildAssessmentContent(root.transform);
+        }
+
+        static GameObject BuildAssessmentControls(AnatomyModelViewer viewer)
         {
             var panel = L.ScenePanel("Assess_Controls", "Model", new Vector2(620f, 560f), -52f, 1.05f, -0.16f);
             panel.transform.Find("Header/CloseButton").gameObject.SetActive(false);
@@ -205,9 +233,10 @@ namespace PelVR.UI.Editor
             var dropdown = L.Prefab(UIKitBuilder.DropdownPath, languageRow, "LanguageDropdown");
             L.SetWidth(dropdown, 260f);
             dropdown.AddComponent<LanguageDropdown>();
+            return panel;
         }
 
-        static void BuildAssessmentPanel(GameObject systems)
+        static GameObject BuildAssessmentPanel(GameObject systems)
         {
             var panelGo = L.ScenePanel("Assess_Panel", "Assessment", new Vector2(760f, 980f), 52f, 1.05f, -0.15f);
             panelGo.transform.Find("Header/CloseButton").gameObject.SetActive(false);
@@ -246,6 +275,7 @@ namespace PelVR.UI.Editor
 
             systems.AddComponent<AssessmentController>().Configure(intro.gameObject, findGo.gameObject, placeGo.gameObject,
                 results.gameObject, introText, recordText, score, review, start, retry, identify, placement);
+            return panelGo;
         }
 
         // ------------------------------------------------------------------ helpers

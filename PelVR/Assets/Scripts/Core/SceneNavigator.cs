@@ -1,64 +1,38 @@
-using System;
-using System.Collections;
+using PelVR.Core;
 using PelVR.UI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace PelVR
 {
+    /// <summary>The rooms the PelVR UI can send the student to (room buttons and the nav bar store these).</summary>
     public enum Room { Lobby, AnatomyLaboratory, AssessmentRoom, AIQARoom }
 
     /// <summary>
-    /// Moves between rooms (scenes) with a fade to black, which avoids a jarring cut in VR.
-    /// Created on first use and kept across scene loads.
+    /// Maps the UI's rooms onto the hospital scenes and loads them through the hospital's SceneLoader, so the whole
+    /// app has one loader and one fade. Also records the matching learning mode in GameState.
     /// </summary>
-    public class SceneNavigator : MonoBehaviour
+    public static class SceneNavigator
     {
-        const float FadeDuration = 0.35f;
+        public static bool IsLoading => SceneLoader.IsLoading;
 
-        static SceneNavigator instance;
-
-        Canvas fadeCanvas;
-        CanvasGroup fadeGroup;
-
-        public static SceneNavigator Instance
+        public static string SceneFor(Room room) => room switch
         {
-            get
-            {
-                if (instance == null)
-                {
-                    var go = new GameObject("[PelVR SceneNavigator]");
-                    DontDestroyOnLoad(go);
-                    instance = go.AddComponent<SceneNavigator>();
-                }
-                return instance;
-            }
-        }
+            Room.AnatomyLaboratory => SceneNames.AnatomyLab,
+            Room.AssessmentRoom => SceneNames.TestRoom,
+            // The AI assistant lives in the treatment room.
+            Room.AIQARoom => SceneNames.TreatmentRoom,
+            _ => SceneNames.Lobby
+        };
 
-        public static event Action<Room> RoomLoaded;
-
-        public bool IsLoading { get; private set; }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics()
+        static LearningMode ModeFor(Room room) => room switch
         {
-            instance = null;
-            RoomLoaded = null;
-        }
+            Room.AnatomyLaboratory => LearningMode.LearnAnatomy,
+            Room.AssessmentRoom => LearningMode.Test,
+            Room.AIQARoom => LearningMode.CaseSimulation,
+            _ => LearningMode.None
+        };
 
-        public static string SceneFor(Room room)
-        {
-            switch (room)
-            {
-                case Room.AnatomyLaboratory: return "AnatomyLearning";
-                case Room.AssessmentRoom: return "AssessmentRoom";
-                case Room.AIQARoom: return "AIQARoom";
-                default: return "Lobby";
-            }
-        }
-
-        public void GoTo(Room room)
+        public static void GoTo(Room room)
         {
             if (IsLoading) return;
             string scene = SceneFor(room);
@@ -68,68 +42,8 @@ namespace PelVR
                 UIAudio.Play(UISound.Error);
                 return;
             }
-            StartCoroutine(LoadRoutine(room, scene));
-        }
-
-        IEnumerator LoadRoutine(Room room, string scene)
-        {
-            IsLoading = true;
-            yield return Fade(1f);
-
-            var operation = SceneManager.LoadSceneAsync(scene);
-            while (!operation.isDone) yield return null;
-            yield return null; // let the new rig's camera initialise
-
-            RoomLoaded?.Invoke(room);
-            yield return Fade(0f);
-            IsLoading = false;
-        }
-
-        IEnumerator Fade(float target)
-        {
-            EnsureFader();
-            fadeCanvas.gameObject.SetActive(true);
-            float start = fadeGroup.alpha;
-            for (float t = 0f; t < FadeDuration; t += Time.unscaledDeltaTime)
-            {
-                fadeGroup.alpha = Mathf.Lerp(start, target, t / FadeDuration);
-                yield return null;
-            }
-            fadeGroup.alpha = target;
-            if (target <= 0f) fadeCanvas.gameObject.SetActive(false);
-        }
-
-        /// <summary>
-        /// A screen-space-camera canvas renders in both eyes just in front of the camera.
-        /// It is re-bound to the current scene's camera on every fade.
-        /// </summary>
-        void EnsureFader()
-        {
-            if (fadeCanvas == null)
-            {
-                var go = new GameObject("Fader", typeof(RectTransform));
-                go.transform.SetParent(transform, false);
-                fadeCanvas = go.AddComponent<Canvas>();
-                fadeCanvas.renderMode = RenderMode.ScreenSpaceCamera;
-                fadeCanvas.sortingOrder = short.MaxValue;
-                fadeGroup = go.AddComponent<CanvasGroup>();
-                fadeGroup.alpha = 0f;
-                fadeGroup.blocksRaycasts = false;
-                fadeGroup.interactable = false;
-
-                var image = new GameObject("Black", typeof(RectTransform)).AddComponent<Image>();
-                image.transform.SetParent(go.transform, false);
-                image.color = Color.black;
-                image.raycastTarget = false;
-                var rect = (RectTransform)image.transform;
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.offsetMin = rect.offsetMax = Vector2.zero;
-            }
-
-            var cam = Camera.main;
-            fadeCanvas.worldCamera = cam;
-            fadeCanvas.planeDistance = cam != null ? Mathf.Max(cam.nearClipPlane * 2f, 0.05f) : 0.1f;
+            if (room != Room.Lobby) GameState.Instance.SetMode(ModeFor(room));
+            SceneLoader.Load(scene);
         }
     }
 }

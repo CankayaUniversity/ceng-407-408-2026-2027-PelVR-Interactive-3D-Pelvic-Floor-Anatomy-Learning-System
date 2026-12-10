@@ -15,6 +15,6 @@ namespace PelVR.UI
             set => room = value;
         }
 
-        void Awake() => GetComponent<Button>().onClick.AddListener(() => SceneNavigator.Instance.GoTo(room));
+        void Awake() => GetComponent<Button>().onClick.AddListener(() => SceneNavigator.GoTo(room));
     }
 }

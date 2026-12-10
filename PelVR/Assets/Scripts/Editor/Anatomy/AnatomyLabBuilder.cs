@@ -98,7 +98,13 @@ namespace PelVR.UI.Editor
             BuildLab();
         }
 
-        public static void BuildLab()
+        public static void BuildLab() => BuildLabIn(LobbyBuilder.AnatomyScenePath, standalone: true);
+
+        /// <summary>
+        /// Builds the laboratory under one root in the given scene. Standalone adds its own floor and XR rig; otherwise
+        /// the scene (a hospital room) provides the environment and player, and only its old EventSystem is switched off.
+        /// </summary>
+        internal static void BuildLabIn(string scenePath, bool standalone)
         {
             ImportContentSeed();
             if (AssetDatabase.LoadAssetAtPath<GameObject>(ModelPrefabPath) == null) BuildPlaceholderModel();
@@ -106,9 +112,9 @@ namespace PelVR.UI.Editor
 
             // Opened additively so whatever is open in the editor (and any unsaved edits there) is left alone.
             var previousActive = SceneManager.GetActiveScene();
-            var existing = SceneManager.GetSceneByPath(LobbyBuilder.AnatomyScenePath);
+            var existing = SceneManager.GetSceneByPath(scenePath);
             bool wasOpen = existing.IsValid() && existing.isLoaded;
-            var scene = wasOpen ? existing : EditorSceneManager.OpenScene(LobbyBuilder.AnatomyScenePath, OpenSceneMode.Additive);
+            var scene = wasOpen ? existing : EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
             foreach (var go in scene.GetRootGameObjects())
             {
@@ -122,9 +128,11 @@ namespace PelVR.UI.Editor
 
             var lab = new GameObject(LabRootName);
             SceneManager.MoveGameObjectToScene(lab, scene);
-            BuildEnvironment(lab.transform);
-
-            Under(LobbyBuilder.Prefab(XRSetupBuilder.RigPrefabPath, null, "PelVR_XRRig"), lab.transform);
+            if (standalone)
+            {
+                BuildEnvironment(lab.transform);
+                Under(LobbyBuilder.Prefab(XRSetupBuilder.RigPrefabPath, null, "PelVR_XRRig"), lab.transform);
+            }
             Under(LobbyBuilder.Prefab(XRSetupBuilder.UISystemsPrefabPath, null, "PelVR_UISystems"), lab.transform);
             var settings = LobbyBuilder.Prefab(LobbyBuilder.SettingsPrefabPath, null, "Settings");
             Under(settings, lab.transform);
