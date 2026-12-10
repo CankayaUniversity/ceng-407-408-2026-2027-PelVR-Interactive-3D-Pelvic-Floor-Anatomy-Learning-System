@@ -12,7 +12,8 @@ namespace PelVR.Lobby
         [Header("Scene references")]
         [SerializeField] ReceptionistAvatar receptionist;
         [SerializeField] GameObject namePanel;
-        [SerializeField] VirtualKeyboard keyboard;
+        [Tooltip("Name field; selecting it opens the scene's VirtualKeyboard, whose Done key submits the name.")]
+        [SerializeField] TMP_InputField nameField;
         [SerializeField] GameObject menuPanel;
         [SerializeField] TMP_Text menuTitle;
         [SerializeField] Button testButton;
@@ -41,7 +42,7 @@ namespace PelVR.Lobby
             learnAnatomyButton.onClick.AddListener(() => Choose(LearningMode.LearnAnatomy));
             caseSimulationButton.onClick.AddListener(() => Choose(LearningMode.CaseSimulation));
             changeNameButton.onClick.AddListener(OnChangeName);
-            keyboard.onSubmit.AddListener(OnNameSubmitted);
+            nameField.onSubmit.AddListener(OnNameSubmitted);
         }
 
         IEnumerator Start()
@@ -68,9 +69,10 @@ namespace PelVR.Lobby
         IEnumerator AskName()
         {
             menuPanel.SetActive(false);
-            keyboard.Clear();
+            nameField.text = string.Empty;
             yield return receptionist.Say(Format(askNameLine));
             namePanel.SetActive(true);
+            OpenKeyboard();
         }
 
         void OnChangeName()
@@ -90,10 +92,11 @@ namespace PelVR.Lobby
             if (string.IsNullOrWhiteSpace(typedName))
             {
                 yield return receptionist.Say(Format(emptyNameLine));
+                OpenKeyboard();
                 yield break;
             }
 
-            GameState.Instance.SetPlayerName(typedName);
+            GameState.Instance.SetPlayerName(typedName.Trim());
             namePanel.SetActive(false);
             yield return receptionist.Say(Format(niceToMeetYouLine));
             ShowMenu();
@@ -118,6 +121,12 @@ namespace PelVR.Lobby
             };
             yield return receptionist.Say(Format(line));
             SceneLoader.LoadMode(mode);
+        }
+
+        void OpenKeyboard()
+        {
+            var binder = nameField.GetComponent<KeyboardInputBinder>();
+            if (binder != null) binder.OpenKeyboard();
         }
 
         void ShowMenu()
