@@ -111,6 +111,8 @@ namespace PelVR.UI
         public Sprite controlSprite;
         public Sprite smallSprite;
         public Sprite pillSprite;
+        [Tooltip("Thin bars (slider tracks, scrollbars, drag grips): a rectangle with softly rounded corners.")]
+        public Sprite barSprite;
         public Sprite circleSprite;
         public Sprite outlineSprite;
 

@@ -27,6 +27,7 @@ namespace PelVR.UI.Editor
         const string AIScenePath = "Assets/Scenes/AIQARoom.unity";
         internal const string AnatomyScenePath = "Assets/Scenes/AnatomyLearning.unity";
         internal const float EyeHeight = 1.6f;
+        internal const float SettingsDistance = 0.85f;
 
         static UITheme Theme => UITheme.Current;
 
@@ -165,7 +166,11 @@ namespace PelVR.UI.Editor
             var theme = Theme;
             var root = UIKitBuilder.BuildPanel(theme, "PelVR_SettingsPanel", "Settings", new Vector2(760f, 600f));
             ConfigurePanel(root, "Settings", startOpen: false, group: "overlay");
-            root.GetComponent<PanelPlacement>().Configure(1.1f, 0f, -0.15f, false);
+            // Closer than every room panel (lab panels sit at 1.05 m), so it always opens in front of them
+            // instead of cutting through whichever panel the user was looking at.
+            root.GetComponent<PanelPlacement>().Configure(SettingsDistance, 0f, -0.15f, false);
+            // Same navy as other panels but fully opaque, so room panels behind it don't show through.
+            root.transform.Find("Background").GetComponent<ThemedGraphic>().Configure(ThemeColor.Primary);
             var content = root.transform.Find("Content");
 
             Text(content, "Changes are saved on this headset.", TextStyle.Caption, ThemeColor.TextMuted);

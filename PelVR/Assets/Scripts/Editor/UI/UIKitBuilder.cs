@@ -1,3 +1,4 @@
+using System.Linq;
 using System.IO;
 using TMPro;
 using UnityEditor;
@@ -70,10 +71,64 @@ namespace PelVR.UI.Editor
             theme.controlSprite = RoundedSprite("UI_Rounded_Control", 96, 20f, 28);
             theme.smallSprite = RoundedSprite("UI_Rounded_Small", 48, 10f, 14);
             theme.pillSprite = RoundedSprite("UI_Pill", 128, 63f, 63);
+            theme.barSprite = BarSprite();
             theme.circleSprite = RoundedSprite("UI_Circle", 128, 63f, 0);
             theme.outlineSprite = RoundedSprite("UI_Rounded_Outline", 96, 20f, 28, 3f);
             chevronSprite = ChevronSprite("UI_Chevron_Down", 64);
             EditorUtility.SetDirty(theme);
+        }
+
+        static Sprite BarSprite() => RoundedSprite("UI_Rounded_Bar", 16, 2.5f, 4);
+
+        /// <summary>
+        /// Switches existing slider tracks, scrollbars and panel drag grips from the pill shape to the soft-cornered
+        /// bar, in the prefabs themselves, so scenes built from them update without being rebuilt.
+        /// </summary>
+        [MenuItem("PelVR/UI/Update Bar Shapes", priority = 3)]
+        public static void UpdateBarShapes()
+        {
+            var theme = UITheme.Current;
+            var pill = theme.pillSprite;
+            theme.barSprite = BarSprite();
+            EditorUtility.SetDirty(theme);
+            int changed = 0;
+            // The settings panel and keyboard were built from unpacked panels, so they carry their own copies.
+            var paths = new[]
+            {
+                PanelPrefabPath, SliderPath, ScrollViewPath, DropdownPath,
+                LobbyBuilder.SettingsPrefabPath, LobbyBuilder.KeyboardPrefabPath
+            };
+            foreach (var path in paths)
+            {
+                var root = PrefabUtility.LoadPrefabContents(path);
+                foreach (var image in root.GetComponentsInChildren<Image>(true))
+                {
+                    // Toggle switches, check marks and the round close button keep their round shape.
+                    if (image.sprite != pill || image.name == "Checkmark" || image.name == "Track" ||
+                        image.name == "CloseButton") continue;
+                    image.sprite = theme.barSprite;
+                    image.type = Image.Type.Sliced;
+                    changed++;
+                }
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+            // Toggle switches: soft-cornered track and knob instead of pill and circle.
+            var toggle = PrefabUtility.LoadPrefabContents(TogglePath);
+            foreach (var name in new[] { "Track", "Knob" })
+            {
+                var image = toggle.GetComponentsInChildren<Image>(true).FirstOrDefault(i => i.name == name);
+                if (image == null || image.sprite == theme.smallSprite) continue;
+                image.sprite = theme.smallSprite;
+                image.type = Image.Type.Sliced;
+                image.preserveAspect = false;
+                changed++;
+            }
+            PrefabUtility.SaveAsPrefabAsset(toggle, TogglePath);
+            PrefabUtility.UnloadPrefabContents(toggle);
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"PelVR UI: {changed} bars and switches changed to soft-cornered shapes.");
         }
 
         /// <summary>White anti-aliased rounded rectangle (or outline) for 9-slicing.</summary>
@@ -203,7 +258,7 @@ namespace PelVR.UI.Editor
             gripRect.anchorMin = gripRect.anchorMax = new Vector2(0.5f, 1f);
             gripRect.sizeDelta = new Vector2(72f, 6f);
             gripRect.anchoredPosition = new Vector2(0f, -12f);
-            AddImage(grip, theme.pillSprite, ThemeColor.SurfaceAlt, 0.35f).raycastTarget = false;
+            AddImage(grip, theme.barSprite, ThemeColor.SurfaceAlt, 0.35f).raycastTarget = false;
 
             var titleLabel = Label(header.transform, "Title", title, TextStyle.Heading, ThemeColor.TextPrimary,
                 TextAlignmentOptions.MidlineLeft);
@@ -295,13 +350,13 @@ namespace PelVR.UI.Editor
             trackRect.anchorMin = trackRect.anchorMax = new Vector2(1f, 0.5f);
             trackRect.pivot = new Vector2(1f, 0.5f);
             trackRect.sizeDelta = new Vector2(96f, 48f);
-            var trackImage = AddImage(track, theme.pillSprite, null);
+            var trackImage = AddImage(track, theme.smallSprite, null); // soft-cornered, not a pill
 
             var knob = NewUI("Knob", track.transform);
             var knobRect = (RectTransform)knob.transform;
             knobRect.anchorMin = knobRect.anchorMax = new Vector2(0.5f, 0.5f);
             knobRect.sizeDelta = new Vector2(38f, 38f);
-            AddImage(knob, theme.circleSprite, ThemeColor.Surface).raycastTarget = false;
+            AddImage(knob, theme.smallSprite, ThemeColor.Surface).raycastTarget = false;
 
             toggle.targetGraphic = trackImage;
             toggle.graphic = null;
@@ -338,13 +393,13 @@ namespace PelVR.UI.Editor
 
             var background = NewUI("Background", sliderGo.transform);
             CenterBar(background, 12f, inset);
-            AddImage(background, theme.pillSprite, ThemeColor.SurfaceAlt, 0.25f).raycastTarget = false;
+            AddImage(background, theme.barSprite, ThemeColor.SurfaceAlt, 0.25f).raycastTarget = false;
 
             var fillArea = NewUI("Fill Area", sliderGo.transform);
             CenterBar(fillArea, 12f, inset);
             var fill = NewUI("Fill", fillArea.transform);
             ((RectTransform)fill.transform).sizeDelta = Vector2.zero;
-            AddImage(fill, theme.pillSprite, ThemeColor.Accent).raycastTarget = false;
+            AddImage(fill, theme.barSprite, ThemeColor.Accent).raycastTarget = false;
 
             var handleArea = NewUI("Handle Slide Area", sliderGo.transform);
             Stretch(handleArea, inset, inset, 0f, 0f);
@@ -454,11 +509,11 @@ namespace PelVR.UI.Editor
             itemLabelRect.offsetMax = new Vector2(-16f, 0f);
 
             var scrollbar = templateRect.Find("Scrollbar");
-            scrollbar.GetComponent<Image>().sprite = theme.pillSprite;
+            scrollbar.GetComponent<Image>().sprite = theme.barSprite;
             scrollbar.gameObject.AddComponent<ThemedGraphic>().Configure(ThemeColor.SurfaceAlt, 0.12f);
             ((RectTransform)scrollbar).sizeDelta = new Vector2(12f, 0f);
             var scrollHandle = scrollbar.Find("Sliding Area/Handle").GetComponent<Image>();
-            scrollHandle.sprite = theme.pillSprite;
+            scrollHandle.sprite = theme.barSprite;
             scrollbar.gameObject.AddComponent<ThemedSelectable>().Configure(SelectableVariant.Neutral, null);
 
             AddLayout(go, theme.controlHeight);
@@ -526,12 +581,12 @@ namespace PelVR.UI.Editor
             scrollbarRect.anchorMax = new Vector2(1f, 1f);
             scrollbarRect.pivot = new Vector2(1f, 0.5f);
             scrollbarRect.sizeDelta = new Vector2(12f, 0f);
-            AddImage(scrollbarGo, theme.pillSprite, ThemeColor.SurfaceAlt, 0.12f);
+            AddImage(scrollbarGo, theme.barSprite, ThemeColor.SurfaceAlt, 0.12f);
             var slidingArea = NewUI("Sliding Area", scrollbarGo.transform);
             Stretch(slidingArea);
             var handle = NewUI("Handle", slidingArea.transform);
             ((RectTransform)handle.transform).sizeDelta = Vector2.zero;
-            var handleImage = AddImage(handle, theme.pillSprite, null);
+            var handleImage = AddImage(handle, theme.barSprite, null);
             var scrollbar = scrollbarGo.AddComponent<Scrollbar>();
             scrollbar.handleRect = (RectTransform)handle.transform;
             scrollbar.targetGraphic = handleImage;
