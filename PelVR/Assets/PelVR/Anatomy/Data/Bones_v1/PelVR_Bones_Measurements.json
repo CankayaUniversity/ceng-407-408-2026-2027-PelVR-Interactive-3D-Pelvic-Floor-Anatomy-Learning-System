@@ -1,0 +1,122 @@
+{
+ "version": "Bones_v1",
+ "note": "Model values are measured on the NIH model at rest pose and are NOT validated; textbook values are separate references.",
+ "measurements": [
+  {
+   "id": "anatomical_conjugate",
+   "points": [
+    "sacral_promontory",
+    "lm_pubic_symphysis_superior"
+   ],
+   "model_mm": 110.9,
+   "textbook_reference": "~11 cm (I:23, conjugado)",
+   "status": "provisional_model_measurement",
+   "validated": false
+  },
+  {
+   "id": "obstetric_conjugate",
+   "points": [
+    "sacral_promontory",
+    "surface:pubis_body(L,R)"
+   ],
+   "model_mm": 106.4,
+   "requires_surface": true,
+   "textbook_reference": null,
+   "status": "provisional_model_measurement",
+   "validated": false
+  },
+  {
+   "id": "diagonal_conjugate",
+   "points": [
+    "sacral_promontory",
+    "lm_pubic_symphysis_inferior"
+   ],
+   "model_mm": 124.1,
+   "note": "clinically measured with soft tissue; bony proxy only",
+   "textbook_reference": null,
+   "status": "provisional_model_measurement",
+   "validated": false
+  },
+  {
+   "id": "transverse_inlet_diameter",
+   "points": [
+    "surface:linea_terminalis_L",
+    "surface:linea_terminalis_R"
+   ],
+   "model_mm": null,
+   "requires_surface": true,
+   "status": "not_computed_v1",
+   "textbook_reference": "~13 cm (I:23)",
+   "validated": false
+  },
+  {
+   "id": "oblique_inlet_diameter.R",
+   "points": [
+    "lm_sacroiliac_reference.R",
+    "iliopubic_eminence.L"
+   ],
+   "model_mm": 148.2,
+   "textbook_reference": "~12.5 cm (I:23)",
+   "status": "provisional_model_measurement",
+   "validated": false
+  },
+  {
+   "id": "oblique_inlet_diameter.L",
+   "points": [
+    "lm_sacroiliac_reference.L",
+    "iliopubic_eminence.R"
+   ],
+   "model_mm": 134.7,
+   "textbook_reference": "~12.5 cm (I:23)",
+   "status": "provisional_model_measurement",
+   "validated": false
+  },
+  {
+   "id": "interspinous_diameter",
+   "points": [
+    "ischial_spine.L",
+    "ischial_spine.R"
+   ],
+   "model_mm": 112.7,
+   "textbook_reference": null,
+   "status": "provisional_model_measurement",
+   "validated": false
+  },
+  {
+   "id": "intertuberous_diameter",
+   "points": [
+    "ischial_tuberosity.L",
+    "ischial_tuberosity.R"
+   ],
+   "model_mm": 108.0,
+   "note": "lowest points; textbook uses inner tuberosity surfaces",
+   "textbook_reference": "~11 cm (I:23)",
+   "status": "provisional_model_measurement",
+   "validated": false
+  },
+  {
+   "id": "ap_outlet_diameter",
+   "points": [
+    "lm_pubic_symphysis_inferior",
+    "coccyx_apex"
+   ],
+   "model_mm": 87.7,
+   "textbook_reference": "9.5–11.5 cm (I:23, varies with coccyx mobility)",
+   "status": "provisional_model_measurement",
+   "validated": false
+  },
+  {
+   "id": "subpubic_angle",
+   "points": [
+    "lm_pubic_symphysis_inferior",
+    "centroid:ischiopubic_ramus.L",
+    "centroid:ischiopubic_ramus.R"
+   ],
+   "model_deg": 121.7,
+   "note": "ramus-centroid approximation",
+   "textbook_reference": null,
+   "status": "provisional_model_measurement",
+   "validated": false
+  }
+ ]
+}
