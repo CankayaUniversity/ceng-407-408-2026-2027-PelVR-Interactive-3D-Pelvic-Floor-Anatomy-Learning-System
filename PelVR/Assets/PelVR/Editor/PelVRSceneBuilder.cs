@@ -164,21 +164,17 @@ namespace PelVR.EditorTools
             var namePanel = Panel("NamePanel", canvas.transform);
             Stretch(UIText("Title", namePanel.transform, "What's your name?", 44f, Color.white).gameObject, 20f, top: 20f, height: 70f);
 
-            var displayBox = Panel("NameDisplay", namePanel.transform, Color.white);
-            Stretch(displayBox, 40f, top: 100f, height: 80f);
-            var nameDisplay = UIText("Text", displayBox.transform, "", 40f, TextDark);
-            Stretch(nameDisplay.gameObject, 12f);
-
-            var keyContainer = new GameObject("Keys", typeof(RectTransform));
-            keyContainer.transform.SetParent(namePanel.transform, false);
-            Stretch(keyContainer, 20f, top: 200f);
-            var keyTemplate = UIButton("KeyTemplate", namePanel.transform, "A", 30f, new Vector2(62f, 62f), KeyColor);
-            keyTemplate.gameObject.SetActive(false);
-
-            var keyboard = namePanel.AddComponent<VirtualKeyboard>();
-            SetRef(keyboard, "keyTemplate", keyTemplate);
-            SetRef(keyboard, "keyContainer", keyContainer.transform);
-            SetRef(keyboard, "display", nameDisplay);
+            // Name field from the PelVR UI kit; selecting it opens the shared VR keyboard (PelVR_VirtualKeyboard).
+            var nameField = ((GameObject)PrefabUtility.InstantiatePrefab(
+                AssetDatabase.LoadAssetAtPath<GameObject>(PelVR.UI.Editor.UIKitBuilder.InputFieldPath))).GetComponent<TMP_InputField>();
+            nameField.name = "NameField";
+            nameField.transform.SetParent(namePanel.transform, false);
+            Stretch(nameField.gameObject, 40f, top: 100f, height: 80f);
+            ((TMP_Text)nameField.placeholder).text = "Type your name";
+            nameField.characterLimit = 24;
+            nameField.gameObject.AddComponent<KeyboardInputBinder>();
+            var keyboardPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PelVR.UI.Editor.LobbyBuilder.KeyboardPrefabPath);
+            if (keyboardPrefab != null) PrefabUtility.InstantiatePrefab(keyboardPrefab, scene);
 
             var menuPanel = Panel("MenuPanel", canvas.transform);
             var menuTitle = UIText("Title", menuPanel.transform, "What would you like to do?", 40f, Color.white);
@@ -211,7 +207,7 @@ namespace PelVR.EditorTools
             var flow = new GameObject("LobbyFlow").AddComponent<LobbyFlowController>();
             SetRef(flow, "receptionist", receptionist);
             SetRef(flow, "namePanel", namePanel);
-            SetRef(flow, "keyboard", keyboard);
+            SetRef(flow, "nameField", nameField);
             SetRef(flow, "menuPanel", menuPanel);
             SetRef(flow, "menuTitle", menuTitle);
             SetRef(flow, "testButton", testButton);
