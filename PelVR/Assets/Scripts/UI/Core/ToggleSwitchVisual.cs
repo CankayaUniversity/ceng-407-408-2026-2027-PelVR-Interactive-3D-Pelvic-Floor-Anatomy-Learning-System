@@ -4,7 +4,10 @@ using UnityEngine.UI;
 
 namespace PelVR.UI
 {
-    /// <summary>Animates a pill-shaped on/off switch (track colour + sliding knob) for a Toggle.</summary>
+    /// <summary>
+    /// Animates an on/off switch (track colour + sliding knob) for a Toggle. Follows the toggle's actual state, so
+    /// silent changes (SetIsOnWithoutNotify, e.g. a layer hidden by a guided tour) are shown too.
+    /// </summary>
     [RequireComponent(typeof(Toggle))]
     public class ToggleSwitchVisual : MonoBehaviour
     {
@@ -15,6 +18,7 @@ namespace PelVR.UI
 
         Toggle toggle;
         Coroutine routine;
+        bool shown;
 
         public void Configure(Image newTrack, RectTransform newKnob, float travel)
         {
@@ -23,29 +27,31 @@ namespace PelVR.UI
             knobTravel = travel;
         }
 
-        void Awake()
+        void Awake() => toggle = GetComponent<Toggle>();
+
+        void OnEnable()
         {
-            toggle = GetComponent<Toggle>();
-            toggle.onValueChanged.AddListener(OnValueChanged);
+            routine = null;
+            Snap(toggle.isOn);
         }
 
-        void OnEnable() => Snap(GetComponent<Toggle>().isOn);
-
-        void OnValueChanged(bool isOn)
+        void Update()
         {
-            if (!isActiveAndEnabled) { Snap(isOn); return; }
+            if (toggle.isOn == shown) return;
             if (routine != null) StopCoroutine(routine);
-            routine = StartCoroutine(AnimateTo(isOn));
+            routine = StartCoroutine(AnimateTo(toggle.isOn));
         }
 
         void Snap(bool isOn)
         {
+            shown = isOn;
             if (knob != null) knob.anchoredPosition = new Vector2(isOn ? knobTravel : -knobTravel, 0f);
             if (track != null) track.color = TrackColor(isOn);
         }
 
         IEnumerator AnimateTo(bool isOn)
         {
+            shown = isOn;
             Vector2 fromPos = knob != null ? knob.anchoredPosition : Vector2.zero;
             Vector2 toPos = new Vector2(isOn ? knobTravel : -knobTravel, 0f);
             Color fromColor = track != null ? track.color : Color.white;
