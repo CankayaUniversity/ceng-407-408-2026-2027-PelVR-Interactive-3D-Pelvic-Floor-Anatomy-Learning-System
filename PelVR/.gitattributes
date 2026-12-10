@@ -18,3 +18,52 @@
 *.physicMaterial text merge=unityyamlmerge eol=lf
 *.meta      text merge=unityyamlmerge eol=lf
 *.inputactions text
+
+# 3D models
+*.fbx binary
+*.FBX binary
+*.obj binary
+*.blend binary
+*.glb binary
+*.gltf binary
+*.3ds binary
+*.max binary
+*.ma binary
+*.mb binary
+*.dae binary
+*.stl binary
+# Images / textures
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.tga binary
+*.tif binary
+*.tiff binary
+*.psd binary
+*.exr binary
+*.hdr binary
+*.gif binary
+*.bmp binary
+# Audio / video
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.aif binary
+*.aiff binary
+*.mp4 binary
+*.mov binary
+*.webm binary
+# Fonts, docs, misc binaries
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+*.7z binary
+*.dll binary
+*.so binary
+*.aar binary
+*.cubemap binary
+*.unitypackage binary
+# Lighting data
+LightingData.asset binary
+*.lighting binary

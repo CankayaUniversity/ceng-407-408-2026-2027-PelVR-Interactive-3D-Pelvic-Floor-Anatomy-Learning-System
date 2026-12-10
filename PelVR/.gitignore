@@ -59,3 +59,13 @@ crashlytics-buildid.txt
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+UpgradeLog*.htm
