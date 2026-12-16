@@ -68,4 +68,5 @@ Desktop.ini
 *.key
 .env
 .env.*
+!.env.example
 UpgradeLog*.htm
