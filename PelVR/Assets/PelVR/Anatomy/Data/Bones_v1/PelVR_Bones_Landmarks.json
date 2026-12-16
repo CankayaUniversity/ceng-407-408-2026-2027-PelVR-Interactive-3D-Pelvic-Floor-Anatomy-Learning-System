@@ -1,0 +1,286 @@
+{
+ "version": "Bones_v1",
+ "units": "mm (rest pose, native NIH registration)",
+ "landmarks": [
+  {
+   "id": "asis.L",
+   "object": "LM_asis_L",
+   "parent": "OsCoxa_L",
+   "concept": "asis",
+   "side": "L",
+   "rest_world_mm": [
+    104.29,
+    -75.73,
+    22.26
+   ],
+   "status": "provisional",
+   "note": ""
+  },
+  {
+   "id": "ischial_spine.L",
+   "object": "LM_ischial_spine_L",
+   "parent": "OsCoxa_L",
+   "concept": "ischial_spine",
+   "side": "L",
+   "rest_world_mm": [
+    57.9,
+    21.0,
+    -38.15
+   ],
+   "status": "provisional",
+   "note": ""
+  },
+  {
+   "id": "ischial_tuberosity.L",
+   "object": "LM_ischial_tuberosity_L",
+   "parent": "OsCoxa_L",
+   "concept": "ischial_tuberosity",
+   "side": "L",
+   "rest_world_mm": [
+    54.05,
+    -5.99,
+    -91.3
+   ],
+   "status": "provisional",
+   "note": "lowest point of tuberosity region"
+  },
+  {
+   "id": "iliopubic_eminence.L",
+   "object": "LM_iliopubic_eminence_L",
+   "parent": "OsCoxa_L",
+   "concept": "iliopubic_eminence",
+   "side": "L",
+   "rest_world_mm": [
+    64.2,
+    -49.97,
+    -29.22
+   ],
+   "status": "provisional",
+   "note": ""
+  },
+  {
+   "id": "lm_sacroiliac_reference.L",
+   "object": "LM_sacroiliac_reference_L",
+   "parent": "OsCoxa_L",
+   "concept": "lm_sacroiliac_reference",
+   "side": "L",
+   "rest_world_mm": [
+    57.55,
+    -2.17,
+    45.1
+   ],
+   "status": "provisional",
+   "note": ""
+  },
+  {
+   "id": "asis.R",
+   "object": "LM_asis_R",
+   "parent": "OsCoxa_R",
+   "concept": "asis",
+   "side": "R",
+   "rest_world_mm": [
+    -102.99,
+    -76.56,
+    20.51
+   ],
+   "status": "provisional",
+   "note": ""
+  },
+  {
+   "id": "ischial_spine.R",
+   "object": "LM_ischial_spine_R",
+   "parent": "OsCoxa_R",
+   "concept": "ischial_spine",
+   "side": "R",
+   "rest_world_mm": [
+    -54.81,
+    18.54,
+    -37.68
+   ],
+   "status": "provisional",
+   "note": ""
+  },
+  {
+   "id": "ischial_tuberosity.R",
+   "object": "LM_ischial_tuberosity_R",
+   "parent": "OsCoxa_R",
+   "concept": "ischial_tuberosity",
+   "side": "R",
+   "rest_world_mm": [
+    -53.77,
+    -9.0,
+    -96.1
+   ],
+   "status": "provisional",
+   "note": "lowest point of tuberosity region"
+  },
+  {
+   "id": "iliopubic_eminence.R",
+   "object": "LM_iliopubic_eminence_R",
+   "parent": "OsCoxa_R",
+   "concept": "iliopubic_eminence",
+   "side": "R",
+   "rest_world_mm": [
+    -36.42,
+    -53.23,
+    -36.82
+   ],
+   "status": "provisional",
+   "note": ""
+  },
+  {
+   "id": "lm_sacroiliac_reference.R",
+   "object": "LM_sacroiliac_reference_R",
+   "parent": "OsCoxa_R",
+   "concept": "lm_sacroiliac_reference",
+   "side": "R",
+   "rest_world_mm": [
+    -55.7,
+    -4.06,
+    44.82
+   ],
+   "status": "provisional",
+   "note": ""
+  },
+  {
+   "id": "lm_pubic_symphysis_superior",
+   "object": "LM_pubic_symphysis_superior",
+   "parent": "OsCoxa_L",
+   "concept": "lm_pubic_symphysis_superior",
+   "side": "midline",
+   "rest_world_mm": [
+    4.83,
+    -61.04,
+    -49.64
+   ],
+   "status": "provisional",
+   "note": "midline point taken from left symphyseal contact region; parent OsCoxa_L (provisional)"
+  },
+  {
+   "id": "lm_pubic_symphysis_inferior",
+   "object": "LM_pubic_symphysis_inferior",
+   "parent": "OsCoxa_L",
+   "concept": "lm_pubic_symphysis_inferior",
+   "side": "midline",
+   "rest_world_mm": [
+    3.9,
+    -41.2,
+    -69.77
+   ],
+   "status": "provisional",
+   "note": "midline point taken from left symphyseal contact region; parent OsCoxa_L (provisional)"
+  },
+  {
+   "id": "lm_pubic_symphysis_posterior",
+   "object": "LM_pubic_symphysis_posterior",
+   "parent": "OsCoxa_L",
+   "concept": "lm_pubic_symphysis_posterior",
+   "side": "midline",
+   "rest_world_mm": [
+    3.65,
+    -36.51,
+    -66.52
+   ],
+   "status": "provisional",
+   "note": "midline point taken from left symphyseal contact region; parent OsCoxa_L (provisional)"
+  },
+  {
+   "id": "sacral_promontory",
+   "object": "LM_sacral_promontory",
+   "parent": "Sacrum_Coccyx",
+   "concept": "sacral_promontory",
+   "side": "midline",
+   "rest_world_mm": [
+    -3.78,
+    -16.78,
+    51.64
+   ],
+   "status": "provisional",
+   "note": ""
+  },
+  {
+   "id": "sacrum_apex",
+   "object": "LM_sacrum_apex",
+   "parent": "Sacrum_Coccyx",
+   "concept": "sacrum_apex",
+   "side": "midline",
+   "rest_world_mm": [
+    -0.54,
+    63.69,
+    -10.44
+   ],
+   "status": "provisional",
+   "note": "centre of proposed S5/Co1 plane section"
+  },
+  {
+   "id": "coccyx_apex",
+   "object": "LM_coccyx_apex",
+   "parent": "Sacrum_Coccyx",
+   "concept": "coccyx_apex",
+   "side": "midline",
+   "rest_world_mm": [
+    -4.81,
+    41.81,
+    -42.97
+   ],
+   "status": "provisional",
+   "note": "lowest vertex; fused mesh"
+  },
+  {
+   "id": "femoral_head.L",
+   "object": "LM_femoral_head_center_L",
+   "parent": "Femur_Proximal_L",
+   "concept": "femoral_head",
+   "side": "L",
+   "rest_world_mm": [
+    83.98,
+    -26.67,
+    -34.53
+   ],
+   "status": "provisional",
+   "note": "sphere-fit centre"
+  },
+  {
+   "id": "femoral_head.R",
+   "object": "LM_femoral_head_center_R",
+   "parent": "Femur_Proximal_R",
+   "concept": "femoral_head",
+   "side": "R",
+   "rest_world_mm": [
+    -81.63,
+    -30.24,
+    -36.94
+   ],
+   "status": "provisional",
+   "note": "sphere-fit centre"
+  },
+  {
+   "id": "l5s1_intervertebral_disc",
+   "object": "JM_L5S1_disc_schematic",
+   "parent": "Pivot_L5S1",
+   "concept": "l5s1_intervertebral_disc",
+   "side": "midline",
+   "rest_world_mm": [
+    3.37,
+    -15.96,
+    60.27
+   ],
+   "status": "provisional",
+   "note": "SCHEMATIC marker - no disc geometry"
+  },
+  {
+   "id": "l4l5_intervertebral_disc",
+   "object": "JM_L4L5_disc_schematic",
+   "parent": "Pivot_L4L5",
+   "concept": "l4l5_intervertebral_disc",
+   "side": "midline",
+   "rest_world_mm": [
+    9.55,
+    -25.53,
+    94.88
+   ],
+   "status": "provisional",
+   "note": "SCHEMATIC marker - no disc geometry"
+  }
+ ]
+}
