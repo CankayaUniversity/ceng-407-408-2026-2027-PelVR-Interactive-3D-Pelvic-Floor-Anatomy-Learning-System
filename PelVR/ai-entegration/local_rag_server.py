@@ -1,5 +1,7 @@
 import json
 import os
+from pathlib import Path
+import re
 import requests
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,9 +10,10 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 # --- AYARLAR ---
+DATA_DIR = Path(__file__).resolve().parent
 JSON_FILES = [
     "pelvis_dataset.json",
-    "pelvis_dataset1.json",
+    "pelvis_dataset2.json",
     "pelvis_dataset3.json",
     "pelvis_dataset4.json"
 ]
@@ -37,14 +40,15 @@ app.add_middleware(
 
 # --- JSON VERİLERİNİ BELLEĞE YÜKLE (ChromaDB'siz Hafif Yapı) ---
 knowledge_base = []
-for file_path in JSON_FILES:
+for file_name in JSON_FILES:
+    file_path = DATA_DIR / file_name
     if os.path.exists(file_path):
         with open(file_path, "r", encoding="utf-8") as f:
             data = json.load(f)
             knowledge_base.extend(data)
-            print(f"Yüklendi: {file_path} ({len(data)} parça)")
+            print(f"Yüklendi: {file_name} ({len(data)} parça)")
     else:
-        print(f"UYARI: {file_path} bulunamadı.")
+        print(f"UYARI: {file_name} bulunamadı.")
 
 if not knowledge_base:
     raise RuntimeError("Hiçbir JSON veri dosyası yüklenemedi!")
@@ -80,6 +84,60 @@ def retrieve_from_json(query: str, top_k: int) -> list[dict]:
     return results
 
 
+def translate_query_for_retrieval(query: str, model: str) -> str:
+    payload = {
+        "model": model,
+        "stream": False,
+        "options": {"temperature": 0},
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "Translate Turkish medical-anatomy questions into English for document search. "
+                    "Glossary: pelvik taban = pelvic floor; kas = muscle; kasları = muscles; "
+                    "rahim = uterus; mesane = bladder; vajina = vagina. "
+                    "Preserve anatomical meaning; do not answer the question. "
+                    "Return only the English translation."
+                )
+            },
+            {"role": "user", "content": query}
+        ]
+    }
+
+    try:
+        res = requests.post(OLLAMA_URL, json=payload, timeout=60)
+        res.raise_for_status()
+    except requests.RequestException as e:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Ollama servisine bağlanılamadı ({model}). Hata: {e}"
+        )
+
+    try:
+        response_data = res.json()
+    except ValueError as e:
+        raise HTTPException(status_code=502, detail="Ollama geçerli bir JSON yanıtı döndürmedi.") from e
+
+    message = response_data.get("message") if isinstance(response_data, dict) else None
+    translated_query = message.get("content") if isinstance(message, dict) else None
+    if not isinstance(translated_query, str) or not translated_query.strip():
+        raise HTTPException(status_code=502, detail="Ollama geçerli bir çeviri döndürmedi.")
+    return translated_query.strip()
+
+
+def is_turkish_question(question: str) -> bool:
+    if any(character in question.casefold() for character in "çğıöşü"):
+        return True
+
+    tokens = set(re.findall(r"\w+", question.casefold()))
+    turkish_tokens = {
+        "açıkla", "anlat", "bulunur", "destekler", "görevleri", "hangi",
+        "hangileri", "için", "işlevleri", "kaslari", "nedir", "nelerdir", "pelvik",
+        "nasıl", "neden", "nerede", "oluşur", "yapar"
+    }
+    return bool(tokens & turkish_tokens)
+
+
 @app.post("/ask", response_model=AnswerResponse)
 async def ask_pelvr(req: QuestionRequest):
     if not req.question.strip():
@@ -89,10 +147,17 @@ async def ask_pelvr(req: QuestionRequest):
 
     # 1. Doğrudan JSON listesinden en alakalı parçaları çek
     matched_chunks = retrieve_from_json(req.question, req.top_k)
+    if not matched_chunks and is_turkish_question(req.question):
+        translated_query = translate_query_for_retrieval(req.question, selected_model)
+        matched_chunks = retrieve_from_json(translated_query, req.top_k)
 
     if not matched_chunks:
         return AnswerResponse(
-            answer="This topic is not covered in the approved course materials.",
+            answer=(
+                "Bu konu onaylı ders materyallerinde yer almıyor."
+                if is_turkish_question(req.question)
+                else "This topic is not covered in the approved course materials."
+            ),
             sources=[],
             model_used=selected_model
         )
@@ -108,12 +173,18 @@ async def ask_pelvr(req: QuestionRequest):
     context_text = "\n\n---\n\n".join(context_blocks)
 
     # 2. Lokal Qwen Modeline Gönder
+    language_instruction = (
+        "Answer in Turkish."
+        if is_turkish_question(req.question)
+        else "Answer in the same language as the student's question."
+    )
     system_prompt = (
         "You are an AI medical anatomy tutor inside a VR nursing and midwifery training simulation (PelVR). "
         "Answer the student's question STRICTLY using ONLY the provided medical context below. "
         "Do NOT use outside knowledge, do NOT guess, and do NOT hallucinate. "
         "If the answer is not explicitly contained in the context, state clearly: "
         "'This topic is not covered in the approved course materials.' "
+        f"{language_instruction} "
         "Keep explanations clear, accurate, and concise (3-5 sentences) so they are easy to read in VR."
     )
 
