@@ -1,4 +1,6 @@
 #if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.XR;
@@ -22,40 +24,81 @@ namespace PelVR
         const string SimulatorPrefabPath =
             "Assets/Samples/XR Interaction Toolkit/3.6.1/XR Interaction Simulator/XR Interaction Simulator.prefab";
 
+        // With Quest Link the OpenXR session starts a few frames after the first scene loads, so the headset is not
+        // visible yet when Play mode begins. Wait this long for it before falling back to the simulator.
+        const float HeadsetWaitSeconds = 3f;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Initialize()
         {
             var watcher = new GameObject("PelVR_EditorMouseUI") { hideFlags = HideFlags.HideAndDontSave };
             Object.DontDestroyOnLoad(watcher);
             watcher.AddComponent<MouseRaycasterInstaller>();
-            SpawnIfNoHeadset();
+
+            // A scene may already contain one (e.g. the UI sandbox); keep it alive across room changes.
+            var existing = Object.FindAnyObjectByType<XRInteractionSimulator>(FindObjectsInactive.Include);
+            if (existing != null)
+            {
+                Object.DontDestroyOnLoad(existing.gameObject);
+                return;
+            }
+            watcher.AddComponent<SimulatorSpawner>();
         }
 
-        static void SpawnIfNoHeadset()
+        /// <summary>A real headset: an XR loader is running and a head-mounted device is tracked (simulated ones are not listed here).</summary>
+        static bool HeadsetPresent()
         {
-            // A scene may already contain one (e.g. the UI sandbox); keep it alive across room changes.
-            if (XRInteractionSimulator.instance != null)
-            {
-                Object.DontDestroyOnLoad(XRInteractionSimulator.instance.gameObject);
-                return;
-            }
-
             var manager = XRGeneralSettings.Instance != null ? XRGeneralSettings.Instance.Manager : null;
-            bool headsetRunning = manager != null && manager.activeLoader != null && XRSettings.isDeviceActive;
-            if (headsetRunning) return;
+            if (manager == null || manager.activeLoader == null) return false;
+            if (XRSettings.isDeviceActive) return true;
+            var heads = new List<InputDevice>();
+            InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.HeadMounted, heads);
+            return heads.Count > 0;
+        }
 
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SimulatorPrefabPath);
-            if (prefab == null)
+        /// <summary>
+        /// Spawns the simulator only once no headset turned up, and removes it again if one connects later, so the
+        /// simulated head never overrides a real one.
+        /// </summary>
+        sealed class SimulatorSpawner : MonoBehaviour
+        {
+            GameObject spawned;
+
+            IEnumerator Start()
             {
-                Debug.LogWarning($"No XR headset detected and the XR Interaction Simulator prefab is missing at {SimulatorPrefabPath}. " +
-                                 "Import it from Package Manager > XR Interaction Toolkit > Samples.");
-                return;
+                var manager = XRGeneralSettings.Instance != null ? XRGeneralSettings.Instance.Manager : null;
+                // No XR runtime at all: nothing to wait for.
+                if (manager != null && manager.activeLoader != null)
+                {
+                    float until = Time.realtimeSinceStartup + HeadsetWaitSeconds;
+                    while (Time.realtimeSinceStartup < until)
+                    {
+                        if (HeadsetPresent()) yield break;
+                        yield return null;
+                    }
+                }
+                if (HeadsetPresent() || FindAnyObjectByType<XRInteractionSimulator>(FindObjectsInactive.Include) != null) yield break;
+
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SimulatorPrefabPath);
+                if (prefab == null)
+                {
+                    Debug.LogWarning($"No XR headset detected and the XR Interaction Simulator prefab is missing at {SimulatorPrefabPath}. " +
+                                     "Import it from Package Manager > XR Interaction Toolkit > Samples.");
+                    yield break;
+                }
+                spawned = Instantiate(prefab);
+                spawned.name = prefab.name;
+                DontDestroyOnLoad(spawned);
+                Debug.Log("PelVR: no XR headset detected, using the XR Interaction Simulator (editor only).");
             }
 
-            var simulator = Object.Instantiate(prefab);
-            simulator.name = prefab.name;
-            Object.DontDestroyOnLoad(simulator);
-            Debug.Log("PelVR: no XR headset detected, using the XR Interaction Simulator (editor only).");
+            void Update()
+            {
+                if (spawned == null || !HeadsetPresent()) return;
+                Destroy(spawned);
+                spawned = null;
+                Debug.Log("PelVR: XR headset connected, removed the XR Interaction Simulator.");
+            }
         }
 
         /// <summary>Adds mouse raycasters to XR canvases and the camera, including ones created later (dropdown lists, new rooms).</summary>

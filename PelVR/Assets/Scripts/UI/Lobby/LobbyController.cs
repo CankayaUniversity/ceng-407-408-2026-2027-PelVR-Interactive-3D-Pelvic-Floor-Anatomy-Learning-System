@@ -35,8 +35,17 @@ namespace PelVR.UI
 
         void OnNameChanged(string _) => Refresh();
 
+        // The hospital rooms read the name from GameState; keep it in step with the saved profile.
+        void Start() => ShareName();
+
+        static void ShareName()
+        {
+            if (StudentProfile.HasName) PelVR.Core.GameState.Instance.SetPlayerName(StudentProfile.Name);
+        }
+
         void Refresh()
         {
+            if (Application.isPlaying) ShareName();
             bool hasName = StudentProfile.HasName;
             welcomeLabel.text = hasName ? $"Welcome, {StudentProfile.Name}!" : "Welcome to PelVR";
             if (nameHint != null)
