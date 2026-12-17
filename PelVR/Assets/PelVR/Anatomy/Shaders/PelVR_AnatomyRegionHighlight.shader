@@ -46,6 +46,7 @@ Shader "PelVR/Anatomy/RegionHighlight"
 
             float _PelvrSel[64];
             float _PelvrHov[64];
+            float _PelvrHide[64];   // 1 = region hidden (V3.4); all zero unless set by RegionMeshBinding
 
             struct Attributes
             {
@@ -90,6 +91,7 @@ Shader "PelVR/Anatomy/RegionHighlight"
                 half3 lighting = ambient + mainLight.color * diffuse + headLight;
 
                 int id = clamp((int)round(i.regionId), 0, 63);
+                if (_PelvrHide[id] > 0.5) discard;
                 half sel = (half)_PelvrSel[id];
                 half hov = (half)_PelvrHov[id];
 
@@ -126,8 +128,10 @@ Shader "PelVR/Anatomy/RegionHighlight"
                 half _Alpha;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct Varyings { float4 positionCS : SV_POSITION; UNITY_VERTEX_OUTPUT_STEREO };
+            float _PelvrHide[64];
+
+            struct Attributes { float4 positionOS : POSITION; float2 region : TEXCOORD2; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Varyings { float4 positionCS : SV_POSITION; nointerpolation float regionId : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
 
             Varyings vert(Attributes v)
             {
@@ -135,10 +139,15 @@ Shader "PelVR/Anatomy/RegionHighlight"
                 UNITY_SETUP_INSTANCE_ID(v);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
+                o.regionId = v.region.x;
                 return o;
             }
 
-            half frag(Varyings i) : SV_Target { return 0; }
+            half frag(Varyings i) : SV_Target
+            {
+                if (_PelvrHide[clamp((int)round(i.regionId), 0, 63)] > 0.5) discard;
+                return 0;
+            }
             ENDHLSL
         }
     }

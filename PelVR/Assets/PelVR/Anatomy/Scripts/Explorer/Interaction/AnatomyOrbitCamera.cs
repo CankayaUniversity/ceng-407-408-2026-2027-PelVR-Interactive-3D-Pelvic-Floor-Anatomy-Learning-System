@@ -19,6 +19,8 @@ namespace PelVR.Anatomy.Explorer
         [SerializeField] private Renderer[] framedRenderers;
         [SerializeField] private float rotateDegreesPerPixel = 0.3f;
         [SerializeField] private float minDistance = 0.08f;
+        [Tooltip("V3.4: closest distance the Focus action may use for very small structures (user zoom keeps minDistance).")]
+        [SerializeField] private float focusMinDistance = 0.035f;
         [SerializeField] private float maxDistance = 2.5f;
         [Tooltip("Desktop only: SMAA on this camera. Keep off for XR cameras (performance).")]
         [SerializeField] private bool desktopAntialiasing = true;
@@ -33,6 +35,38 @@ namespace PelVR.Anatomy.Explorer
         private float boundsRadius = 0.15f;
 
         public Camera Camera => viewCamera;
+
+        /// <summary>Complete orbit state (for "back to previous view"; no per-frame allocation).</summary>
+        public struct OrbitState { public Vector3 Center, Pan; public Quaternion Orientation; public float Distance; }
+
+        public OrbitState CaptureState() => new OrbitState { Center = center, Pan = pan, Orientation = orientation, Distance = distance };
+
+        public void RestoreState(OrbitState s)
+        {
+            center = s.Center; pan = s.Pan; orientation = s.Orientation; distance = Mathf.Clamp(s.Distance, Mathf.Min(minDistance, focusMinDistance), maxDistance);
+            Apply();
+        }
+
+        /// <summary>Looks at the current orbit centre from the given direction (world space, centre -> camera).</summary>
+        public void LookFrom(Vector3 toCamera, Vector3 up)
+        {
+            if (toCamera.sqrMagnitude < 1e-8f) return;
+            orientation = Quaternion.LookRotation(-toCamera.normalized, up);
+            Apply();
+        }
+
+        /// <summary>Centres on bounds with an explicit radius margin (Focus uses 1.6).</summary>
+        public void Focus(Bounds b, float margin)
+        {
+            center = b.center;
+            pan = Vector3.zero;
+            distance = Mathf.Max(FitDistanceUnclamped(Mathf.Max(b.extents.magnitude, 0.008f), margin), Mathf.Min(minDistance, focusMinDistance));
+            distance = Mathf.Min(distance, maxDistance);
+            Apply();
+        }
+
+        /// <summary>World-space centre the camera orbits around.</summary>
+        public Vector3 OrbitCenter => center + pan;
         public float Distance => distance;
 
         private void Awake() => ConfigureCamera();
@@ -66,14 +100,16 @@ namespace PelVR.Anatomy.Explorer
         public Rect FreeViewport => freeViewport;
 
         /// <summary>Distance at which a sphere of the given radius fits the free viewport (vertical and horizontal).</summary>
-        private float FitDistance(float radius, float margin)
+        private float FitDistance(float radius, float margin) => Mathf.Clamp(FitDistanceUnclamped(radius, margin), minDistance, maxDistance);
+
+        private float FitDistanceUnclamped(float radius, float margin)
         {
             float vfov = (viewCamera != null ? viewCamera.fieldOfView : 35f) * 0.5f * Mathf.Deg2Rad;
             float aspect = viewCamera != null ? viewCamera.aspect : 16f / 9f;
             float tv = Mathf.Tan(vfov) * freeViewport.height;
             float th = Mathf.Tan(vfov) * aspect * freeViewport.width;
             float t = Mathf.Max(1e-3f, Mathf.Min(tv, th));
-            return Mathf.Clamp(radius / t * margin, minDistance, maxDistance);
+            return radius / t * margin;
         }
 
         public void ResetView()
@@ -124,7 +160,8 @@ namespace PelVR.Anatomy.Explorer
 
         public void Zoom(float steps)
         {
-            distance = Mathf.Clamp(distance * Mathf.Pow(0.9f, steps), minDistance, maxDistance);
+            // after a close V3.4 focus the user can zoom out normally without a jump (older scenes never go below minDistance)
+            distance = Mathf.Clamp(distance * Mathf.Pow(0.9f, steps), Mathf.Min(minDistance, distance), maxDistance);
             Apply();
         }
 

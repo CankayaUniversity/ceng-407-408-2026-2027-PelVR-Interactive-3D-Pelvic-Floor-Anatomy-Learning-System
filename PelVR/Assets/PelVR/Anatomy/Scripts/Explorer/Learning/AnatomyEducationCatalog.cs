@@ -52,6 +52,11 @@ namespace PelVR.Anatomy.Explorer
         public string infoStatus;        // draft_from_sources | no_description_source | no_source_yet
         public string[] sources = Array.Empty<string>();
         public string infoNote;
+        // V3.4 structured card fields (split from the same sourced text; empty when not separable)
+        public bool hasDefinition, hasLocation, hasFunction;
+        public LocalizedName definition = new LocalizedName();
+        public LocalizedName location = new LocalizedName();
+        public LocalizedName function = new LocalizedName();
         public string reviewStatus = "pending_expert_review";
         public string[] parent = Array.Empty<string>();
         public string[] children = Array.Empty<string>();
@@ -75,6 +80,8 @@ namespace PelVR.Anatomy.Explorer
         public List<EducationConcept> concepts = new List<EducationConcept>();
         public List<EducationSource> sources = new List<EducationSource>();
         public List<UiString> uiStrings = new List<UiString>();
+        /// <summary>V3.4 explorer configuration (layers, view presets, tree placement, opacity levels, default view). Unused by V3.3.</summary>
+        public ExplorerConfig explorer = new ExplorerConfig();
 
         [NonSerialized] private Dictionary<string, EducationConcept> byId;
         [NonSerialized] private Dictionary<string, EducationConcept> bySelection;

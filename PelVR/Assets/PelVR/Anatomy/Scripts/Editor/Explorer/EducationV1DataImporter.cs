@@ -28,6 +28,42 @@ namespace PelVR.Anatomy.Explorer.EditorTools
             return new LocalizedName { en = S(d, "en"), tr = S(d, "tr"), pt = S(d, "pt"), la = S(d, "la") };
         }
 
+        private static LayerSetting Setting(string layer, Dictionary<string, object> d) => new LayerSetting
+        {
+            layer = layer, visible = B(d, "visible"), opacity = (float)N(d, "opacity", 1), selectable = B(d, "selectable"), concepts = Strings(Get(d, "concepts"))
+        };
+
+        private static void ImportExplorer(AnatomyEducationCatalog cat, Dictionary<string, object> ex, StringBuilder log)
+        {
+            var cfg = new ExplorerConfig();
+            var dv = Obj(Get(ex, "default_view"));
+            cfg.defaultPreset = S(dv, "preset"); cfg.defaultCamera = S(dv, "camera"); cfg.defaultMode = S(dv, "mode"); cfg.defaultLabels = S(dv, "labels");
+            foreach (var o in Arr(Get(ex, "layers")))
+            {
+                var d = Obj(o);
+                cfg.layers.Add(new LayerDef { id = S(d, "id"), name = Names(Get(d, "names")), active = B(d, "active") });
+            }
+            foreach (var o in Arr(Get(ex, "presets")))
+            {
+                var d = Obj(o);
+                var p = new ViewPreset { id = S(d, "id"), name = Names(Get(d, "names")), opensTool = S(d, "opens_tool") };
+                foreach (var kv in Obj(Get(d, "layers"))) p.layers.Add(Setting(kv.Key, Obj(kv.Value)));
+                cfg.presets.Add(p);
+            }
+            foreach (var kv in Obj(Get(ex, "category_preset"))) cfg.categoryPreset.Add(new KeyValue { key = kv.Key, value = kv.Value as string });
+            var tree = Obj(Get(ex, "tree"));
+            foreach (var kv in Obj(Get(tree, "display_parent"))) cfg.displayParent.Add(new KeyValue { key = kv.Key, value = kv.Value as string });
+            foreach (var kv in Obj(Get(tree, "extra_parents"))) foreach (var v in Strings(kv.Value)) cfg.extraParents.Add(new KeyValue { key = kv.Key, value = v });
+            foreach (var o in Arr(Get(tree, "sections"))) cfg.sections.Add(S(Obj(o), "category"));
+            var op = Obj(Get(ex, "opacity"));
+            cfg.opacityStep = (float)N(op, "step", 0.05); cfg.ghostLevel = (float)N(op, "ghost_level", 0.2);
+            foreach (var v in Arr(Get(op, "quest_levels"))) if (v is double dd) cfg.questOpacityLevels.Add((float)dd);
+            var bl = Obj(Get(ex, "basic_labels"));
+            cfg.basicLabelMax = (int)N(bl, "max", 8); cfg.basicLabelConcepts.AddRange(Strings(Get(bl, "concepts")));
+            cat.explorer = cfg;
+            log.AppendLine($"OK    explorer config: {cfg.layers.Count} layers, {cfg.presets.Count} view presets, default '{cfg.defaultPreset}', {cfg.displayParent.Count + cfg.extraParents.Count} tree placements");
+        }
+
         public static AnatomyEducationCatalog Import(StringBuilder log)
         {
             if (!File.Exists(JsonPath)) { log.AppendLine("FAIL  education JSON missing: " + JsonPath); return null; }
@@ -71,9 +107,14 @@ namespace PelVR.Anatomy.Explorer.EditorTools
                     infoStatus = S(info, "status"), sources = Strings(Get(info, "sources")), infoNote = S(info, "note"), reviewStatus = S(info, "review_status"),
                     parent = Strings(Get(rel, "parent")), children = Strings(Get(rel, "children")), modelContacts = Strings(Get(rel, "model_contacts")),
                 };
+                var fl = Obj(Get(info, "fields"));
+                if (Get(fl, "definition") != null) { c.hasDefinition = true; c.definition = Names(Get(fl, "definition")); }
+                if (Get(fl, "location") != null) { c.hasLocation = true; c.location = Names(Get(fl, "location")); }
+                if (Get(fl, "function") != null) { c.hasFunction = true; c.function = Names(Get(fl, "function")); }
                 if (c.hasInfoText) withText++;
                 cat.concepts.Add(c);
             }
+            ImportExplorer(cat, Obj(Get(root, "explorer")), log);
             cat.InvalidateIndex();
             if (created) AssetDatabase.CreateAsset(cat, AssetPath);
             EditorUtility.SetDirty(cat);
