@@ -76,6 +76,7 @@ namespace PelVR.Anatomy.Explorer
     {
         public string selectionId;     // "<structure_id>:<concept_id>[.<side>]"
         public string conceptId;
+        public string selectionType;   // optional per-region type (e.g. contact_region_mask, source_subdivision)
         public string side;            // L, R or midline
         public string sourceKey;
         public int[] atomicIds = Array.Empty<int>();
@@ -92,7 +93,10 @@ namespace PelVR.Anatomy.Explorer
         public string structureId;
         public string meshObject;
         public int faceCount;
-        public string visibilityGroup;   // pelvis | vertebrae | femurs
+        public string layer = "Bones";   // Bones | Muscles | ...
+        public string visibilityGroup;   // pelvis | vertebrae | femurs | muscles_deep | muscles_pelvic_wall | muscles_superficial
+        public string geometrySource;
+        public bool licensePending;
         public string wholeConceptId;
         public string wholeSide;
         public string wholeNote;
@@ -110,6 +114,7 @@ namespace PelVR.Anatomy.Explorer
         public string conceptId;
         public string side;
         public bool wholeMesh;
+        public string groupKind = "joint";                   // joint | structure_group
         public string[] members = Array.Empty<string>();     // selection ids
         public string[] landmarks = Array.Empty<string>();   // landmark ids
         public LocalizedName name = new LocalizedName();
@@ -147,6 +152,26 @@ namespace PelVR.Anatomy.Explorer
         public LocalizedName name = new LocalizedName();
     }
 
+    /// <summary>A required structure without geometry; listed so it is never silently dropped.</summary>
+    [Serializable]
+    public class MissingStructure
+    {
+        public string conceptId;
+        public string reason;
+        public LocalizedName name = new LocalizedName();
+    }
+
+    /// <summary>Textbook attachment text for a structure (source language English).</summary>
+    [Serializable]
+    public class StructureReference
+    {
+        public string structureId;
+        public string origin;
+        public string insertion;
+        public string source;
+        public string url;
+    }
+
     [Serializable]
     public class UiString
     {
@@ -171,6 +196,12 @@ namespace PelVR.Anatomy.Explorer
         public List<LandmarkRecord> landmarks = new List<LandmarkRecord>();
         public List<MeasurementRecord> measurements = new List<MeasurementRecord>();
         public List<UiString> uiStrings = new List<UiString>();
+        public List<MissingStructure> missing = new List<MissingStructure>();
+        public List<StructureReference> references = new List<StructureReference>();
+
+        public bool HasLayer(string layer) => meshes.Exists(m => m.layer == layer);
+
+        public StructureReference GetReference(string structureId) => references.Find(r => r.structureId == structureId);
 
         [NonSerialized] private Dictionary<string, TermRecord> termIndex;
         [NonSerialized] private Dictionary<string, MeshRegionSet> meshIndex;

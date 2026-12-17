@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace PelVR.Anatomy.Explorer
 {
@@ -18,26 +20,69 @@ namespace PelVR.Anatomy.Explorer
         [SerializeField] private float rotateDegreesPerPixel = 0.3f;
         [SerializeField] private float minDistance = 0.08f;
         [SerializeField] private float maxDistance = 2.5f;
+        [Tooltip("Desktop only: SMAA on this camera. Keep off for XR cameras (performance).")]
+        [SerializeField] private bool desktopAntialiasing = true;
+        [SerializeField] private float framingMargin = 1.08f;
 
         private Vector3 center;
         private Vector3 pan;
         private Quaternion orientation = Quaternion.identity;
         private float distance = 0.6f;
         private float defaultDistance = 0.6f;
+        private Rect freeViewport = new Rect(0f, 0f, 1f, 1f);   // normalized screen area not covered by UI panels
+        private float boundsRadius = 0.15f;
 
         public Camera Camera => viewCamera;
         public float Distance => distance;
 
+        private void Awake() => ConfigureCamera();
+
         private void Start() => ResetView();
+
+        /// <summary>Camera-scoped quality settings (no shared URP asset changes).</summary>
+        public void ConfigureCamera()
+        {
+            if (viewCamera == null || !desktopAntialiasing) return;
+            var data = viewCamera.GetUniversalAdditionalCameraData();
+            if (data == null) return;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            data.antialiasingQuality = AntialiasingQuality.Medium;
+            data.renderPostProcessing = true;
+        }
+
+        /// <summary>
+        /// Area of the screen (normalized) where the model should be framed, e.g. between the side panels.
+        /// The projection is shifted so the orbit centre appears in the middle of this area; the anatomy is never moved or scaled.
+        /// </summary>
+        public void SetFreeViewport(Rect normalized, bool refit)
+        {
+            normalized.xMin = Mathf.Clamp01(normalized.xMin); normalized.xMax = Mathf.Clamp(normalized.xMax, normalized.xMin + 0.1f, 1f);
+            normalized.yMin = Mathf.Clamp01(normalized.yMin); normalized.yMax = Mathf.Clamp(normalized.yMax, normalized.yMin + 0.1f, 1f);
+            freeViewport = normalized;
+            if (refit) distance = FitDistance(boundsRadius, framingMargin);
+            Apply();
+        }
+
+        public Rect FreeViewport => freeViewport;
+
+        /// <summary>Distance at which a sphere of the given radius fits the free viewport (vertical and horizontal).</summary>
+        private float FitDistance(float radius, float margin)
+        {
+            float vfov = (viewCamera != null ? viewCamera.fieldOfView : 35f) * 0.5f * Mathf.Deg2Rad;
+            float aspect = viewCamera != null ? viewCamera.aspect : 16f / 9f;
+            float tv = Mathf.Tan(vfov) * freeViewport.height;
+            float th = Mathf.Tan(vfov) * aspect * freeViewport.width;
+            float t = Mathf.Max(1e-3f, Mathf.Min(tv, th));
+            return Mathf.Clamp(radius / t * margin, minDistance, maxDistance);
+        }
 
         public void ResetView()
         {
             var b = ComputeBounds();
             center = b.center;
             pan = Vector3.zero;
-            float half = Mathf.Max(b.extents.magnitude, 0.05f);
-            float fov = (viewCamera != null ? viewCamera.fieldOfView : 40f) * 0.5f * Mathf.Deg2Rad;
-            defaultDistance = half / Mathf.Sin(fov) * 1.02f;
+            boundsRadius = Mathf.Max(b.extents.magnitude * 0.82f, 0.05f);   // box corners are rarely all in view at once
+            defaultDistance = FitDistance(boundsRadius, framingMargin);
             distance = defaultDistance;
             SetView(AnatomicalView.Anterior, false);
             Apply();
@@ -88,9 +133,7 @@ namespace PelVR.Anatomy.Explorer
         {
             center = b.center;
             pan = Vector3.zero;
-            float half = Mathf.Max(b.extents.magnitude, 0.015f);
-            float fov = (viewCamera != null ? viewCamera.fieldOfView : 40f) * 0.5f * Mathf.Deg2Rad;
-            distance = Mathf.Clamp(half / Mathf.Sin(fov) * 1.6f, minDistance, maxDistance);
+            distance = FitDistance(Mathf.Max(b.extents.magnitude, 0.015f), 1.6f);
             Apply();
         }
 
@@ -101,6 +144,29 @@ namespace PelVR.Anatomy.Explorer
             viewCamera.transform.SetPositionAndRotation(target - orientation * Vector3.forward * distance, orientation);
             viewCamera.nearClipPlane = Mathf.Max(0.005f, distance * 0.02f);
             viewCamera.farClipPlane = distance * 10f + 1f;
+            ApplyProjectionShift();
+        }
+
+        private Vector2 appliedShift;
+        private float appliedAspect;
+
+        /// <summary>Off-centre projection: the orbit centre appears in the middle of the free viewport.</summary>
+        private void ApplyProjectionShift()
+        {
+            var shift = new Vector2(2f * freeViewport.center.x - 1f, 2f * freeViewport.center.y - 1f);
+            viewCamera.ResetProjectionMatrix();
+            if (shift.sqrMagnitude < 1e-8f) { appliedShift = shift; appliedAspect = viewCamera.aspect; return; }
+            var m = viewCamera.projectionMatrix;
+            m[0, 2] = -shift.x;
+            m[1, 2] = -shift.y;
+            viewCamera.projectionMatrix = m;
+            appliedShift = shift; appliedAspect = viewCamera.aspect;
+        }
+
+        private void LateUpdate()
+        {
+            // window resize: keep the off-centre projection in sync with the current aspect ratio
+            if (viewCamera != null && !Mathf.Approximately(appliedAspect, viewCamera.aspect)) Apply();
         }
 
         private Bounds ComputeBounds()

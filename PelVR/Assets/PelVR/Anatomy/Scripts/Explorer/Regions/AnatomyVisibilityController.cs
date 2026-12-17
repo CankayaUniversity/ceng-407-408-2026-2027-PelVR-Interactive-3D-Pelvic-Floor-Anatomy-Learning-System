@@ -55,6 +55,23 @@ namespace PelVR.Anatomy.Explorer
             return false;
         }
 
+        /// <summary>Layer show/hide (Bones, Muscles, ... as stored on each mesh in the data).</summary>
+        public void SetLayerVisible(string layer, bool on)
+        {
+            foreach (var m in selection.Database.meshes)
+                if (m.layer == layer) SetVisible(m.structureId, on, false);
+            Changed?.Invoke();
+        }
+
+        public bool IsLayerVisible(string layer)
+        {
+            foreach (var m in selection.Database.meshes)
+                if (m.layer == layer && IsVisible(m.structureId)) return true;
+            return false;
+        }
+
+        public bool HasGroup(string group) => selection.Database.meshes.Exists(m => m.visibilityGroup == group);
+
         public void ShowAll()
         {
             foreach (var b in selection.Bindings) SetVisible(b.StructureId, true, false);
@@ -84,7 +101,9 @@ namespace PelVR.Anatomy.Explorer
             {
                 bool ghost = GhostMode && focus.Count > 0 && !focus.Contains(b.StructureId);
                 if (GhostMode && focus.Count == 0) ghost = false;
-                b.Renderer.sharedMaterial = ghost && ghostMaterial != null ? ghostMaterial : opaqueMaterial;
+                var def = b.DefaultMaterial != null ? b.DefaultMaterial : opaqueMaterial;
+                var gh = b.GhostMaterial != null ? b.GhostMaterial : ghostMaterial;
+                b.Renderer.sharedMaterial = ghost && gh != null ? gh : def;
             }
         }
 
@@ -95,8 +114,9 @@ namespace PelVR.Anatomy.Explorer
             ShowAll();
         }
 
-        /// <summary>Layer availability: only layers backed by imported data report as available.</summary>
-        public static bool IsLayerAvailable(ExplorerLayer layer) => layer == ExplorerLayer.Bones || layer == ExplorerLayer.Joints;
+        /// <summary>Layer availability: only layers backed by imported geometry report as available.</summary>
+        public bool IsLayerAvailable(ExplorerLayer layer) =>
+            layer == ExplorerLayer.Joints ? selection.Database.HasLayer("Bones") : selection.Database.HasLayer(layer.ToString());
 
 #if UNITY_EDITOR
         public void EditorSetup(AnatomySelectionService s, Material opaque, Material ghost)

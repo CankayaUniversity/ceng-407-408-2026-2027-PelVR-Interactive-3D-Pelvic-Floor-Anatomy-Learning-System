@@ -18,6 +18,7 @@ namespace PelVR.Anatomy.Explorer
         [SerializeField] private string structureId;
         [SerializeField] private MeshCollider meshCollider;
         [SerializeField] private MeshRenderer meshRenderer;
+        [SerializeField] private Material ghostMaterial;   // optional per-layer ghost material (null = controller default)
 
         private static readonly int SelArrayId = Shader.PropertyToID("_PelvrSel");
         private static readonly int HovArrayId = Shader.PropertyToID("_PelvrHov");
@@ -32,6 +33,9 @@ namespace PelVR.Anatomy.Explorer
         public string StructureId => structureId;
         public MeshCollider Collider => meshCollider;
         public MeshRenderer Renderer => meshRenderer;
+        public Material GhostMaterial => ghostMaterial;
+        /// <summary>Material assigned at setup; restored when ghost mode ends.</summary>
+        public Material DefaultMaterial { get; private set; }
         public int TriangleCount => triangleRegion != null ? triangleRegion.Length : 0;
         public int InconsistentTriangles { get; private set; }
         public int NonIntegerValues { get; private set; }
@@ -50,6 +54,8 @@ namespace PelVR.Anatomy.Explorer
         /// <summary>Builds the triangle lookup once (no per-click allocation).</summary>
         public void EnsureLookup()
         {
+            if (meshRenderer == null) meshRenderer = GetComponent<MeshRenderer>();
+            if (DefaultMaterial == null && meshRenderer != null) DefaultMaterial = meshRenderer.sharedMaterial;
             if (triangleRegion != null) return;
             var mesh = LookupMesh;
             if (mesh == null) { Debug.LogError("[PelVR Explorer] no mesh on " + name); return; }
@@ -138,9 +144,9 @@ namespace PelVR.Anatomy.Explorer
         }
 
 #if UNITY_EDITOR
-        public void EditorSetup(string id, MeshCollider col, MeshRenderer rend)
+        public void EditorSetup(string id, MeshCollider col, MeshRenderer rend, Material ghost = null)
         {
-            structureId = id; meshCollider = col; meshRenderer = rend;
+            structureId = id; meshCollider = col; meshRenderer = rend; ghostMaterial = ghost;
         }
 #endif
     }

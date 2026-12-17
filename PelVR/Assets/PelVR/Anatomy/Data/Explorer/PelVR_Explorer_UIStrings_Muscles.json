@@ -1,0 +1,176 @@
+{
+ "version": "Explorer UI strings v1 (muscle module)",
+ "ui_strings": [
+  {
+   "key": "app_title_muscles",
+   "names": {
+    "en": "PelVR — Bone & Muscle Anatomy Explorer",
+    "tr": "PelVR — Kemik ve Kas Anatomisi Gezgini",
+    "pt": "PelVR — Explorador de Anatomia Óssea e Muscular",
+    "la": "PelVR — Bone & Muscle Anatomy Explorer"
+   }
+  },
+  {
+   "key": "group_muscles",
+   "names": {
+    "en": "Muscles",
+    "tr": "Kaslar",
+    "pt": "Músculos",
+    "la": "Muscles"
+   }
+  },
+  {
+   "key": "group_muscle_groups",
+   "names": {
+    "en": "Muscle groups",
+    "tr": "Kas grupları",
+    "pt": "Grupos musculares",
+    "la": "Muscle groups"
+   }
+  },
+  {
+   "key": "group_missing",
+   "names": {
+    "en": "Missing structures (no geometry)",
+    "tr": "Eksik yapılar (geometri yok)",
+    "pt": "Estruturas em falta (sem geometria)",
+    "la": "Missing structures (no geometry)"
+   }
+  },
+  {
+   "key": "missing_geometry",
+   "names": {
+    "en": "missing — no geometry yet",
+    "tr": "eksik — henüz geometri yok",
+    "pt": "em falta — ainda sem geometria",
+    "la": "missing — no geometry yet"
+   }
+  },
+  {
+   "key": "type_whole_muscle",
+   "names": {
+    "en": "Whole muscle (separate mesh)",
+    "tr": "Kasın tamamı (ayrı mesh)",
+    "pt": "Músculo inteiro (malha separada)",
+    "la": "Whole muscle (separate mesh)"
+   }
+  },
+  {
+   "key": "type_group",
+   "names": {
+    "en": "Muscle group (union of muscle meshes)",
+    "tr": "Kas grubu (kas mesh'lerinin birleşimi)",
+    "pt": "Grupo muscular (união de malhas musculares)",
+    "la": "Muscle group (union of muscle meshes)"
+   }
+  },
+  {
+   "key": "type_source_subdivision",
+   "names": {
+    "en": "Source subdivision (not an anatomical boundary)",
+    "tr": "Kaynak alt bölümü (anatomik sınır değil)",
+    "pt": "Subdivisão da fonte (não é um limite anatómico)",
+    "la": "Source subdivision (not an anatomical boundary)"
+   }
+  },
+  {
+   "key": "type_muscle_contact",
+   "names": {
+    "en": "Model contact region (proposal, not a verified attachment)",
+    "tr": "Model temas bölgesi (öneri, doğrulanmış tutunma değil)",
+    "pt": "Região de contacto do modelo (proposta, não é inserção validada)",
+    "la": "Model contact region (proposal, not a verified attachment)"
+   }
+  },
+  {
+   "key": "layer_bones",
+   "names": {
+    "en": "Bones layer",
+    "tr": "Kemik katmanı",
+    "pt": "Camada óssea",
+    "la": "Bones layer"
+   }
+  },
+  {
+   "key": "layer_muscles",
+   "names": {
+    "en": "Muscles layer",
+    "tr": "Kas katmanı",
+    "pt": "Camada muscular",
+    "la": "Muscles layer"
+   }
+  },
+  {
+   "key": "muscles_deep",
+   "names": {
+    "en": "Deep muscles (pelvic diaphragm)",
+    "tr": "Derin kaslar (pelvik diyafram)",
+    "pt": "Músculos profundos (diafragma pélvico)",
+    "la": "Deep muscles (pelvic diaphragm)"
+   }
+  },
+  {
+   "key": "muscles_wall",
+   "names": {
+    "en": "Pelvic wall muscles",
+    "tr": "Pelvik duvar kasları",
+    "pt": "Músculos da parede pélvica",
+    "la": "Pelvic wall muscles"
+   }
+  },
+  {
+   "key": "muscles_superficial",
+   "names": {
+    "en": "Superficial perineal muscles",
+    "tr": "Yüzeysel perine kasları",
+    "pt": "Músculos superficiais do períneo",
+    "la": "Superficial perineal muscles"
+   }
+  },
+  {
+   "key": "textbook_attach",
+   "names": {
+    "en": "Textbook attachments (Physiopedia, English)",
+    "tr": "Ders kitabı tutunmaları (Physiopedia, İngilizce)",
+    "pt": "Inserções segundo manual (Physiopedia, inglês)",
+    "la": "Textbook attachments (Physiopedia, English)"
+   }
+  },
+  {
+   "key": "origin",
+   "names": {
+    "en": "Origin",
+    "tr": "Origo",
+    "pt": "Origem",
+    "la": "Origin"
+   }
+  },
+  {
+   "key": "insertion",
+   "names": {
+    "en": "Insertion",
+    "tr": "İnsersiyo",
+    "pt": "Inserção",
+    "la": "Insertion"
+   }
+  },
+  {
+   "key": "license_pending",
+   "names": {
+    "en": "Geometry: Pelvic Visualiser (UWB, MIT). Redistribution permission for the mesh data is not yet confirmed — local test asset.",
+    "tr": "Geometri: Pelvic Visualiser (UWB, MIT). Mesh verisinin yeniden dağıtım izni henüz teyit edilmedi — yerel test varlığı.",
+    "pt": "Geometria: Pelvic Visualiser (UWB, MIT). A autorização de redistribuição das malhas ainda não foi confirmada — recurso de teste local.",
+    "la": "Geometry: Pelvic Visualiser (UWB, MIT). Redistribution permission for the mesh data is not yet confirmed — local test asset."
+   }
+  },
+  {
+   "key": "composite_note",
+   "names": {
+    "en": "Composite educational model: template muscles registered to the NIH bones, not one patient.",
+    "tr": "Kompozit eğitim modeli: şablon kaslar NIH kemiklerine kayıt edildi, tek bir hasta değil.",
+    "pt": "Modelo educativo composto: músculos de modelo registados nos ossos NIH, não um único doente.",
+    "la": "Composite educational model: template muscles registered to the NIH bones, not one patient."
+   }
+  }
+ ]
+}

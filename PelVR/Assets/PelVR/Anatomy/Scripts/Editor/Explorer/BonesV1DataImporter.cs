@@ -17,7 +17,10 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         public const string DataFolder = "Assets/PelVR/Anatomy/Data/Bones_v1";
         public const string DatabasePath = DataFolder + "/PelVR_Bones_ConceptDatabase.asset";
 
-        public static AnatomyConceptDatabase Import(StringBuilder log)
+        public static AnatomyConceptDatabase Import(StringBuilder log) => Import(log, DatabasePath);
+
+        /// <summary>Imports Bones_v1 into the database asset at dbPath (created if missing).</summary>
+        public static AnatomyConceptDatabase Import(StringBuilder log, string dbPath)
         {
             string Read(string f) => File.ReadAllText(Path.Combine(DataFolder, f), new UTF8Encoding(false));
             var regions = Obj(Parse(Read("PelVR_Bones_Regions.json")));
@@ -26,11 +29,11 @@ namespace PelVR.Anatomy.Explorer.EditorTools
             var index = Obj(Parse(Read("PelVR_Bones_ExplorerIndex.json")));
             var csv = ParseCsv(Read("PelVR_Anatomy_Terminology.csv").TrimStart('\uFEFF'));
 
-            var db = AssetDatabase.LoadAssetAtPath<AnatomyConceptDatabase>(DatabasePath);
+            var db = AssetDatabase.LoadAssetAtPath<AnatomyConceptDatabase>(dbPath);
             bool create = db == null;
             if (create) db = ScriptableObject.CreateInstance<AnatomyConceptDatabase>();
             db.terms.Clear(); db.meshes.Clear(); db.jointGroups.Clear(); db.bilateral.Clear();
-            db.landmarks.Clear(); db.measurements.Clear(); db.uiStrings.Clear();
+            db.landmarks.Clear(); db.measurements.Clear(); db.uiStrings.Clear(); db.missing.Clear(); db.references.Clear();
 
             db.packageVersion = S(regions, "version");
             db.statusNote = S(regions, "all_status");
@@ -58,7 +61,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
             foreach (var mo in Arr(Get(regions, "meshes")))
             {
                 var m = Obj(mo);
-                var set = new MeshRegionSet { structureId = S(m, "structure_id"), meshObject = S(m, "mesh_object"), faceCount = (int)N(m, "face_count") };
+                var set = new MeshRegionSet { structureId = S(m, "structure_id"), meshObject = S(m, "mesh_object"), faceCount = (int)N(m, "face_count"), layer = "Bones", geometrySource = "NIH 3D 3DPX-014841" };
                 var faces = new Dictionary<int, int>();
                 foreach (var kv in Obj(Get(m, "atomic_regions")))
                 {
@@ -160,16 +163,16 @@ namespace PelVR.Anatomy.Explorer.EditorTools
             foreach (var m in db.meshes) foreach (var s in m.selections) if (db.GetTerm(s.conceptId) == null) { missingTerm++; log.AppendLine("WARN  no terminology row for " + s.conceptId); }
             Check(log, missingTerm == 0, "every region concept has a terminology row");
 
-            if (create) AssetDatabase.CreateAsset(db, DatabasePath);
+            if (create) AssetDatabase.CreateAsset(db, dbPath);
             EditorUtility.SetDirty(db);
             AssetDatabase.SaveAssets();
-            log.AppendLine("INFO  database written: " + DatabasePath);
+            log.AppendLine("INFO  database written: " + dbPath);
             return db;
         }
 
         private static void Check(StringBuilder log, bool ok, string msg) => log.AppendLine((ok ? "OK    " : "FAIL  ") + msg);
 
-        private static LocalizedName Names(object o)
+        internal static LocalizedName Names(object o)
         {
             var d = Obj(o);
             var pt = S(d, "pt");
