@@ -14,6 +14,7 @@ Shader "PelVR/Anatomy/RegionHighlight"
         [HideInInspector] _SrcBlend ("_SrcBlend", Float) = 1
         [HideInInspector] _DstBlend ("_DstBlend", Float) = 0
         [HideInInspector] _ZWrite ("_ZWrite", Float) = 1
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Back = default; Off = double-sided open sheets)", Float) = 2
     }
     SubShader
     {
@@ -25,7 +26,7 @@ Shader "PelVR/Anatomy/RegionHighlight"
             Tags { "LightMode" = "UniversalForward" }
             Blend [_SrcBlend] [_DstBlend]
             ZWrite [_ZWrite]
-            Cull Back
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma target 3.5
@@ -76,10 +77,11 @@ Shader "PelVR/Anatomy/RegionHighlight"
                 return o;
             }
 
-            half4 frag(Varyings i) : SV_Target
+            half4 frag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-                float3 n = normalize(i.normalWS);
+                // back faces are only drawn when _Cull = Off; light them with the flipped normal
+                float3 n = normalize(i.normalWS) * IS_FRONT_VFACE(face, 1.0, -1.0);
                 float3 viewDir = normalize(GetWorldSpaceViewDir(i.positionWS));
                 Light mainLight = GetMainLight();
                 half diffuse = saturate(dot(n, mainLight.direction)) * 0.55h;
@@ -107,6 +109,7 @@ Shader "PelVR/Anatomy/RegionHighlight"
             Tags { "LightMode" = "DepthOnly" }
             ZWrite On
             ColorMask R
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma target 3.5

@@ -19,6 +19,8 @@ namespace PelVR.Anatomy.Explorer
         public bool GhostMode { get; private set; }
 
         private readonly Dictionary<string, bool> visible = new Dictionary<string, bool>(StringComparer.Ordinal);
+        // Reference meshes (Learning Mode): drawn with the ghost material, collider off so picking passes through them.
+        private readonly HashSet<string> reference = new HashSet<string>(StringComparer.Ordinal);
 
         private void Start()
         {
@@ -33,7 +35,7 @@ namespace PelVR.Anatomy.Explorer
             if (b == null) return;
             visible[structureId] = on;
             b.Renderer.enabled = on;
-            if (b.Collider != null) b.Collider.enabled = on;
+            if (b.Collider != null) b.Collider.enabled = on && !reference.Contains(structureId);
             foreach (var r in b.GetComponentsInChildren<LandmarkMarker>(true)) r.SetBoneVisible(on);
             if (notify) Changed?.Invoke();
         }
@@ -87,6 +89,36 @@ namespace PelVR.Anatomy.Explorer
             Changed?.Invoke();
         }
 
+        /// <summary>Raises Changed once after a batch of calls made with notify = false.</summary>
+        public void NotifyChanged() => Changed?.Invoke();
+
+        public bool IsReference(string structureId) => reference.Contains(structureId);
+
+        /// <summary>Reference display: visible, transparent (ghost material), not selectable. Off restores the normal state.</summary>
+        public void SetReference(string structureId, bool on, bool notify = true)
+        {
+            var b = selection.GetBinding(structureId);
+            if (b == null) return;
+            if (on) reference.Add(structureId); else reference.Remove(structureId);
+            if (b.Collider != null) b.Collider.enabled = IsVisible(structureId) && !on;
+            ApplyGhost();
+            if (notify) Changed?.Invoke();
+        }
+
+        public void ClearReferences()
+        {
+            if (reference.Count == 0) return;
+            var ids = new List<string>(reference);
+            reference.Clear();
+            foreach (var id in ids)
+            {
+                var b = selection.GetBinding(id);
+                if (b != null && b.Collider != null) b.Collider.enabled = IsVisible(id);
+            }
+            ApplyGhost();
+            Changed?.Invoke();
+        }
+
         public void SetGhost(bool on)
         {
             GhostMode = on;
@@ -101,6 +133,7 @@ namespace PelVR.Anatomy.Explorer
             {
                 bool ghost = GhostMode && focus.Count > 0 && !focus.Contains(b.StructureId);
                 if (GhostMode && focus.Count == 0) ghost = false;
+                if (reference.Contains(b.StructureId)) ghost = true;
                 var def = b.DefaultMaterial != null ? b.DefaultMaterial : opaqueMaterial;
                 var gh = b.GhostMaterial != null ? b.GhostMaterial : ghostMaterial;
                 b.Renderer.sharedMaterial = ghost && gh != null ? gh : def;
@@ -110,6 +143,7 @@ namespace PelVR.Anatomy.Explorer
         public void ResetAll()
         {
             GhostMode = false;
+            reference.Clear();
             ApplyGhost();
             ShowAll();
         }

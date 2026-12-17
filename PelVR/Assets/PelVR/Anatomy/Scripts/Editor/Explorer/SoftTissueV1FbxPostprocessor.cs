@@ -16,7 +16,8 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         {
             if (string.IsNullOrEmpty(path)) return false;
             path = path.Replace('\\', '/');
-            return path.IndexOf("/SoftTissue_v1/", StringComparison.OrdinalIgnoreCase) >= 0 && path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);
+            return (path.IndexOf("/SoftTissue_v1/", StringComparison.OrdinalIgnoreCase) >= 0 || path.IndexOf("/SoftTissue_v1_1/", StringComparison.OrdinalIgnoreCase) >= 0)
+                   && path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);
         }
 
         private void OnPreprocessModel()
