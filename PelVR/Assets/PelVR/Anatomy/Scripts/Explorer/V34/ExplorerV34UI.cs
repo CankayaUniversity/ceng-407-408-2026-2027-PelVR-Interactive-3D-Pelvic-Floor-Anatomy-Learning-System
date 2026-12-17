@@ -39,6 +39,8 @@ namespace PelVR.Anatomy.Explorer
         private RectTransform leftContent, rightContent, listRoot, extraRoot, layerRoot, presetRoot, catRoot, cardRoot, selRoot, hiddenRoot, pelvRoot;
         private InputField search;
         private Text title, tooltip, hoverText, measureLabel;
+        private RectTransform tooltipBox;
+        private Selectable tooltipOwner;
         private bool leftOpen = true, rightOpen = true, extraOpen, showTechnical, presetsOpen = true, layersOpen = true;
         private EducationConcept infoOnly;
         private readonly HashSet<string> expanded = new HashSet<string>();
@@ -95,9 +97,12 @@ namespace PelVR.Anatomy.Explorer
             hoverText.gameObject.AddComponent<Outline>().effectColor = new Color(1, 1, 1, 0.9f);
             measureLabel = Label(labelLayer, "", 15, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter, 0);
             var mlBg = measureLabel.gameObject.AddComponent<Outline>(); mlBg.effectColor = new Color32(0x0B, 0x3D, 0x91, 255); mlBg.effectDistance = new Vector2(2, -2);
-            tooltip = Label(root, "", 13, Color.white, FontStyle.Normal, TextAnchor.MiddleCenter, 0);
-            var tbg = tooltip.gameObject.AddComponent<Outline>(); tbg.effectColor = new Color(0.08f, 0.12f, 0.2f, 0.95f); tbg.effectDistance = new Vector2(3, -3);
-            tooltip.gameObject.SetActive(false);
+            tooltipBox = Rect(root, "Tooltip", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var tbg = tooltipBox.gameObject.AddComponent<Image>(); tbg.color = new Color(0.10f, 0.15f, 0.24f, 0.96f); tbg.raycastTarget = false;
+            tooltip = Label(tooltipBox, "", 13, Color.white, FontStyle.Normal, TextAnchor.MiddleCenter, 0);
+            tooltip.raycastTarget = false;
+            Stretch(tooltip.rectTransform, Vector2.zero, Vector2.one, new Vector2(8, 3), new Vector2(-8, -3));
+            tooltipBox.gameObject.SetActive(false);
 
             controller.ModeChanged += OnMode; controller.CategoryChanged += OnCategory; controller.LanguageChanged += OnLanguage;
             controller.SelectionChanged += OnSelection; controller.ViewChanged += OnView; controller.ToolChanged += OnTool;
@@ -218,7 +223,7 @@ namespace PelVR.Anatomy.Explorer
 
         private void BuildBottom()
         {
-            bottomBar = Rect(root, "BottomBar", new Vector2(0, 0), new Vector2(1, 0), new Vector2(376, 8), new Vector2(-416, 84));
+            bottomBar = Rect(root, "BottomBar", new Vector2(0, 0), new Vector2(1, 0), new Vector2(376, 8), new Vector2(-416, BottomBarTop));
             var bg = bottomBar.gameObject.AddComponent<Image>(); bg.color = new Color(0.97f, 0.98f, 0.99f, 0.92f);
             var col = VBoxStretch(bottomBar, 3, new RectOffset(4, 4, 4, 4));
             var r1 = HRowLayout(col, 3); var r2 = HRowLayout(col, 3);
@@ -242,12 +247,39 @@ namespace PelVR.Anatomy.Explorer
             Tool(r2, "reset_all", () => controller.ResetAll(), () => true);
         }
 
+        private const float BottomBarTop = 104f;
+
+        // Short toolbar captions where the full phrase does not fit two lines; the tooltip keeps the full phrase.
+        private static readonly Dictionary<string, string[]> ShortTool = new Dictionary<string, string[]>
+        {   //                    en                    tr                     pt                     la
+            { "ghost_others",    new[] { "Others transparent", "Diğerleri saydam", "Outros transparentes", "Others transparent" } },
+            { "restore_view",    new[] { "Restore view",     "Önceki görünüm",     "Repor vista",          "Restore view" } },
+            { "clear_selection", new[] { "Clear selection",  "Seçimi kaldır",      "Limpar seleção",       "Clear selection" } },
+            { "back_view",       new[] { "Previous camera",  "Önceki kamera",      "Câmara anterior",      "Previous camera" } },
+            { "reset_camera",    new[] { "Reset camera",     "Kamerayı sıfırla",   "Repor câmara",         "Reset camera" } },
+            { "reset_all",       new[] { "Reset all",        "Hepsini sıfırla",    "Repor tudo",           "Reset all" } },
+        };
+
+        private string ToolCaption(string key)
+        {
+            if (ShortTool.TryGetValue(key, out var v))
+            {
+                int i = L == AnatomyLanguage.Turkish ? 1 : L == AnatomyLanguage.Portuguese ? 2 : L == AnatomyLanguage.English ? 0 : 3;
+                return v[i];
+            }
+            return Ui(key);
+        }
+
         private (Button, Text, Image) Tool(RectTransform row, string key, Action a, Func<bool> enabled)
         {
-            var b = Btn(row, "", a, 0, 32);
-            var le = b.Item1.GetComponent<LayoutElement>(); le.flexibleWidth = 1; le.minWidth = 40; le.preferredWidth = 80;
-            b.Item2.resizeTextForBestFit = true; b.Item2.resizeTextMinSize = 9; b.Item2.resizeTextMaxSize = 14;
-            Bind(() => { b.Item2.text = Ui(key); b.Item1.interactable = enabled(); b.Item2.color = enabled() ? TextDark : new Color(0.6f, 0.63f, 0.68f); });
+            var b = Btn(row, "", a, 0, 42);
+            var le = b.Item1.GetComponent<LayoutElement>(); le.flexibleWidth = 1; le.minWidth = 52; le.preferredWidth = 84;
+            var t = b.Item2;
+            Stretch(t.rectTransform, Vector2.zero, Vector2.one, new Vector2(5, 3), new Vector2(-5, -3));
+            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate;   // best fit shrinks only when overflow is clipped
+            t.lineSpacing = 0.92f;
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 11; t.resizeTextMaxSize = 14;
+            Bind(() => { b.Item2.text = ToolCaption(key); b.Item1.interactable = enabled(); b.Item2.color = enabled() ? TextDark : new Color(0.6f, 0.63f, 0.68f); });
             Tip(b.Item1, key);
             return b;
         }
@@ -307,7 +339,6 @@ namespace PelVR.Anatomy.Explorer
                 var slider = MakeSlider(row, s.visible ? s.opacity : 0f, v => controller.SetLayerOpacity(id, v, false),
                     () => { sliderDragging = true; controller.View.BeginEdit(); }, () => { sliderDragging = false; controller.View.EndEdit(); });
                 slider.GetComponent<LayoutElement>().preferredWidth = 92;
-                Tip(slider, "opacity");
                 var pct = Label(row, Mathf.RoundToInt((s.visible ? s.opacity : 0f) * 100) + "%", 12, TextGrey, FontStyle.Normal, TextAnchor.MiddleRight, 38);
                 slider.onValueChanged.AddListener(v => pct.text = Mathf.RoundToInt(controller.View.Quantize(v) * 100) + "%");
                 var lockB = Btn(row, s.selectable ? "✓" : "🔒", () => controller.SetLayerSelectable(id, !s.selectable), 30, 28);
@@ -711,7 +742,7 @@ namespace PelVR.Anatomy.Explorer
             leftPanel.gameObject.SetActive(leftOpen); leftCollapsed.gameObject.SetActive(!leftOpen);
             rightPanel.gameObject.SetActive(rightOpen); rightCollapsed.gameObject.SetActive(!rightOpen);
             bottomBar.offsetMin = new Vector2(leftOpen ? 376 : 44, 8);
-            bottomBar.offsetMax = new Vector2(rightOpen ? -416 : -44, 84);
+            bottomBar.offsetMax = new Vector2(rightOpen ? -416 : -44, BottomBarTop);
             UpdateViewport(true);
         }
 
@@ -744,6 +775,7 @@ namespace PelVR.Anatomy.Explorer
             var cam = controller.Explorer.Orbit.Camera;
             if (cam != null && (cam.transform.position != lastCamPos || cam.transform.rotation != lastCamRot)) { labelsDirty = true; lastCamPos = cam.transform.position; lastCamRot = cam.transform.rotation; }
             if (labelsDirty) { labelsDirty = false; RefreshLabels(); }
+            if (tooltipOwner == null ? tooltipBox != null && tooltipBox.gameObject.activeSelf : !tooltipOwner.isActiveAndEnabled) HideTooltip(null);
             UpdateHover();
         }
 
@@ -894,21 +926,45 @@ namespace PelVR.Anatomy.Explorer
         {
             var trig = s.gameObject.AddComponent<EventTrigger>();
             var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-            enter.callback.AddListener(ev =>
-            {
-                if (tooltip == null) return;
-                tooltip.text = Ui(key);
-                var pe = (PointerEventData)ev;
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(root, pe.position + new Vector2(0, 30), canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, out var lp);
-                tooltip.rectTransform.anchorMin = tooltip.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-                tooltip.rectTransform.sizeDelta = new Vector2(tooltip.preferredWidth + 12, 22);
-                tooltip.rectTransform.anchoredPosition = lp;
-                tooltip.transform.SetAsLastSibling();
-                tooltip.gameObject.SetActive(true);
-            });
+            enter.callback.AddListener(ev => ShowTooltip(s, Ui(key), ((PointerEventData)ev).position));
             var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-            exit.callback.AddListener(_ => { if (tooltip != null) tooltip.gameObject.SetActive(false); });
-            trig.triggers.Add(enter); trig.triggers.Add(exit);
+            exit.callback.AddListener(_ => HideTooltip(s));
+            var down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
+            down.callback.AddListener(_ => HideTooltip(null));
+            trig.triggers.Add(enter); trig.triggers.Add(exit); trig.triggers.Add(down);
+        }
+
+        // one tooltip at a time: a dark box with readable text, kept inside the screen, never under the pointer
+        private void ShowTooltip(Selectable owner, string text, Vector2 screenPos)
+        {
+            if (tooltipBox == null || string.IsNullOrEmpty(text)) return;
+            tooltipOwner = owner;
+            tooltip.text = text;
+            float scale = canvas.scaleFactor > 0 ? canvas.scaleFactor : 1f;
+            float w = Mathf.Min(tooltip.preferredWidth + 18f, 320f);
+            tooltip.rectTransform.sizeDelta = Vector2.zero;
+            var settings = tooltip.GetGenerationSettings(new Vector2(w - 16f, 0f));
+            float h = tooltip.cachedTextGeneratorForLayout.GetPreferredHeight(text, settings) / tooltip.pixelsPerUnit + 8f;
+            tooltipBox.sizeDelta = new Vector2(w, Mathf.Max(24f, h));
+            var cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            // above the pointer; below it near the top edge
+            var p = screenPos + new Vector2(0, 26f * scale);
+            if (p.y + tooltipBox.sizeDelta.y * scale > Screen.height - 4) p = screenPos - new Vector2(0, 30f * scale);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, p, cam, out var lp);
+            var half = root.rect.size * 0.5f; var hs = tooltipBox.sizeDelta * 0.5f;
+            lp.x = Mathf.Clamp(lp.x, -half.x + hs.x + 4, half.x - hs.x - 4);
+            lp.y = Mathf.Clamp(lp.y, -half.y + hs.y + 4, half.y - hs.y - 4);
+            tooltipBox.anchoredPosition = lp;
+            tooltipBox.SetAsLastSibling();
+            tooltipBox.gameObject.SetActive(true);
+        }
+
+        private void HideTooltip(Selectable owner)
+        {
+            if (tooltipBox == null) return;
+            if (owner != null && owner != tooltipOwner) return;   // a late exit from another control must not hide the current tooltip
+            tooltipOwner = null;
+            tooltipBox.gameObject.SetActive(false);
         }
 
         private static void SetActive((Button, Text, Image) b, bool on) { b.Item3.color = on ? ButtonActive : ButtonBg; b.Item2.color = on ? Color.white : TextDark; }

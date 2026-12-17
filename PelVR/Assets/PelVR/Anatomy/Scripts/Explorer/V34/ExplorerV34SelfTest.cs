@@ -6,6 +6,7 @@ using System.Text;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace PelVR.Anatomy.Explorer
 {
@@ -25,7 +26,7 @@ namespace PelVR.Anatomy.Explorer
         private static void Bootstrap()
         {
             var a = Environment.GetCommandLineArgs();
-            if (Array.IndexOf(a, "-pelvrV34SelfTest") < 0 && Array.IndexOf(a, "-pelvrV34Shots") < 0) return;
+            if (Array.IndexOf(a, "-pelvrV34SelfTest") < 0 && Array.IndexOf(a, "-pelvrV34Shots") < 0 && Array.IndexOf(a, "-pelvrV34UiShots") < 0) return;
             if (FindAnyObjectByType<ExplorerV34Controller>() == null) return;
             new GameObject("ExplorerV34SelfTest").AddComponent<ExplorerV34SelfTest>();
         }
@@ -38,7 +39,7 @@ namespace PelVR.Anatomy.Explorer
             Directory.CreateDirectory(outDir);
             c = FindAnyObjectByType<ExplorerV34Controller>();
             ui = FindAnyObjectByType<ExplorerV34UI>();
-            StartCoroutine(Array.IndexOf(args, "-pelvrV34Shots") >= 0 ? Shots() : Run());
+            StartCoroutine(Array.IndexOf(args, "-pelvrV34UiShots") >= 0 ? UiShots() : Array.IndexOf(args, "-pelvrV34Shots") >= 0 ? Shots() : Run());
         }
 
         private void Check(bool ok, string msg) { log.AppendLine((ok ? "OK    " : "FAIL  ") + msg); if (!ok) fails++; }
@@ -199,6 +200,65 @@ namespace PelVR.Anatomy.Explorer
                 log.AppendLine($"PERF  {label} @ {Screen.width}x{Screen.height}: frame avg {avg:F2} ms, p95 {p95:F2} ms; draw calls {dc.LastValue}, rendered triangles {tri.LastValue}; " +
                                $"visible meshes {vis} ({transp} transparent, {tris} tris), active colliders {cols}; pick+resolve (hover cost) {sw.Elapsed.TotalMilliseconds * 1000 / 300:F1} µs/ray ({hits}/300 hits)");
             }
+        }
+
+        // ================================================================= toolbar / tooltip check (4 languages)
+        private IEnumerator UiShots()
+        {
+            yield return Frames(15);
+            log.AppendLine($"PelVR V3.4 UI check  {DateTime.Now}  {Screen.width}x{Screen.height}");
+            c.ApplyPreset("bones_muscles"); c.SelectConcept("levator_ani");     // toolbar fully enabled
+            var langs = new[] { AnatomyLanguage.English, AnatomyLanguage.Turkish, AnatomyLanguage.Portuguese, AnatomyLanguage.Latin };
+            var corners = new Vector3[4];
+            foreach (var lang in langs)
+            {
+                c.SetLanguage(lang); c.SelectConcept("levator_ani"); yield return Frames(4);
+                // every toolbar caption fits its button (no clipped lines) at >= 11 px
+                int bad = 0, minSize = 99; var badNames = new List<string>();
+                foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.None))
+                {
+                    if (b.transform.parent == null || b.transform.parent.parent == null || b.transform.parent.parent.parent == null || b.transform.parent.parent.parent.name != "BottomBar") continue;
+                    var t = b.GetComponentInChildren<Text>();
+                    var gen = t.cachedTextGenerator;
+                    int shown = gen.characterCountVisible, total = t.text.Replace(" ", "").Length;
+                    minSize = Mathf.Min(minSize, gen.fontSizeUsedForBestFit > 0 ? gen.fontSizeUsedForBestFit : t.fontSize);
+                    if (shown < t.text.Length) { bad++; badNames.Add(t.text); }
+                }
+                Check(bad == 0, $"{lang}: all toolbar captions fit" + (bad > 0 ? " — clipped: " + string.Join(", ", badNames) : ""));
+                Check(minSize >= 11, $"{lang}: smallest toolbar text {minSize}px");
+                // hover two buttons in a row: one tooltip, readable box, inside the screen
+                Button ghost = null, reset = null;
+                foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.None))
+                {
+                    var t = b.GetComponentInChildren<Text>(); if (t == null) continue;
+                    if (b.transform.parent?.parent?.parent?.name != "BottomBar") continue;
+                    if (ghost == null && b.transform.GetSiblingIndex() == 4 && b.transform.parent.GetSiblingIndex() == 0) ghost = b;
+                    if (b.transform.parent.GetSiblingIndex() == 1 && b.transform.GetSiblingIndex() == b.transform.parent.childCount - 1) reset = b;
+                }
+                foreach (var target in new[] { ghost, reset })
+                {
+                    if (target == null) { Check(false, "toolbar button found"); continue; }
+                    var rt = (RectTransform)target.transform; rt.GetWorldCorners(corners);
+                    var pos = (Vector2)((corners[0] + corners[2]) * 0.5f);
+                    var ped = new PointerEventData(EventSystem.current) { position = pos };
+                    ExecuteEvents.Execute(target.gameObject, ped, ExecuteEvents.pointerEnterHandler);
+                    yield return Frames(2);
+                }
+                int boxes = 0; RectTransform box = null;
+                foreach (var t in ui.Canvas.GetComponentsInChildren<RectTransform>(false)) if (t.name == "Tooltip") { boxes++; box = t; }
+                bool inside = false;
+                if (box != null) { box.GetWorldCorners(corners); inside = corners[0].x >= 0 && corners[0].y >= 0 && corners[2].x <= Screen.width && corners[2].y <= Screen.height; }
+                var tt = box != null ? box.GetComponentInChildren<Text>() : null;
+                Check(boxes == 1 && inside && box.GetComponent<Image>() != null && tt != null && tt.GetComponent<Outline>() == null,
+                    $"{lang}: exactly one tooltip ('{tt?.text}'), solid background, inside the screen");
+                yield return Shot($"ui_{lang}_{Screen.width}x{Screen.height}.png");
+                ExecuteEvents.Execute(reset.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
+            }
+            // layer rows: no tooltip text over the opacity sliders
+            c.SetLanguage(AnatomyLanguage.English);
+            log.AppendLine($"RESULT fails={fails}");
+            File.WriteAllText(Path.Combine(outDir, $"v34_ui_{Screen.width}x{Screen.height}.txt"), log.ToString(), new UTF8Encoding(false));
+            Application.Quit(fails == 0 ? 0 : 2);
         }
 
         // ================================================================= review screenshots
