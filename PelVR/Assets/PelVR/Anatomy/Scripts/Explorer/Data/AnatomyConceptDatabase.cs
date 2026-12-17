@@ -11,7 +11,7 @@ namespace PelVR.Anatomy.Explorer
     public enum SelectionLevel { WholeBone = 0, Region = 1, Detail = 2 }
 
     /// <summary>Anatomy module layers. Only layers with real geometry report as available.</summary>
-    public enum ExplorerLayer { Bones = 0, Joints = 1, Ligaments = 2, Muscles = 3, Organs = 4 }
+    public enum ExplorerLayer { Bones = 0, Joints = 1, Ligaments = 2, Muscles = 3, Organs = 4, ConnectiveTissue = 5 }
 
     [Serializable]
     public class LocalizedName
@@ -93,7 +93,7 @@ namespace PelVR.Anatomy.Explorer
         public string structureId;
         public string meshObject;
         public int faceCount;
-        public string layer = "Bones";   // Bones | Muscles | ...
+        public string layer = "Bones";   // Bones | Muscles | Ligaments | ConnectiveTissue | Joints
         public string visibilityGroup;   // pelvis | vertebrae | femurs | muscles_deep | muscles_pelvic_wall | muscles_superficial
         public string geometrySource;
         public bool licensePending;

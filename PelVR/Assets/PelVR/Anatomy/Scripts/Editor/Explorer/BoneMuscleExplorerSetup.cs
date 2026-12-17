@@ -71,7 +71,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
             log.AppendLine("INFO  scene ready: " + ScenePath);
         }
 
-        private static Material GetOrCreate(string path, Shader shader)
+        internal static Material GetOrCreate(string path, Shader shader)
         {
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (mat != null) return mat;
@@ -132,7 +132,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
             return AssetDatabase.LoadAssetAtPath<GameObject>(CombinedPrefabPath);
         }
 
-        private static void Nested(Transform parent, GameObject prefab, string name)
+        internal static void Nested(Transform parent, GameObject prefab, string name)
         {
             var t = parent.Find(name);
             if (t != null && PrefabUtility.GetCorrespondingObjectFromSource(t.gameObject) != prefab) { Object.DestroyImmediate(t.gameObject); t = null; }
@@ -161,11 +161,12 @@ namespace PelVR.Anatomy.Explorer.EditorTools
             return t;
         }
 
-        private static void BuildScene(AnatomyConceptDatabase db, BoneExplorerSetup.Mats mats, GameObject combinedPrefab)
+        internal static void BuildScene(AnatomyConceptDatabase db, BoneExplorerSetup.Mats mats, GameObject combinedPrefab,
+            string scenePath = ScenePath, string modelName = "PelVR_BoneMuscle", string appName = "BoneMuscleAnatomyExplorer")
         {
             Scene scene;
-            if (File.Exists(ScenePath)) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            else { scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); EditorSceneManager.SaveScene(scene, ScenePath); }
+            if (File.Exists(scenePath)) scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            else { scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); EditorSceneManager.SaveScene(scene, scenePath); }
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.62f, 0.64f, 0.68f);
@@ -186,11 +187,11 @@ namespace PelVR.Anatomy.Explorer.EditorTools
             display.transform.localScale = Vector3.one;
             foreach (Transform old in display.transform)
                 if (old.name == "PelVR_Bones" || old.name == "PelVR_Muscles") { Object.DestroyImmediate(old.gameObject); break; }
-            var model = Instance(scene, display.transform, combinedPrefab, "PelVR_BoneMuscle");
+            var model = Instance(scene, display.transform, combinedPrefab, modelName);
             var bones = model.Find("PelVR_Bones");
             var bindings = display.GetComponentsInChildren<RegionMeshBinding>(true);
 
-            var app = BoneExplorerSetup.FindOrCreate(scene, "BoneMuscleAnatomyExplorer");
+            var app = BoneExplorerSetup.FindOrCreate(scene, appName);
             var selection = ExplorerUtil.GetOrAdd<AnatomySelectionService>(app);
             var visibility = ExplorerUtil.GetOrAdd<AnatomyVisibilityController>(app);
             var measures = ExplorerUtil.GetOrAdd<AnatomyMeasurementSystem>(app);
@@ -221,7 +222,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
 #endif
             cam.transform.SetPositionAndRotation(new Vector3(0f, 0f, -0.75f), Quaternion.identity);
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorSceneManager.SaveScene(scene, scenePath);
         }
     }
 }

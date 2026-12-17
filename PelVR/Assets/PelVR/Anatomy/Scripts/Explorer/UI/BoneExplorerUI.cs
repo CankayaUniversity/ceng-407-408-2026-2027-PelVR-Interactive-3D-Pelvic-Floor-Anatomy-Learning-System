@@ -184,7 +184,7 @@ namespace PelVR.Anatomy.Explorer
             tle.minWidth = 200; tle.preferredWidth = 470; tle.flexibleWidth = 1;
             title.resizeTextForBestFit = true; title.resizeTextMinSize = 13; title.resizeTextMaxSize = 21;
             title.horizontalOverflow = HorizontalWrapMode.Wrap; title.verticalOverflow = VerticalWrapMode.Truncate;
-            Bind(() => title.text = Ui(db.HasLayer("Muscles") ? "app_title_muscles" : "app_title"));
+            Bind(() => title.text = Ui(db.HasLayer("Ligaments") ? "app_title_softtissue" : db.HasLayer("Muscles") ? "app_title_muscles" : "app_title"));
 
             var langLabel = Label(row, "", 15, Color.white, FontStyle.Normal, TextAnchor.MiddleRight, 78);
             langLabel.resizeTextForBestFit = true; langLabel.resizeTextMinSize = 10; langLabel.resizeTextMaxSize = 15;
@@ -257,11 +257,11 @@ namespace PelVR.Anatomy.Explorer
                 t.gameObject.AddComponent<LayoutElement>().preferredHeight = 30;
                 listHeaders.Add((key, t));
             }
-            foreach (var layer in new[] { "Bones", "Muscles" })
+            foreach (var layer in ExplorerLayers)
             {
                 var ms = OrderedMeshes().FindAll(m => m.layer == layer);
                 if (ms.Count == 0) continue;
-                Header(layer == "Bones" ? "group_bones" : "group_muscles");
+                Header(LayerHeader(layer));
                 foreach (var m in ms)
                 {
                     AddItem(sel.Catalog.GetWhole(m.structureId), 0);
@@ -273,7 +273,7 @@ namespace PelVR.Anatomy.Explorer
             }
             if (sel.Catalog.Entries.Exists(e => e.Kind == ConceptEntryKind.Group))
             {
-                Header("group_muscle_groups");
+                Header(db.HasLayer("Ligaments") ? "group_structure_groups" : "group_muscle_groups");
                 foreach (var e in sel.Catalog.Entries) if (e.Kind == ConceptEntryKind.Group) AddItem(e, 0);
             }
             Header("group_bilateral");
@@ -295,6 +295,13 @@ namespace PelVR.Anatomy.Explorer
         }
 
         private readonly List<(MissingStructure m, Text t)> missingItems = new List<(MissingStructure, Text)>();
+
+        private static readonly string[] ExplorerLayers = { "Bones", "Muscles", "Ligaments", "ConnectiveTissue", "Joints" };
+        private static bool IsSoftTissue(string layer) => layer == "Ligaments" || layer == "ConnectiveTissue" || layer == "Joints";
+        private static string LayerHeader(string l) =>
+            l == "Bones" ? "group_bones" : l == "Muscles" ? "group_muscles" : l == "Ligaments" ? "group_ligaments" : l == "ConnectiveTissue" ? "group_connective" : "group_joints_mesh";
+        private static string LayerToggleKey(string l) =>
+            l == "Bones" ? "layer_bones" : l == "Muscles" ? "layer_muscles" : l == "Ligaments" ? "layer_ligaments" : l == "ConnectiveTissue" ? "layer_connective" : "layer_joints";
 
         private List<MeshRegionSet> OrderedMeshes()
         {
@@ -438,12 +445,15 @@ namespace PelVR.Anatomy.Explorer
             infoMeta.text = $"{Ui("type")}: {TypeText(e)}\n{Ui("structure")}: {structures}\n{Ui("side")}: {SideText(e.Side)}\n" +
                             $"{Ui("source")}: {(string.IsNullOrEmpty(e.SourcePages) ? "-" : e.SourcePages)}\nID: {e.Key}";
             var note = string.IsNullOrEmpty(e.Note) ? "" : "Data note (EN): " + e.Note;
-            if (e.Layer == "Muscles")
+            if (e.Layer == "Muscles" || IsSoftTissue(e.Layer))
             {
+                var mesh = e.Parts.Count > 0 ? db.GetMesh(e.Parts[0].StructureId) : null;
                 var reference = e.Parts.Count > 0 ? db.GetReference(e.Parts[0].StructureId) : null;
                 if (reference != null && (e.Kind == ConceptEntryKind.WholeBone || e.Kind == ConceptEntryKind.ContactMask))
                     note += (note.Length > 0 ? "\n" : "") + Ui("textbook_attach") + ":\n" + Ui("origin") + ": " + reference.origin + "\n" + Ui("insertion") + ": " + reference.insertion;
-                note += (note.Length > 0 ? "\n" : "") + Ui("composite_note") + "\n" + Ui("license_pending");
+                note += (note.Length > 0 ? "\n" : "") + Ui(IsSoftTissue(e.Layer) ? "composite_note_soft" : "composite_note");
+                if (IsSoftTissue(e.Layer) && mesh != null && !mesh.licensePending) note += "\n" + Ui("identification_note") + "\n" + Ui("dundee_attribution");
+                if (mesh == null || mesh.licensePending) note += "\n" + Ui("license_pending");
             }
             infoNote.text = note;
             infoDesc.text = Ui("no_description");
@@ -472,16 +482,16 @@ namespace PelVR.Anatomy.Explorer
 
         private string TypeText(ConceptEntry e)
         {
-            bool muscle = e.Layer == "Muscles";
+            bool muscle = e.Layer == "Muscles", soft = IsSoftTissue(e.Layer);
             switch (e.Kind)
             {
-                case ConceptEntryKind.WholeBone: return Ui(muscle ? "type_whole_muscle" : "type_whole");
-                case ConceptEntryKind.ContactMask: return Ui(muscle ? "type_muscle_contact" : "type_contact");
+                case ConceptEntryKind.WholeBone: return Ui(soft ? "type_whole_structure" : muscle ? "type_whole_muscle" : "type_whole");
+                case ConceptEntryKind.ContactMask: return Ui(soft ? "type_soft_contact" : muscle ? "type_muscle_contact" : "type_contact");
                 case ConceptEntryKind.SchematicRegion: return Ui("type_schematic");
                 case ConceptEntryKind.SourceSubdivision: return Ui("type_source_subdivision");
                 case ConceptEntryKind.Bilateral: return Ui("type_bilateral");
                 case ConceptEntryKind.JointGroup: return Ui("type_joint");
-                case ConceptEntryKind.Group: return Ui("type_group");
+                case ConceptEntryKind.Group: return Ui(soft ? "type_structure_group" : "type_group");
                 case ConceptEntryKind.Landmark: return e.Landmark != null && e.Landmark.schematic ? Ui("type_schematic_marker") : Ui("type_landmark");
                 default: return Ui("type_region");
             }
@@ -514,11 +524,11 @@ namespace PelVR.Anatomy.Explorer
                 Bind(() => { b.Item2.text = label() + " — " + Ui(isOn() ? "visible" : "hidden"); SetActive(b, isOn()); });
             }
             Head("layers");
-            foreach (var layer in new[] { "Bones", "Muscles" })
+            foreach (var layer in ExplorerLayers)
             {
                 if (!db.HasLayer(layer)) continue;
                 var l = layer;
-                Toggle(() => Ui(l == "Bones" ? "layer_bones" : "layer_muscles"), () => vis.IsLayerVisible(l), () => vis.SetLayerVisible(l, !vis.IsLayerVisible(l)));
+                Toggle(() => Ui(LayerToggleKey(l)), () => vis.IsLayerVisible(l), () => vis.SetLayerVisible(l, !vis.IsLayerVisible(l)));
             }
             foreach (var g in new[] { ("vertebrae", "vertebrae"), ("femurs", "femurs"), ("muscles_deep", "muscles_deep"), ("muscles_pelvic_wall", "muscles_wall"), ("muscles_superficial", "muscles_superficial") })
             {
@@ -536,10 +546,10 @@ namespace PelVR.Anatomy.Explorer
                 all.Item2.text = Ui("show_all"); hide.Item2.text = Ui("hide_others"); iso.Item2.text = Ui("isolate");
                 ghost.Item2.text = Ui("ghost"); SetActive(ghost, vis.GhostMode);
             });
-            foreach (var layer in new[] { "Bones", "Muscles" })
+            foreach (var layer in ExplorerLayers)
             {
                 if (!db.HasLayer(layer)) continue;
-                Head(layer == "Bones" ? "group_bones" : "group_muscles");
+                Head(LayerHeader(layer));
                 foreach (var m in OrderedMeshes())
                 {
                     if (m.layer != layer) continue;
@@ -555,7 +565,10 @@ namespace PelVR.Anatomy.Explorer
                 string Av(ExplorerLayer l) => vis.IsLayerAvailable(l) ? Ui("layer_available") : Ui("layer_unavailable");
                 layers.text = $"Bones — {Av(ExplorerLayer.Bones)}\nMuscles — {Av(ExplorerLayer.Muscles)}" +
                               (db.HasLayer("Muscles") ? " (" + Ui("license_pending") + ")" : "") +
-                              $"\nJoints — {Ui("layer_joints_note")}\nLigaments — {Av(ExplorerLayer.Ligaments)}\nOrgans — {Av(ExplorerLayer.Organs)}";
+                              (db.HasLayer("Joints") ? $"\nJoints — {Ui("layer_available")}" : $"\nJoints — {Ui("layer_joints_note")}") +
+                              $"\nLigaments — {Av(ExplorerLayer.Ligaments)}" +
+                              (db.HasLayer("ConnectiveTissue") ? $"\nConnective tissue — {Ui("layer_available")}" : "") +
+                              $"\nOrgans — {Av(ExplorerLayer.Organs)}";
             });
         }
 

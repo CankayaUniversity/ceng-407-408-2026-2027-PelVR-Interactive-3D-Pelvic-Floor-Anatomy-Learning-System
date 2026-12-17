@@ -252,7 +252,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         }
 
         /// <summary>Ray against the structure's own MeshCollider only (checks triangle -> atom mapping for occluded contact patches).</summary>
-        private static bool OwnColliderRay(AnatomySelectionService sel, ConceptEntry e)
+        internal static bool OwnColliderRay(AnatomySelectionService sel, ConceptEntry e)
         {
             var part = e.Parts[0]; var b = sel.GetBinding(part.StructureId); var mesh = b.LookupMesh;
             var v = mesh.vertices; var n = mesh.normals; var t = mesh.triangles; var tr = b.transform;

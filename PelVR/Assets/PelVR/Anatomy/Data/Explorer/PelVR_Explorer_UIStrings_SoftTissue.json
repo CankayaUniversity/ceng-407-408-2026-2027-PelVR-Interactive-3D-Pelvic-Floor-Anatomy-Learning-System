@@ -1,0 +1,130 @@
+{
+ "ui_strings": [
+  {
+   "key": "app_title_softtissue",
+   "names": {
+    "en": "PelVR — Bone, Muscle, Ligament & Joint Explorer",
+    "pt": "PelVR — Explorador de Ossos, Músculos, Ligamentos e Articulações",
+    "tr": "PelVR — Kemik, Kas, Bağ ve Eklem Gezgini",
+    "la": "PelVR — Bone, Muscle, Ligament & Joint Explorer"
+   }
+  },
+  {
+   "key": "group_ligaments",
+   "names": {
+    "en": "Ligaments",
+    "pt": "Ligamentos",
+    "tr": "Bağlar",
+    "la": "Ligamenta"
+   }
+  },
+  {
+   "key": "group_connective",
+   "names": {
+    "en": "Connective tissue",
+    "pt": "Tecido conjuntivo",
+    "tr": "Bağ dokusu",
+    "la": "Textus connectivus"
+   }
+  },
+  {
+   "key": "group_joints_mesh",
+   "names": {
+    "en": "Joints and cartilage",
+    "pt": "Articulações e cartilagem",
+    "tr": "Eklemler ve kıkırdak",
+    "la": "Articulationes et cartilago"
+   }
+  },
+  {
+   "key": "group_structure_groups",
+   "names": {
+    "en": "Structure groups",
+    "pt": "Grupos de estruturas",
+    "tr": "Yapı grupları",
+    "la": "Structure groups"
+   }
+  },
+  {
+   "key": "layer_ligaments",
+   "names": {
+    "en": "Ligaments layer",
+    "pt": "Camada de ligamentos",
+    "tr": "Bağ katmanı",
+    "la": "Ligaments layer"
+   }
+  },
+  {
+   "key": "layer_connective",
+   "names": {
+    "en": "Connective tissue layer",
+    "pt": "Camada de tecido conjuntivo",
+    "tr": "Bağ dokusu katmanı",
+    "la": "Connective tissue layer"
+   }
+  },
+  {
+   "key": "layer_joints",
+   "names": {
+    "en": "Joints layer",
+    "pt": "Camada de articulações",
+    "tr": "Eklem katmanı",
+    "la": "Joints layer"
+   }
+  },
+  {
+   "key": "type_whole_structure",
+   "names": {
+    "en": "Whole structure (separate mesh)",
+    "pt": "Estrutura completa (malha separada)",
+    "tr": "Yapının tamamı (ayrı mesh)",
+    "la": "Whole structure (separate mesh)"
+   }
+  },
+  {
+   "key": "type_soft_contact",
+   "names": {
+    "en": "Model contact region with bone",
+    "pt": "Região de contacto do modelo com osso",
+    "tr": "Kemikle model temas bölgesi",
+    "la": "Model contact region with bone"
+   }
+  },
+  {
+   "key": "dundee_attribution",
+   "names": {
+    "en": "Geometry: University of Dundee School of Medicine, \"Ligaments of the Female Pelvis\" (CC BY 4.0), fitted to the NIH bones.",
+    "pt": "Geometria: University of Dundee School of Medicine, \"Ligaments of the Female Pelvis\" (CC BY 4.0), ajustada aos ossos NIH.",
+    "tr": "Geometri: University of Dundee School of Medicine, \"Ligaments of the Female Pelvis\" (CC BY 4.0), NIH kemiklerine oturtuldu.",
+    "la": "Geometry: University of Dundee School of Medicine, \"Ligaments of the Female Pelvis\" (CC BY 4.0), fitted to the NIH bones."
+   }
+  },
+  {
+   "key": "identification_note",
+   "names": {
+    "en": "Identification of this part in the source model is proposed (by position, shape and bone contacts) and needs expert review.",
+    "pt": "A identificação desta parte no modelo de origem é proposta (posição, forma e contactos ósseos) e requer revisão especializada.",
+    "tr": "Bu parçanın kaynak modeldeki tanımı önerilmiştir (konum, şekil ve kemik temasına göre) ve uzman incelemesi gerektirir.",
+    "la": "Identification of this part in the source model is proposed and needs expert review."
+   }
+  },
+  {
+   "key": "type_structure_group",
+   "names": {
+    "en": "Structure group (union of meshes)",
+    "pt": "Grupo de estruturas (união de malhas)",
+    "tr": "Yapı grubu (mesh birleşimi)",
+    "la": "Structure group (union of meshes)"
+   }
+  },
+  {
+   "key": "composite_note_soft",
+   "names": {
+    "en": "Composite educational model: soft-tissue templates fitted to the NIH bones, not a single patient.",
+    "pt": "Modelo educativo composto: modelos de tecidos moles ajustados aos ossos NIH, não um único doente.",
+    "tr": "Kompozit eğitim modeli: yumuşak doku şablonları NIH kemiklerine oturtuldu, tek bir hasta değil.",
+    "la": "Composite educational model: soft-tissue templates fitted to the NIH bones, not a single patient."
+   }
+  }
+ ]
+}

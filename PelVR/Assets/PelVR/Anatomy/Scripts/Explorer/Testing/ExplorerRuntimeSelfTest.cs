@@ -193,20 +193,135 @@ namespace PelVR.Anatomy.Explorer
             Application.Quit(fails == 0 ? 0 : 2);
         }
 
+        private static bool IsSoft(string layer) => layer == "Ligaments" || layer == "ConnectiveTissue" || layer == "Joints";
+
+        private int CountLit()
+        {
+            int n = 0; foreach (var b in explorer.Selection.Bindings) if (b.IsHighlighted) n++;
+            return n;
+        }
+
+        /// <summary>Version 3: ligaments, connective tissue and joints on top of bones and muscles.</summary>
+        private IEnumerator RunSoftTissue()
+        {
+            var sel = explorer.Selection; var vis = explorer.Visibility; var db = sel.Database;
+
+            // frame time on this desktop (informative only; not a headset measurement)
+            float t0 = Time.realtimeSinceStartup; yield return Frames(120);
+            log.AppendLine($"INFO  desktop average frame time over 120 frames: {(Time.realtimeSinceStartup - t0) / 120f * 1000f:0.00} ms");
+
+            explorer.Orbit.SetView(AnatomicalView.Posterior);
+            yield return Frames(3);
+            Check(ClickStructure("Sacrotuberous_L", out var e1) && e1.PrimaryStructureId == "Sacrotuberous_L", "raycast click selects left sacrotuberous ligament: " + e1?.Key);
+            Check(CountLit() == 1 && sel.GetBinding("Sacrotuberous_L").IsHighlighted, "only the clicked ligament is highlighted (" + CountLit() + ")");
+            yield return Shot("rt_02_click_sacrotuberous_L.png");
+
+            var before = sel.Selected;
+            Check(Click(FindButton("TR")), "TR button clicked");
+            yield return Frames(2);
+            Check(ExplorerLanguage.Current == AnatomyLanguage.Turkish && sel.Selected == before && before != null && before.GetName(AnatomyLanguage.Turkish).Contains("bağ"),
+                "Turkish name shown, selection kept: " + before?.GetName(AnatomyLanguage.Turkish));
+            Check(before != null && !string.IsNullOrEmpty(before.Name.pt) && !string.IsNullOrEmpty(before.Name.la), "PT / LA names: " + before?.Name.pt + " / " + before?.Name.la);
+            yield return Shot("rt_03_turkish.png");
+
+            var grp = sel.Catalog.Get("group:pubic_symphysis_complex");
+            Check(grp != null && Click(FindButton(grp.GetName(ExplorerLanguage.Current))), "list button for the pubic symphysis group clicked");
+            yield return Frames(2);
+            var lit = new List<string>(); foreach (var b in sel.Bindings) if (b.IsHighlighted) lit.Add(b.StructureId);
+            Check(grp != null && sel.Selected == grp && lit.Count == grp.Parts.Count && lit.Count >= 4, $"group highlights {lit.Count} meshes: {string.Join(",", lit)}");
+            explorer.Orbit.SetView(AnatomicalView.Anterior);
+            yield return Shot("rt_04_pubic_symphysis_group.png");
+
+            sel.SelectByKey("bilateral:sacrospinous_ligament");
+            yield return Frames(2);
+            Check(sel.GetBinding("Sacrospinous_L").IsHighlighted && sel.GetBinding("Sacrospinous_R").IsHighlighted && CountLit() == 2, "bilateral sacrospinous highlights left and right only");
+
+            ExplorerLanguage.Current = AnatomyLanguage.English;
+            yield return Frames(2);
+            var search = FindAnyObjectByType<InputField>();
+            if (search != null) search.text = "sacrospinous";
+            yield return Frames(3);
+            int shown = 0, wrong = 0;
+            var list = GameObject.Find("StructureList");
+            if (list != null)
+                foreach (var b in list.GetComponentsInChildren<Button>(false))
+                {
+                    var t = b.GetComponentInChildren<Text>(); if (t == null) continue;
+                    shown++; if (t.text.ToLowerInvariant().IndexOf("sacrospinous", StringComparison.Ordinal) < 0) wrong++;
+                }
+            Check(search != null && shown >= 3 && wrong == 0, $"search 'sacrospinous' filters the list ({shown} items, {wrong} unrelated)");
+            if (search != null) search.text = "";
+            yield return Frames(2);
+
+            Click(FindButton("Visibility"));
+            yield return Frames(2);
+            foreach (var layer in new[] { "Ligaments", "ConnectiveTissue", "Joints" })
+            {
+                string label = layer == "Ligaments" ? "Ligaments layer" : layer == "Joints" ? "Joints layer" : "Connective tissue layer";
+                bool clicked = Click(FindButtonStartingWith(label));
+                yield return Frames(2);
+                bool ok = true;
+                foreach (var b in sel.Bindings) if ((db.GetMesh(b.StructureId).layer == layer) == b.Renderer.enabled) ok = false;
+                Check(clicked && ok, label + " toggle hides only that layer");
+                if (layer == "Ligaments") { explorer.Orbit.SetView(AnatomicalView.Posterior); yield return Shot("rt_05_ligaments_hidden.png"); }
+                Click(FindButtonStartingWith(label));
+                yield return Frames(2);
+            }
+            vis.SetLayerVisible("Bones", false); vis.SetLayerVisible("Muscles", false);
+            yield return Frames(2);
+            explorer.Orbit.SetView(AnatomicalView.Anterior);
+            yield return Shot("rt_06_soft_tissue_only.png");
+            vis.ShowAll();
+            yield return Frames(2);
+
+            sel.SelectByKey("Iliolumbar_R:*");
+            explorer.IsolateSelection();
+            yield return Frames(2);
+            int enabled = 0; foreach (var b in sel.Bindings) if (b.Renderer.enabled) enabled++;
+            Check(enabled == 1 && sel.GetBinding("Iliolumbar_R").Renderer.enabled, "isolate shows only the right iliolumbar ligament (" + enabled + ")");
+            vis.ShowAll(); vis.SetVisible("Inguinal_L", false);
+            yield return Frames(2);
+            Check(!sel.GetBinding("Inguinal_L").Renderer.enabled && sel.GetBinding("Inguinal_R").Renderer.enabled, "individual hide: left inguinal ligament");
+            vis.ShowAll();
+
+            sel.SelectByKey("Sacrospinous_R:*");
+            Check(Click(FindButton("Ghost mode")), "Ghost mode clicked");
+            yield return Frames(2);
+            Check(sel.GetBinding("Sacrospinous_L").Renderer.sharedMaterial.renderQueue >= 3000 && sel.GetBinding("Sacrospinous_R").Renderer.sharedMaterial.renderQueue < 3000,
+                "ghost: other structures transparent, selected ligament opaque");
+            explorer.Orbit.SetView(AnatomicalView.Posterior);
+            yield return Shot("rt_07_ghost_sacrospinous_R.png");
+            Click(FindButton("Ghost mode"));
+            yield return Frames(2);
+            bool restored = true;
+            foreach (var b in sel.Bindings) if (b.Renderer.sharedMaterial != b.DefaultMaterial) restored = false;
+            Check(restored, "ghost off restores each mesh's own material");
+
+            Check(Click(FindButton("Reset")), "Reset clicked");
+            yield return Frames(3);
+            Check(sel.Selected == null && !vis.GhostMode, "reset clears selection and ghost mode");
+            yield return Shot("rt_08_after_reset.png");
+            yield return Frames(5);
+            Finish();
+        }
+
         private IEnumerator Run()
         {
             yield return Frames(30);
             var sel = explorer.Selection;
             var vis = explorer.Visibility;
             var db = sel.Database;
-            bool muscles = db.HasLayer("Muscles");
-            log.AppendLine("PelVR runtime self-test  " + DateTime.Now + "  " + Application.unityVersion + "  " + Screen.width + "x" + Screen.height + (muscles ? "  V2 bones+muscles" : "  V1 bones"));
-            Check(sel.Bindings.Count == (muscles ? 24 : 7), "region-aware meshes at runtime: " + sel.Bindings.Count);
+            bool muscles = db.HasLayer("Muscles"), soft = db.HasLayer("Ligaments");
+            int softCount = 0; foreach (var m in db.meshes) if (IsSoft(m.layer)) softCount++;
+            log.AppendLine("PelVR runtime self-test  " + DateTime.Now + "  " + Application.unityVersion + "  " + Screen.width + "x" + Screen.height +
+                           (soft ? "  V3 bones+muscles+soft tissue" : muscles ? "  V2 bones+muscles" : "  V1 bones"));
+            Check(sel.Bindings.Count == (muscles ? 24 + softCount : 7), "region-aware meshes at runtime: " + sel.Bindings.Count);
             Check(FindAnyObjectByType<Canvas>() != null && EventSystem.current != null, "UI canvas and EventSystem present");
             yield return Frames(2);
             CheckLayout();
             yield return Shot("rt_01_startup.png");
             if (!muscles) { yield return RunBonesOnly(); yield break; }
+            if (soft) { yield return RunSoftTissue(); yield break; }
 
             // 1. click on a muscle (region level -> whole muscle)
             explorer.Orbit.SetView(AnatomicalView.Superior);
