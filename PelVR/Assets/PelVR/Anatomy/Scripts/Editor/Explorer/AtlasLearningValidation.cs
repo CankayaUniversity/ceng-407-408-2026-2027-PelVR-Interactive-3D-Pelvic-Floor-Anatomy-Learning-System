@@ -31,6 +31,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         /// <summary>Regression of V1/V2/V3 (validation + screenshots, assets not rebuilt), then build + validate V3.3.</summary>
         public static void BatchRunAll()
         {
+            if (!LocalAssetGuard.EnsureOrExit("Learning / Atlas explorer (V3.3)", LocalAssetGuard.LearningAtlas)) return;
             int code;
             var summary = new StringBuilder();
             try
@@ -57,6 +58,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         /// <summary>V3.3 validation + screenshots only (after a BatchRunAll, e.g. when fixing V3.3).</summary>
         public static void BatchV33Only()
         {
+            if (!LocalAssetGuard.EnsureOrExit("Learning / Atlas explorer (V3.3)", LocalAssetGuard.LearningAtlas)) return;
             int code;
             try
             {
@@ -74,6 +76,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
 
         public static void BatchBuildPlayer()
         {
+            if (!LocalAssetGuard.EnsureOrExit("Learning / Atlas explorer (V3.3)", LocalAssetGuard.LearningAtlasScene)) return;
             int code;
             try
             {
@@ -95,6 +98,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         [MenuItem("PelVR/Learning (V3.3)/3 - Validate V3.3")]
         public static void ValidateMenu()
         {
+            if (!LocalAssetGuard.Ensure("Learning / Atlas explorer (V3.3)", LocalAssetGuard.LearningAtlasScene)) return;
             int f = Validate("(menu)");
             Debug.Log($"[PelVR V3.3] validation fails: {f}. Report: {ReportPath}");
         }

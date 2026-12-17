@@ -17,6 +17,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         [MenuItem("PelVR/Learning (V3.3)/1 - Import Education Data")]
         public static void ImportMenu()
         {
+            if (!LocalAssetGuard.Ensure("Education data import", LocalAssetGuard.Education)) return;
             var log = new StringBuilder();
             Import(log);
             Debug.Log("[PelVR Learning] " + log);

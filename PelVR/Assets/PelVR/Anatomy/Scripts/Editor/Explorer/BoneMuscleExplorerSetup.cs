@@ -28,6 +28,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         [MenuItem("PelVR/Bones + Muscles (local)/1 - Import Combined Data")]
         public static void ImportMenu()
         {
+            if (!LocalAssetGuard.Ensure("Bone & Muscle explorer", LocalAssetGuard.Muscles)) return;
             var log = new StringBuilder();
             MusclesV1DataImporter.ImportCombined(log);
             Debug.Log("[PelVR Muscles] combined data import\n" + log);
@@ -36,6 +37,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         [MenuItem("PelVR/Bones + Muscles (local)/2 - Create Bone & Muscle Explorer")]
         public static void CreateMenu()
         {
+            if (!LocalAssetGuard.Ensure("Bone & Muscle explorer", LocalAssetGuard.Muscles)) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var log = new StringBuilder();
             Create(log);

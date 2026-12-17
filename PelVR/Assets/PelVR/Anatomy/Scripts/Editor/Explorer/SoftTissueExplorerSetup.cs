@@ -45,6 +45,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         [MenuItem("PelVR/Bones + Muscles + Soft Tissue (local)/Create Version 3 Explorer")]
         public static void CreateMenu()
         {
+            if (!LocalAssetGuard.Ensure("Version 3 explorer", LocalAssetGuard.SoftTissue)) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var log = new StringBuilder();
             Create(log);

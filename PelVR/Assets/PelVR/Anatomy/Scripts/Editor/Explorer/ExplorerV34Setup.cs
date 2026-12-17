@@ -23,6 +23,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         [MenuItem("PelVR/Explorer V3.4/1 - Create V3.4 Explorer")]
         public static void CreateMenu()
         {
+            if (!LocalAssetGuard.Ensure("Anatomy Explorer V3.4", LocalAssetGuard.ExplorerV34)) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var log = new StringBuilder();
             Create(log);

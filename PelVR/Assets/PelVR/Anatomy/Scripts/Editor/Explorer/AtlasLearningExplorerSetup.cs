@@ -39,6 +39,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         [MenuItem("PelVR/Learning (V3.3)/2 - Create V3.3 Explorer (Learning + Atlas)")]
         public static void CreateMenu()
         {
+            if (!LocalAssetGuard.Ensure("Learning / Atlas explorer (V3.3)", LocalAssetGuard.LearningAtlas)) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var log = new StringBuilder();
             Create(log);

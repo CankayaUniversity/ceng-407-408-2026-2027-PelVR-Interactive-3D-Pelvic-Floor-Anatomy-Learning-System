@@ -32,6 +32,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
 
         public static void BatchRunAll()
         {
+            if (!LocalAssetGuard.EnsureOrExit("Version 3 explorer", LocalAssetGuard.SoftTissue)) return;
             int code = 0;
             try
             {
@@ -53,6 +54,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
 
         public static void BatchBuildPlayer()
         {
+            if (!LocalAssetGuard.EnsureOrExit("Version 3 explorer", LocalAssetGuard.SoftTissue)) return;
             int code = 0;
             try
             {

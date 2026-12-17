@@ -33,6 +33,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
 
         public static void BatchRunAll()
         {
+            if (!LocalAssetGuard.EnsureOrExit("Bone & Muscle explorer", LocalAssetGuard.Muscles)) return;
             int code = 0;
             var log = new StringBuilder();
             try
@@ -77,6 +78,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         /// <summary>Builds a Windows player of the local scene outside the repository (no build-settings change).</summary>
         public static void BatchBuildPlayer()
         {
+            if (!LocalAssetGuard.EnsureOrExit("Bone & Muscle explorer", LocalAssetGuard.Muscles)) return;
             int code = 0;
             try
             {

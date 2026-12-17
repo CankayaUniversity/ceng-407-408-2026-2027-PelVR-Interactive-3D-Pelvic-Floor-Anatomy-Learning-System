@@ -25,6 +25,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
 
         public static void BatchRunAll()
         {
+            if (!LocalAssetGuard.EnsureOrExit("Anatomy Explorer V3.4", LocalAssetGuard.ExplorerV34)) return;
             int code;
             var summary = new StringBuilder();
             var protectedScenes = new[] { BoneExplorerSetup.ScenePath, BoneMuscleExplorerSetup.ScenePath, SoftTissueExplorerSetup.ScenePath, AtlasLearningExplorerSetup.ScenePath };
@@ -51,6 +52,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
 
         public static void BatchV34Only()
         {
+            if (!LocalAssetGuard.EnsureOrExit("Anatomy Explorer V3.4", LocalAssetGuard.ExplorerV34)) return;
             int code;
             try
             {
@@ -66,6 +68,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
 
         public static void BatchBuildPlayer()
         {
+            if (!LocalAssetGuard.EnsureOrExit("Anatomy Explorer V3.4", LocalAssetGuard.ExplorerV34Scene)) return;
             int code;
             try
             {
@@ -87,7 +90,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
         }
 
         [MenuItem("PelVR/Explorer V3.4/2 - Validate V3.4")]
-        public static void ValidateMenu() { int f = Validate("(menu)"); Debug.Log($"[PelVR V3.4] validation fails: {f}. Report: {ReportPath}"); }
+        public static void ValidateMenu() { if (!LocalAssetGuard.Ensure("Anatomy Explorer V3.4", LocalAssetGuard.ExplorerV34Scene)) return; int f = Validate("(menu)"); Debug.Log($"[PelVR V3.4] validation fails: {f}. Report: {ReportPath}"); }
 
         // ------------------------------------------------------------------ helpers
         private struct Vis { public bool r, c; public Material m; public float a; }
