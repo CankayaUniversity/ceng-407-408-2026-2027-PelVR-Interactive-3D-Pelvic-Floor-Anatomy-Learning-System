@@ -6,9 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/PelVR/Scenes/MainMenu.unity
-    guid: 6950a7c7fbaf50b46b30c089c79f3a09
-  - enabled: 1
     path: Assets/PelVR/Scenes/Lobby.unity
     guid: f64ac328f082f1743b4208b5fefaef1f
   - enabled: 1
@@ -20,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/PelVR/Scenes/TestRoom.unity
     guid: e4ccb2bc1a1c5dc42afd7e2f14cd5ec0
+  - enabled: 1
+    path: Assets/PelVR/Scenes/MainMenu.unity
+    guid: 6950a7c7fbaf50b46b30c089c79f3a09
   - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05

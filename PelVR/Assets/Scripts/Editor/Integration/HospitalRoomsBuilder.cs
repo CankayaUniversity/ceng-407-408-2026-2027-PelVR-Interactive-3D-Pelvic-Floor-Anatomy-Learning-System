@@ -1,6 +1,5 @@
 using PelVR.Core;
 using PelVR.Lobby;
-using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -37,11 +36,21 @@ namespace PelVR.UI.Editor
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(L.KeyboardPrefabPath) == null) L.BuildRoomPrefabs();
 
+            // The lobby gets the PelVR lobby (name, room tiles, guide) in place of the reception flow. The receptionist
+            // stays as part of the room, but her name/menu panels, speech bubble and flow are switched off.
             EditScene(SceneNames.Lobby, scene =>
             {
-                var root = SharedUI(scene, withNavBar: true);
-                Under(L.Prefab(L.KeyboardPrefabPath, null, "Keyboard"), root);
-                FixLobbyNameEntry(scene);
+                // The lobby UI brings its own settings panel and keyboard.
+                var root = SharedUI(scene, withNavBar: false, withSettings: false);
+                SwitchOff(scene, "LobbyUI");
+                SwitchOff(scene, "LobbyFlow");
+                foreach (var go in scene.GetRootGameObjects())
+                    foreach (var avatar in go.GetComponentsInChildren<ReceptionistAvatar>(true))
+                    {
+                        var bubble = new SerializedObject(avatar).FindProperty("speechBubble").objectReferenceValue as GameObject;
+                        if (bubble != null) bubble.SetActive(false);
+                    }
+                AddAroundPlayer(scene, root, L.BuildLobbyUI);
             });
 
             // The laboratory builder manages its own root (and its UI systems, settings and nav bar).
@@ -64,7 +73,15 @@ namespace PelVR.UI.Editor
                 LearningBuilder.BuildAssessmentIn(scene, AssessmentRootName);
             });
 
-            EditScene(SceneNames.TreatmentRoom, scene => SharedUI(scene, withNavBar: true));
+            // The AI assistant goes in the treatment room; until it is built, an info panel says so.
+            EditScene(SceneNames.TreatmentRoom, scene =>
+            {
+                var root = SharedUI(scene, withNavBar: true);
+                SwitchOff(scene, "RoomUI");
+                AddAroundPlayer(scene, root, () => new System.Collections.Generic.List<GameObject> { L.BuildRoomInfoPanel(
+                    "AI Q&A Room",
+                    "The AI assistant is being built and is not connected to a server yet. Use the bar below to return to the lobby.") });
+            });
 
             L.UpdateBuildScenes();
             AssetDatabase.SaveAssets();
@@ -90,7 +107,7 @@ namespace PelVR.UI.Editor
         }
 
         /// <summary>UI systems (event system + panel registry), the settings panel and optionally the room nav bar.</summary>
-        static Transform SharedUI(Scene scene, bool withNavBar)
+        static Transform SharedUI(Scene scene, bool withNavBar, bool withSettings = true)
         {
             foreach (var go in scene.GetRootGameObjects())
                 if (go.name == UIRootName) Object.DestroyImmediate(go);
@@ -99,7 +116,7 @@ namespace PelVR.UI.Editor
             var root = new GameObject(UIRootName).transform;
             SceneManager.MoveGameObjectToScene(root.gameObject, scene);
             Under(L.Prefab(XRSetupBuilder.UISystemsPrefabPath, null, "PelVR_UISystems"), root);
-            Under(L.Prefab(L.SettingsPrefabPath, null, "Settings"), root).SetActive(false);
+            if (withSettings) Under(L.Prefab(L.SettingsPrefabPath, null, "Settings"), root).SetActive(false);
             if (withNavBar) Under(L.Prefab(L.NavBarPrefabPath, null, "RoomNavBar"), root);
             return root;
         }
@@ -112,41 +129,16 @@ namespace PelVR.UI.Editor
         }
 
         /// <summary>
-        /// The lobby's name panel was built around a key grid whose script was replaced by the shared VR keyboard.
-        /// Swaps the grid for a name field that opens that keyboard, and points LobbyFlowController at it.
+        /// Builds UI laid out for a player at the world origin, then moves it to where this room's player starts,
+        /// so it surrounds the player the same way it does in the UI's own scenes.
         /// </summary>
-        static void FixLobbyNameEntry(Scene scene)
+        static void AddAroundPlayer(Scene scene, Transform root, System.Func<System.Collections.Generic.List<GameObject>> build)
         {
-            var namePanel = Find(scene, "NamePanel");
-            LobbyFlowController flow = null;
-            foreach (var root in scene.GetRootGameObjects())
-                if (flow == null) flow = root.GetComponentInChildren<LobbyFlowController>(true);
-            if (namePanel == null || flow == null)
-            {
-                Debug.LogWarning("Lobby: NamePanel or LobbyFlowController not found; name entry not updated.");
-                return;
-            }
-            foreach (var name in new[] { "NameDisplay", "Keys", "KeyTemplate", "NameField" })
-            {
-                var child = namePanel.transform.Find(name);
-                if (child != null) Object.DestroyImmediate(child.gameObject);
-            }
-            GameObjectUtility.RemoveMonoBehavioursWithMissingScript(namePanel);
-
-            var field = L.Prefab(UIKitBuilder.InputFieldPath, namePanel.transform, "NameField").GetComponent<TMP_InputField>();
-            var rect = (RectTransform)field.transform;
-            rect.anchorMin = new Vector2(0f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(0.5f, 1f);
-            rect.offsetMin = new Vector2(40f, -180f);
-            rect.offsetMax = new Vector2(-40f, -100f);
-            ((TMP_Text)field.placeholder).text = "Type your name";
-            field.characterLimit = 24;
-            field.gameObject.AddComponent<KeyboardInputBinder>();
-
-            var so = new SerializedObject(flow);
-            so.FindProperty("nameField").objectReferenceValue = field;
-            so.ApplyModifiedPropertiesWithoutUndo();
+            var group = new GameObject("PlayerSpace").transform;
+            group.SetParent(root, false);
+            foreach (var go in build()) go.transform.SetParent(group, true);
+            var player = Find(scene, "XR Origin (XR Rig)");
+            if (player != null) group.SetPositionAndRotation(player.transform.position, player.transform.rotation);
         }
 
         static GameObject Under(GameObject go, Transform parent)

@@ -235,6 +235,18 @@ namespace PelVR.UI.Editor
         static void BuildLobbyScene()
         {
             var scene = NewRoomScene(new Color(0.11f, 0.16f, 0.25f));
+            BuildLobbyUI();
+            EditorSceneManager.SaveScene(scene, LobbyScenePath);
+        }
+
+        /// <summary>
+        /// The lobby UI (keyboard, settings, main panel with name and room tiles, guide with its avatar) in the active
+        /// scene, laid out around a player standing at the world origin. Returns the root objects it created.
+        /// </summary>
+        internal static List<GameObject> BuildLobbyUI()
+        {
+            var scene = SceneManager.GetActiveScene();
+            var before = new HashSet<GameObject>(scene.GetRootGameObjects());
             var theme = Theme;
 
             Prefab(KeyboardPrefabPath, null, "Keyboard");
@@ -279,7 +291,7 @@ namespace PelVR.UI.Editor
             main.AddComponent<LobbyController>().Configure(welcome, nameField, hint);
 
             BuildGuide(theme);
-            EditorSceneManager.SaveScene(scene, LobbyScenePath);
+            return scene.GetRootGameObjects().Where(go => !before.Contains(go)).ToList();
         }
 
         static void BuildLogo(Transform parent, UITheme theme)
@@ -374,12 +386,18 @@ namespace PelVR.UI.Editor
             var scene = NewRoomScene(new Color(0.12f, 0.15f, 0.2f));
             Prefab(SettingsPrefabPath, null, "Settings").SetActive(false);
             Prefab(NavBarPrefabPath, null, "RoomNavBar");
+            BuildRoomInfoPanel(title, description);
+            EditorSceneManager.SaveScene(scene, path);
+        }
 
+        /// <summary>Panel straight ahead of a player at the origin with the room's title and a short description.</summary>
+        internal static GameObject BuildRoomInfoPanel(string title, string description)
+        {
             var info = ScenePanel("Room_Info", title, new Vector2(820f, 380f), 0f, 1.5f, -0.05f);
             info.transform.Find("Header/CloseButton").gameObject.SetActive(false);
             info.GetComponent<PanelPlacement>().Configure(1.5f, 0f, -0.05f, false, false, true);
             Text(info.transform.Find("Content"), description, TextStyle.Body, ThemeColor.TextPrimary);
-            EditorSceneManager.SaveScene(scene, path);
+            return info;
         }
 
         static Scene NewRoomScene(Color floorColor)
@@ -415,7 +433,10 @@ namespace PelVR.UI.Editor
         internal static void UpdateBuildScenes()
         {
             // The hospital rooms are the app; the UI's own room scenes stay in the project but out of the build.
-            var ordered = PelVR.Core.SceneNames.All.Select(n => $"{HospitalRoomsBuilder.SceneFolder}/{n}.unity").ToArray();
+            // The app opens on the lobby (its own UI replaces the hospital main menu, which stays last in the list).
+            var names = PelVR.Core.SceneNames.All.Where(n => n != PelVR.Core.SceneNames.MainMenu)
+                .Append(PelVR.Core.SceneNames.MainMenu);
+            var ordered = names.Select(n => $"{HospitalRoomsBuilder.SceneFolder}/{n}.unity").ToArray();
             var scenes = ordered.Where(File.Exists).Select(p => new EditorBuildSettingsScene(p, true)).ToList();
             foreach (var existing in EditorBuildSettings.scenes)
                 if (!ordered.Contains(existing.path))
