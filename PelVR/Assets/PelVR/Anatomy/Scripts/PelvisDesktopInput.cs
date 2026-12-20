@@ -37,7 +37,7 @@ namespace PelVR.Anatomy
                 {
                     var ray = viewCamera.ScreenPointToRay(mouse.position.ReadValue());
                     if (Physics.Raycast(ray, out var hit, 100f))
-                        model.ToggleSelect(hit.collider.GetComponentInParent<AnatomyStructure>());
+                        model.ToggleSelect(hit.collider.GetComponentInParent<PelvicAnatomyStructure>());
                     else
                         model.Select(null);
                 }
@@ -76,7 +76,7 @@ namespace PelVR.Anatomy
             if (!showOverlay || model == null) return;
 
             // English is the application's primary language. Turkish / Portuguese names are kept
-            // on AnatomyStructure for the localization step that will be added later.
+            // on PelvicAnatomyStructure for the localization step that will be added later.
             var s = model.Selected;
             var text = s == null
                 ? "Select a structure (left click)"

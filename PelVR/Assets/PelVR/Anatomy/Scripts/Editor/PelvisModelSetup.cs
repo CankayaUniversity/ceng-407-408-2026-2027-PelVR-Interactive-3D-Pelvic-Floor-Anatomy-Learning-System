@@ -143,9 +143,9 @@ namespace PelVR.EditorTools
                 }
 
                 // 5. Every structure: metadata, mesh, collider, material
-                var structures = prefab.GetComponentsInChildren<AnatomyStructure>(true);
-                if (structures.Length == 3) Ok("3 AnatomyStructure components found");
-                else Fail(structures.Length + " AnatomyStructure components found (expected 3)");
+                var structures = prefab.GetComponentsInChildren<PelvicAnatomyStructure>(true);
+                if (structures.Length == 3) Ok("3 PelvicAnatomyStructure components found");
+                else Fail(structures.Length + " PelvicAnatomyStructure components found (expected 3)");
 
                 foreach (var s in structures)
                 {
@@ -225,10 +225,10 @@ namespace PelVR.EditorTools
                 collider.sharedMesh = filter.sharedMesh;
                 collider.convex = false; // exact anatomical shape for selection rays
 
-                if (!go.TryGetComponent<AnatomyStructure>(out var structure))
+                if (!go.TryGetComponent<PelvicAnatomyStructure>(out var structure))
                 {
                     // Fallback if the FBX custom properties were not imported.
-                    structure = go.AddComponent<AnatomyStructure>();
+                    structure = go.AddComponent<PelvicAnatomyStructure>();
                     PelvisFbxPostprocessor.TurkishNames.TryGetValue(go.name, out var nameTr);
                     PelvisFbxPostprocessor.PortugueseNames.TryGetValue(go.name, out var namePt);
                     structure.EditorSetMetadata(go.name, go.name, nameTr, namePt, "", AnatomyLayer.Bones);

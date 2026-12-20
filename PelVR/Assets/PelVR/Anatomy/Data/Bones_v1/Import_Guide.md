@@ -9,4 +9,4 @@ Selection: Raycast -> RaycastHit.triangleIndex -> vertex of that triangle -> uv3
 Highlight: shader compares round(uv3.x) with selected id set -> yellow #FFC200.
 MeshCollider must use the render mesh (a simplified collider breaks triangleIndex). LODs: author in Blender and re-transfer RegionID (nearest face); never rely on automatic decimation.
 Landmarks: Empties LM_* / JM_* are children of their bones (custom props landmark_id, concept_id, rig_status=provisional, anatomically_verified=false).
-Hierarchy paths changed vs PelVR_Pelvis_Master.fbx (new Pivot_* parents, Landmarks): prefab overrides (fileIdsGeneration 2) may break -> rebuild via PelVR > Pelvis menu. PelvisFbxPostprocessor only creates AnatomyStructure for objects with structure_id AND display_name_en.
+Hierarchy paths changed vs PelVR_Pelvis_Master.fbx (new Pivot_* parents, Landmarks): prefab overrides (fileIdsGeneration 2) may break -> rebuild via PelVR > Pelvis menu. PelvisFbxPostprocessor only creates PelvicAnatomyStructure for objects with structure_id AND display_name_en.
