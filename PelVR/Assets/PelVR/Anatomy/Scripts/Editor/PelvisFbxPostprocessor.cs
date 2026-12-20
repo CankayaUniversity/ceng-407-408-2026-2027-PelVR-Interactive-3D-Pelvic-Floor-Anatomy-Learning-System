@@ -14,6 +14,10 @@ namespace PelVR.EditorTools
     /// </summary>
     public class PelvisFbxPostprocessor : AssetPostprocessor
     {
+        // Increment whenever a change here, or in a component type this postprocessor adds (e.g. a class rename),
+        // changes the imported result. Unity then reimports models already cached in existing Library folders.
+        public override uint GetVersion() => 1;
+
         public const string FbxFileName = "PelVR_Pelvis_Master.fbx";
 
         // Turkish display names (standard anatomical terms). Educational text is left for the team.
