@@ -69,9 +69,9 @@ namespace PelVR.Anatomy.Explorer.EditorTools
                 else if (propNames[i] == "latin_name") latin = value;
             }
             // Same rule as the master pipeline: only objects with structure_id AND display_name_en are anatomical structures.
-            // Pivots, landmarks (LM_*), schematic markers (JM_*) and group empties never get AnatomyStructure.
+            // Pivots, landmarks (LM_*), schematic markers (JM_*) and group empties never get PelvicAnatomyStructure.
             if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(nameEn)) return;
-            var structure = ExplorerUtil.GetOrAdd<AnatomyStructure>(go);
+            var structure = ExplorerUtil.GetOrAdd<PelvicAnatomyStructure>(go);
             structure.EditorSetMetadata(id, nameEn, "", "", latin, AnatomyLayer.Bones);
         }
     }

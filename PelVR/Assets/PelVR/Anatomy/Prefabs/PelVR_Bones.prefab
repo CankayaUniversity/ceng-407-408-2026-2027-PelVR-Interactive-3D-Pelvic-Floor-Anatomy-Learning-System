@@ -1848,11 +1848,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8564609588617140652, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: -2184256685907915102, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNamePt
       value: "Sacro e c\xF3ccix"
       objectReference: {fileID: 0}
-    - target: {fileID: -8564609588617140652, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: -2184256685907915102, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNameTr
       value: Sakrum ve koksiks
       objectReference: {fileID: 0}
@@ -1896,27 +1896,27 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: dc60c1f3b35a12844bcc903c958ada50, type: 2}
-    - target: {fileID: 436468096180494082, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 8674579288077712771, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: latinName
       value: Os coxae dextrum
       objectReference: {fileID: 0}
-    - target: {fileID: 436468096180494082, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 8674579288077712771, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNamePt
       value: "Il\xEDaco direito"
       objectReference: {fileID: 0}
-    - target: {fileID: 436468096180494082, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 8674579288077712771, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNameTr
       value: "Sa\u011F kal\xE7a kemi\u011Fi"
       objectReference: {fileID: 0}
-    - target: {fileID: 459214148161723365, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 4360846973893112282, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: latinName
       value: Femur dextrum
       objectReference: {fileID: 0}
-    - target: {fileID: 459214148161723365, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 4360846973893112282, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNamePt
       value: "F\xE9mur (parte proximal) direito"
       objectReference: {fileID: 0}
-    - target: {fileID: 459214148161723365, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 4360846973893112282, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNameTr
       value: "Sa\u011F uyluk kemi\u011Fi (proksimal)"
       objectReference: {fileID: 0}
@@ -1932,19 +1932,19 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: dc60c1f3b35a12844bcc903c958ada50, type: 2}
-    - target: {fileID: 4233285445568399561, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 7621127745099649597, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNamePt
       value: "Quinta v\xE9rtebra lombar"
       objectReference: {fileID: 0}
-    - target: {fileID: 4233285445568399561, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 7621127745099649597, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNameTr
       value: 5. bel omuru
       objectReference: {fileID: 0}
-    - target: {fileID: 5769694736627429208, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 302251348637974687, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNamePt
       value: "Quarta v\xE9rtebra lombar"
       objectReference: {fileID: 0}
-    - target: {fileID: 5769694736627429208, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 302251348637974687, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNameTr
       value: 4. bel omuru
       objectReference: {fileID: 0}
@@ -1956,27 +1956,27 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: dc60c1f3b35a12844bcc903c958ada50, type: 2}
-    - target: {fileID: 6602879535036883351, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 8501615999195372170, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: latinName
       value: Femur sinistrum
       objectReference: {fileID: 0}
-    - target: {fileID: 6602879535036883351, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 8501615999195372170, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNamePt
       value: "F\xE9mur (parte proximal) esquerdo"
       objectReference: {fileID: 0}
-    - target: {fileID: 6602879535036883351, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: 8501615999195372170, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNameTr
       value: "Sol uyluk kemi\u011Fi (proksimal)"
       objectReference: {fileID: 0}
-    - target: {fileID: 6647433560520909780, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: -2725092697701904871, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: latinName
       value: Os coxae sinistrum
       objectReference: {fileID: 0}
-    - target: {fileID: 6647433560520909780, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: -2725092697701904871, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNamePt
       value: "Il\xEDaco esquerdo"
       objectReference: {fileID: 0}
-    - target: {fileID: 6647433560520909780, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
+    - target: {fileID: -2725092697701904871, guid: 6628e1d19b5144e47b201704462c60f1, type: 3}
       propertyPath: displayNameTr
       value: "Sol kal\xE7a kemi\u011Fi"
       objectReference: {fileID: 0}

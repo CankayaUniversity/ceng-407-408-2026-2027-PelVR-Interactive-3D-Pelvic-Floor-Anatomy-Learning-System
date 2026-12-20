@@ -32,7 +32,7 @@ Not modified: PelVR_Pelvis_Master.fbx, PelvisModel.prefab, PelvisTest.unity, exi
 - Atomic region ids are mesh-local; key = (structure_id, atomic_id). A concept = list of (structure, atom ids) parts, so concepts can overlap, nest, span meshes (joints) or sides (bilateral).
 - Levels: Whole bone -> bone; Region -> largest region concept at the hit (contact masks / schematic bands excluded); Detail -> smallest concept. Ties: ordinal key. Info panel lists all concepts at the clicked point, "part of" and "contains" for choosing related concepts.
 - Entry kinds: whole bone (7), region / contact mask / schematic band (66), bilateral (22), joint concepts (8; masks only, no cartilage/disc geometry), landmarks (20; 2 are schematic disc markers).
-- Existing AnatomyStructure is kept on each bone (EN/TR/PT/LA). PelvisModelController is not used in the new prefab (its MPB tint would conflict with region highlighting).
+- Existing PelvicAnatomyStructure is kept on each bone (EN/TR/PT/LA). PelvisModelController is not used in the new prefab (its MPB tint would conflict with region highlighting).
 
 ## Validation (Library/PelVR_BonesValidation.txt, RESULT: PASS)
 - Unity-imported FBX: 7 meshes, UV0/UV1/UV2 present, uv3 count = vertex count, all RegionIDs integer, 0 inconsistent triangles, region sets = JSON, triangles = JSON faces, 1 submesh each.

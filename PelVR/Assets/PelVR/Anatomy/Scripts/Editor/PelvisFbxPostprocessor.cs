@@ -10,7 +10,7 @@ namespace PelVR.EditorTools
     /// Import rules for PelVR_Pelvis_Master.fbx (exported from the Blender master file).
     /// - First import: applies the agreed import settings (meters, baked axis conversion, imported normals).
     /// - Every import: turns the FBX custom properties written in Blender
-    ///   (structure_id, display_name_en, latin_name, layer) into AnatomyStructure components.
+    ///   (structure_id, display_name_en, latin_name, layer) into PelvicAnatomyStructure components.
     /// </summary>
     public class PelvisFbxPostprocessor : AssetPostprocessor
     {
@@ -97,8 +97,8 @@ namespace PelVR.EditorTools
             TurkishNames.TryGetValue(id, out var nameTr);
             PortugueseNames.TryGetValue(id, out var namePt);
 
-            var structure = go.GetComponent<AnatomyStructure>();
-            if (structure == null) structure = go.AddComponent<AnatomyStructure>();
+            var structure = go.GetComponent<PelvicAnatomyStructure>();
+            if (structure == null) structure = go.AddComponent<PelvicAnatomyStructure>();
             structure.EditorSetMetadata(id, nameEn, nameTr, namePt, latin, layer);
         }
     }

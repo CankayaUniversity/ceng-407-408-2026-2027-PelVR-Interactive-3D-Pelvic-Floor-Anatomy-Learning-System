@@ -137,8 +137,8 @@ namespace PelVR.Anatomy.Explorer.EditorTools
             var model = GameObject.Find("AnatomyDisplayRoot").transform;
             int colliders = model.GetComponentsInChildren<Collider>(true).Length;
             Check(colliders == 7, "only the 7 bone meshes have colliders (pivots/landmarks have none): " + colliders);
-            var structs = model.GetComponentsInChildren<AnatomyStructure>(true);
-            Check(structs.Length == 7 && structs.All(s => !string.IsNullOrEmpty(s.DisplayNameTr)), "7 AnatomyStructure (compat) with EN/TR/PT/LA names");
+            var structs = model.GetComponentsInChildren<PelvicAnatomyStructure>(true);
+            Check(structs.Length == 7 && structs.All(s => !string.IsNullOrEmpty(s.DisplayNameTr)), "7 PelvicAnatomyStructure (compat) with EN/TR/PT/LA names");
 
             // concept resolution for every atom at every level
             int unresolved = 0, atoms = 0;
@@ -318,7 +318,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
 
             // ---- J. existing team/own assets untouched and loadable
             var oldPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/PelVR/Anatomy/Prefabs/PelvisModel.prefab");
-            Check(oldPrefab != null && oldPrefab.GetComponentsInChildren<AnatomyStructure>(true).Length == 3 &&
+            Check(oldPrefab != null && oldPrefab.GetComponentsInChildren<PelvicAnatomyStructure>(true).Length == 3 &&
                   oldPrefab.GetComponentsInChildren<Transform>(true).Sum(t => GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject)) == 0,
                 "old PelvisModel.prefab loads (3 structures, no missing scripts)");
             var oldScene = EditorSceneManager.OpenScene("Assets/PelVR/Sandbox/Burcu/PelvisTest.unity", OpenSceneMode.Additive);

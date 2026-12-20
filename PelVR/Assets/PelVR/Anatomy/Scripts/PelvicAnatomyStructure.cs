@@ -18,7 +18,7 @@ namespace PelVR.Anatomy
     /// Requires a Collider on the same GameObject for ray selection.
     /// </summary>
     [DisallowMultipleComponent]
-    public class AnatomyStructure : MonoBehaviour
+    public class PelvicAnatomyStructure : MonoBehaviour
     {
         [Header("Identity")]
         [SerializeField] private string structureId;

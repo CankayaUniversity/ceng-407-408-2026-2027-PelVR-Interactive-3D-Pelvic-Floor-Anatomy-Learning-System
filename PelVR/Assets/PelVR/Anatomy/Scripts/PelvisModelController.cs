@@ -18,9 +18,9 @@ namespace PelVR.Anatomy
         [SerializeField] private Transform musclesGroup;
 
         /// <summary>Raised whenever the selected structure changes (null = nothing selected).</summary>
-        public event Action<AnatomyStructure> SelectionChanged;
+        public event Action<PelvicAnatomyStructure> SelectionChanged;
 
-        public AnatomyStructure Selected { get; private set; }
+        public PelvicAnatomyStructure Selected { get; private set; }
 
         private struct SavedPose
         {
@@ -69,7 +69,7 @@ namespace PelVR.Anatomy
             }
         }
 
-        public void Select(AnatomyStructure structure)
+        public void Select(PelvicAnatomyStructure structure)
         {
             if (Selected == structure) return;
             if (Selected != null) Selected.SetHighlighted(false);
@@ -79,7 +79,7 @@ namespace PelVR.Anatomy
         }
 
         /// <summary>Selects the structure, or deselects it if it is already selected.</summary>
-        public void ToggleSelect(AnatomyStructure structure)
+        public void ToggleSelect(PelvicAnatomyStructure structure)
         {
             Select(Selected == structure ? null : structure);
         }

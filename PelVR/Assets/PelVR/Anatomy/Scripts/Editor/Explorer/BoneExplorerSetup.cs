@@ -144,7 +144,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
                 col.convex = false;
                 var bind = ExplorerUtil.GetOrAdd<RegionMeshBinding>(go);
                 bind.EditorSetup(m.structureId, col, rend);
-                var st = ExplorerUtil.GetOrAdd<AnatomyStructure>(go);
+                var st = ExplorerUtil.GetOrAdd<PelvicAnatomyStructure>(go);
                 st.EditorSetMetadata(m.structureId, m.wholeName.en, m.wholeName.tr, m.wholeName.pt, m.wholeName.la, AnatomyLayer.Bones);
                 EditorUtility.SetDirty(st);
             }
