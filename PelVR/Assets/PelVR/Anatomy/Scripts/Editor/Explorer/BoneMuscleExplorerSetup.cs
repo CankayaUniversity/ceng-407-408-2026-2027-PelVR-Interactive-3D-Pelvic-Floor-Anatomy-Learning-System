@@ -101,7 +101,7 @@ namespace PelVR.Anatomy.Explorer.EditorTools
                     var col = ExplorerUtil.GetOrAdd<MeshCollider>(t.gameObject);
                     col.sharedMesh = filter.sharedMesh; col.convex = false;
                     ExplorerUtil.GetOrAdd<RegionMeshBinding>(t.gameObject).EditorSetup(m.structureId, col, rend, ghost);
-                    var st = ExplorerUtil.GetOrAdd<AnatomyStructure>(t.gameObject);
+                    var st = ExplorerUtil.GetOrAdd<PelvicAnatomyStructure>(t.gameObject);
                     st.EditorSetMetadata(m.structureId, m.wholeName.en, m.wholeName.tr, m.wholeName.pt, m.wholeName.la, AnatomyLayer.Muscles);
                     n++;
                 }
