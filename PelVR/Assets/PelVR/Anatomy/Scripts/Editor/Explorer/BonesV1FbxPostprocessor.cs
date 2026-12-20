@@ -11,6 +11,10 @@ namespace PelVR.Anatomy.Explorer.EditorTools
     /// </summary>
     public class BonesV1FbxPostprocessor : AssetPostprocessor
     {
+        // Increment whenever a change here, or in a component type this postprocessor adds (e.g. a class rename),
+        // changes the imported result. Unity then reimports models already cached in existing Library folders.
+        public override uint GetVersion() => 1;
+
         public const string FbxPath = "Assets/PelVR/Anatomy/Models/Bones_v1/PelVR_Bones.fbx";
 
         public static bool IsBonesFbx(string path) =>
