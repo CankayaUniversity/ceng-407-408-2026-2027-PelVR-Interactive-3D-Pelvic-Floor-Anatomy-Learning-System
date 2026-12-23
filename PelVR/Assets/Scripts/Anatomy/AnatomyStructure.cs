@@ -10,6 +10,9 @@ namespace PelVR.Anatomy
     /// Selection uses the same trigger/click as UI buttons, through the XR UI ray
     /// (TrackedDevicePhysicsRaycaster on the EventSystem), so no extra interactables are needed.
     /// </summary>
+    /// <summary>Why a structure is highlighted, strongest last (matches AnatomySelection's priority).</summary>
+    public enum HighlightKind { None, Hover, Hint, Selected, Feedback }
+
     [DisallowMultipleComponent]
     public class AnatomyStructure : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
@@ -28,7 +31,7 @@ namespace PelVR.Anatomy
 
         public string Id => AnatomyDatabase.NormalizeId(structureId);
         public string Layer => AnatomyDatabase.NormalizeId(layerId);
-        public bool IsVisible => visible;
+        public virtual bool IsVisible => visible;
 
         public void Configure(string id, string layer)
         {
@@ -36,7 +39,7 @@ namespace PelVR.Anatomy
             layerId = layer;
         }
 
-        void Awake()
+        protected virtual void Awake()
         {
             GetComponentsInChildren(true, renderers);
             GetComponentsInChildren(true, colliders);
@@ -64,15 +67,18 @@ namespace PelVR.Anatomy
             AnatomySelection.Instance?.Click(Id);
         }
 
-        public void SetVisible(bool show)
+        public virtual void SetVisible(bool show)
         {
             visible = show;
             foreach (var r in renderers) r.enabled = show;
             foreach (var c in colliders) c.enabled = show;
         }
 
+        /// <summary>Called by AnatomySelection with the highlight that applies now. Models that draw highlights their own way override it.</summary>
+        public virtual void SetHighlight(HighlightKind kind, Color tint) => SetTint(tint);
+
         /// <summary>Blends the renderers towards tint.rgb by tint.a (0 = original colours).</summary>
-        public void SetTint(Color tint)
+        public virtual void SetTint(Color tint)
         {
             if (block == null || tint == currentTint) return;
             currentTint = tint;
@@ -94,7 +100,7 @@ namespace PelVR.Anatomy
         }
 
         /// <summary>World bounds of the visible renderers (for placing the name tag).</summary>
-        public bool TryGetBounds(out Bounds bounds)
+        public virtual bool TryGetBounds(out Bounds bounds)
         {
             bounds = default;
             bool any = false;

@@ -63,6 +63,7 @@ namespace PelVR.UI.Editor
                     SwitchOff(scene, name);
                 var player = Find(scene, "XR Origin (XR Rig)");
                 if (player != null) player.transform.position = LabPlayerPosition;
+                PutModelOnTable(scene, "LabTable");
             });
 
             EditScene(SceneNames.TestRoom, scene =>
@@ -145,6 +146,40 @@ namespace PelVR.UI.Editor
         {
             go.transform.SetParent(parent, true);
             return go;
+        }
+
+        /// <summary>
+        /// Stands the anatomy model on the room's table, facing the player, instead of placing it in front of the
+        /// user at start. Leaves the default placement when the room has no such table.
+        /// </summary>
+        static void PutModelOnTable(Scene scene, string tableName)
+        {
+            var table = Find(scene, tableName);
+            var model = Find(scene, "AnatomyModel");
+            if (table == null || model == null || !table.TryGetComponent<Renderer>(out var top)) return;
+            var viewer = model.GetComponent<PelVR.Anatomy.AnatomyModelViewer>();
+            if (viewer != null)
+            {
+                // Through SerializedObject so it is saved as an override on the prefab instance.
+                var so = new SerializedObject(viewer);
+                so.FindProperty("placeOnStart").boolValue = false;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            model.transform.SetPositionAndRotation(new Vector3(top.bounds.center.x, 0f, top.bounds.center.z), Quaternion.identity);
+            bool any = false;
+            var bounds = new Bounds();
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r.GetComponent<Collider>() == null) continue;
+                if (!any) { bounds = r.bounds; any = true; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            if (!any) return;
+            const float clearance = 0.01f;
+            model.transform.position += Vector3.up * (top.bounds.max.y + clearance - bounds.min.y);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(model.transform);
+            Debug.Log($"PelVR: anatomy model stands on {tableName} at {model.transform.position}.");
         }
 
         static GameObject Find(Scene scene, string name)
