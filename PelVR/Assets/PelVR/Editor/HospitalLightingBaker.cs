@@ -101,7 +101,7 @@ namespace PelVR.EditorTools
                 {
                     light.lightmapBakeType = LightmapBakeType.Baked;
                     light.shadows = LightShadows.Soft;
-                    light.shadowRadius = 0.4f;
+                    light.shapeRadius = 0.4f;
                 }
             }
 

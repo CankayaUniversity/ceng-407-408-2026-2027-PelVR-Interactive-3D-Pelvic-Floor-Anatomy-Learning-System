@@ -354,9 +354,6 @@ namespace PelVR.UI.Editor
             var guided = LobbyBuilder.Prefab(UIKitBuilder.PrimaryButtonPath, actions, "GuidedLearning");
             Localized(guided.transform.Find("Label").GetComponent<TMP_Text>(), "lab.guided");
             guided.AddComponent<PanelButton>().Configure(PanelButton.PanelAction.Toggle, guidedPanel);
-            var ai = LobbyBuilder.Prefab(UIKitBuilder.SecondaryButtonPath, actions, "AskAI");
-            Localized(ai.transform.Find("Label").GetComponent<TMP_Text>(), "lab.askai");
-            ai.AddComponent<PanelButton>().Configure(PanelButton.PanelAction.Open, null, AssistantPanelController.PanelId);
         }
 
         struct InfoRefs
