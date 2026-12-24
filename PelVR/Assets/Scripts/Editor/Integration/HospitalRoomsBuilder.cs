@@ -52,14 +52,7 @@ namespace PelVR.UI.Editor
                 RemoveAssistant(scene);
             });
 
-            EditScene(SceneNames.TestRoom, scene =>
-            {
-                SwitchOffOldEventSystems(scene);
-                // Its welcome panel sits behind the assessment panel; the nav bar's Lobby button replaces it.
-                SwitchOff(scene, "RoomUI");
-                LearningBuilder.BuildAssessmentIn(scene, AssessmentRootName);
-                RemoveAssistant(scene);
-            });
+            BuildTestRoomUI();
 
             BuildTreatmentRoomUI();
 
@@ -89,6 +82,18 @@ namespace PelVR.UI.Editor
                     if (t.name == "Lobby_Main" || (hadKeyboard && t.name == "Keyboard"))
                         Object.DestroyImmediate(t.gameObject);
                 }
+                RemoveAssistant(scene);
+            });
+        }
+
+        public static void BuildTestRoomUI()
+        {
+            EditScene(SceneNames.TestRoom, scene =>
+            {
+                SwitchOffOldEventSystems(scene);
+                // Its welcome panel sits behind the assessment panel; the nav bar's Lobby button replaces it.
+                SwitchOff(scene, "RoomUI");
+                LearningBuilder.BuildAssessmentIn(scene, AssessmentRootName);
                 RemoveAssistant(scene);
             });
         }

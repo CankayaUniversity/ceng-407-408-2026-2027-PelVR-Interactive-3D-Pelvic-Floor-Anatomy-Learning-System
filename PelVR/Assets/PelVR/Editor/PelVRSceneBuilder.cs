@@ -97,6 +97,14 @@ namespace PelVR.EditorTools
             HospitalLightingBaker.BakeScene(SceneNames.Lobby);
         }
 
+        public static void RebuildTestRoom()
+        {
+            PrepareAssets();
+            BuildTestRoom();
+            PelVR.UI.Editor.HospitalRoomsBuilder.BuildTestRoomUI();
+            HospitalLightingBaker.BakeScene(SceneNames.TestRoom);
+        }
+
         public static void RebuildTreatmentRoom()
         {
             PrepareAssets();
@@ -191,7 +199,7 @@ namespace PelVR.EditorTools
             SetRef(menu, "startButton", start);
             SetRef(menu, "quitButton", quit);
 
-            AddPlayer(new Vector3(0f, 0f, -1f), 0f);
+            AddPlayer(new Vector3(0f, 0f, -1f), 0f, 8f);
             Save(scene, SceneNames.MainMenu);
         }
 
@@ -305,7 +313,7 @@ namespace PelVR.EditorTools
             SetRef(flow, "caseSimulationButton", caseButton);
             SetRef(flow, "changeNameButton", changeName);
 
-            AddPlayer(new Vector3(0f, 0f, -0.6f), 0f);
+            AddPlayer(new Vector3(0f, 0f, -0.6f), 0f, 10f);
             Save(scene, SceneNames.Lobby);
         }
 
@@ -374,7 +382,7 @@ namespace PelVR.EditorTools
             var ctg = BuildCtgMonitor(props);
             BuildBedsideMonitor(props, ctg);
             BuildCasePanel(ctg, patientBody, patientBubble, patientSpeech);
-            AddPlayer(new Vector3(0f, 0f, -2f), 0f);
+            AddPlayer(new Vector3(0f, 0f, -2f), 0f, 7f);
             Save(scene, SceneNames.TreatmentRoom);
         }
 
@@ -599,7 +607,7 @@ namespace PelVR.EditorTools
 
             RoomPanel("Anatomy Lab", new Vector3(1.5f, 1.45f, -0.4f), 38f,
                 "Interactive pelvis and pelvic floor models will go on the table.");
-            AddPlayer(new Vector3(0f, 0f, -2.2f), 0f);
+            AddPlayer(new Vector3(0f, 0f, -2.2f), 0f, 8f);
             Save(scene, SceneNames.AnatomyLab);
         }
 
@@ -614,7 +622,7 @@ namespace PelVR.EditorTools
             foreach (var place in new[] { new Vector3(0f, 0f, -1.3f), new Vector3(-1.8f, 0f, 0.6f), new Vector3(0f, 0f, 0.6f), new Vector3(1.8f, 0f, 0.6f) })
             {
                 HospitalAssets.AddCollider(HospitalAssets.Place("StudentDesk", props, place));
-                HospitalAssets.Place("StudentChair", props, place + new Vector3(0f, 0f, place.z < 0f ? -0.6f : -0.55f));
+                if (place.z > 0f) HospitalAssets.Place("StudentChair", props, place + new Vector3(0f, 0f, -0.55f));
             }
             HospitalAssets.Place("WallScreen", props, new Vector3(0f, 0.956f, face), 180f);
             Sign("BoardText", props, "Exam\n<size=55%>Questions will appear here</size>", new Vector3(0f, 1.72f, face - 0.07f), 0f, 3.5f, Color.white, new Vector2(3.2f, 1.3f));
@@ -632,7 +640,7 @@ namespace PelVR.EditorTools
 
             RoomPanel("Exam Room", new Vector3(1.4f, 1.45f, -0.6f), 40f,
                 "The quiz (multiple choice, labelling) will run here.");
-            AddPlayer(new Vector3(0f, 0f, -2.4f), 0f);
+            AddPlayer(new Vector3(0f, 0f, -2.15f), 0f, 7f);
             Save(scene, SceneNames.TestRoom);
         }
 
@@ -688,7 +696,7 @@ namespace PelVR.EditorTools
 
         static void Save(Scene scene, string sceneName) => EditorSceneManager.SaveScene(scene, ScenePath(sceneName));
 
-        static void AddPlayer(Vector3 position, float yaw)
+        static void AddPlayer(Vector3 position, float yaw, float roomWidth)
         {
             var prefab = FindXrOriginPrefab();
             GameObject player;
@@ -703,6 +711,12 @@ namespace PelVR.EditorTools
                 position.y += 1.6f;
             }
             player.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            if (prefab != null)
+            {
+                var bounds = new SerializedObject(player.AddComponent<RoomPlayer>());
+                bounds.FindProperty("roomSize").vector2Value = new Vector2(roomWidth, roomWidth);
+                bounds.ApplyModifiedPropertiesWithoutUndo();
+            }
             foreach (var camera in player.GetComponentsInChildren<Camera>(true))
             {
                 camera.clearFlags = CameraClearFlags.SolidColor;
