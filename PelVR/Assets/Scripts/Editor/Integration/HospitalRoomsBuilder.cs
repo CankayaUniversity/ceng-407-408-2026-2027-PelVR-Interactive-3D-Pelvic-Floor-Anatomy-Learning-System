@@ -19,6 +19,7 @@ namespace PelVR.UI.Editor
         internal const string SceneFolder = "Assets/PelVR/Scenes";
         const string UIRootName = "PelVR_UI";
         const string AssessmentRootName = "PelVR_Assessment";
+        const string AssistantRootName = "PelVR_Assistant";
 
         // Where the player starts in the anatomy lab: in front of the lab table, so the model floats above it.
         static readonly Vector3 LabPlayerPosition = new Vector3(0f, 0f, 0.2f);
@@ -36,21 +37,26 @@ namespace PelVR.UI.Editor
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(L.KeyboardPrefabPath) == null) L.BuildRoomPrefabs();
 
-            // The lobby gets the PelVR lobby (name, room tiles, guide) in place of the reception flow. The receptionist
-            // stays as part of the room, but her name/menu panels, speech bubble and flow are switched off.
             EditScene(SceneNames.Lobby, scene =>
             {
-                // The lobby UI brings its own settings panel and keyboard.
                 var root = SharedUI(scene, withNavBar: false, withSettings: false);
-                SwitchOff(scene, "LobbyUI");
-                SwitchOff(scene, "LobbyFlow");
+                SwitchOn(scene, "LobbyUI");
+                SwitchOn(scene, "LobbyFlow");
                 foreach (var go in scene.GetRootGameObjects())
                     foreach (var avatar in go.GetComponentsInChildren<ReceptionistAvatar>(true))
                     {
                         var bubble = new SerializedObject(avatar).FindProperty("speechBubble").objectReferenceValue as GameObject;
-                        if (bubble != null) bubble.SetActive(false);
+                        if (bubble != null) bubble.SetActive(true);
                     }
+                bool hadKeyboard = HasKeyboard(scene);
                 AddAroundPlayer(scene, root, L.BuildLobbyUI);
+                foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t == null) continue;
+                    if (t.name == "Lobby_Main" || (hadKeyboard && t.name == "Keyboard"))
+                        Object.DestroyImmediate(t.gameObject);
+                }
+                AddAssistant(scene);
             });
 
             // The laboratory builder manages its own root (and its UI systems, settings and nav bar).
@@ -63,6 +69,7 @@ namespace PelVR.UI.Editor
                     SwitchOff(scene, name);
                 var player = Find(scene, "XR Origin (XR Rig)");
                 if (player != null) player.transform.position = LabPlayerPosition;
+                AddAssistant(scene);
             });
 
             EditScene(SceneNames.TestRoom, scene =>
@@ -71,16 +78,14 @@ namespace PelVR.UI.Editor
                 // Its welcome panel sits behind the assessment panel; the nav bar's Lobby button replaces it.
                 SwitchOff(scene, "RoomUI");
                 LearningBuilder.BuildAssessmentIn(scene, AssessmentRootName);
+                AddAssistant(scene);
             });
 
-            // The AI assistant goes in the treatment room; until it is built, an info panel says so.
             EditScene(SceneNames.TreatmentRoom, scene =>
             {
-                var root = SharedUI(scene, withNavBar: true);
+                SharedUI(scene, withNavBar: true);
                 SwitchOff(scene, "RoomUI");
-                AddAroundPlayer(scene, root, () => new System.Collections.Generic.List<GameObject> { L.BuildRoomInfoPanel(
-                    "AI Q&A Room",
-                    "The AI assistant is being built and is not connected to a server yet. Use the bar below to return to the lobby.") });
+                AddAssistant(scene);
             });
 
             L.UpdateBuildScenes();
@@ -141,6 +146,50 @@ namespace PelVR.UI.Editor
             if (player != null) group.SetPositionAndRotation(player.transform.position, player.transform.rotation);
         }
 
+        static void AddAssistant(Scene scene)
+        {
+            AssistantBuilder.EnsurePrefabs();
+            foreach (var go in scene.GetRootGameObjects())
+                if (go.name == AssistantRootName) Object.DestroyImmediate(go);
+
+            var root = new GameObject(AssistantRootName).transform;
+            SceneManager.MoveGameObjectToScene(root.gameObject, scene);
+
+            if (!HasKeyboard(scene)) Under(L.Prefab(L.KeyboardPrefabPath, null, "Keyboard"), root);
+
+            var player = Find(scene, "XR Origin (XR Rig)");
+            var origin = player != null ? player.transform : null;
+            Vector3 basePosition = origin != null ? origin.position : Vector3.zero;
+            Quaternion baseRotation = origin != null ? Quaternion.Euler(0f, origin.eulerAngles.y, 0f) : Quaternion.identity;
+
+            Spot(root, "ButtonSpot", basePosition, baseRotation, 38f, 0.9f, L.EyeHeight - 0.32f,
+                AssistantBuilder.ButtonPrefabPath, "AssistantButton");
+            Spot(root, "PanelSpot", basePosition, baseRotation, 0f, 1.1f, L.EyeHeight - 0.02f,
+                AssistantBuilder.PanelPrefabPath, "AssistantPanel").SetActive(false);
+        }
+
+        static bool HasKeyboard(Scene scene)
+        {
+            foreach (var go in scene.GetRootGameObjects())
+                if (go.GetComponentInChildren<VirtualKeyboard>(true) != null) return true;
+            return false;
+        }
+
+        static GameObject Spot(Transform root, string name, Vector3 basePosition, Quaternion baseRotation, float yaw,
+            float distance, float height, string prefabPath, string instanceName)
+        {
+            Vector3 dir = baseRotation * (Quaternion.Euler(0f, yaw, 0f) * Vector3.forward);
+            var spot = new GameObject(name).transform;
+            spot.SetParent(root, false);
+            spot.SetPositionAndRotation(basePosition + Vector3.up * height + dir * distance, Quaternion.LookRotation(dir, Vector3.up));
+            var go = L.Prefab(prefabPath, null, instanceName);
+            go.transform.SetParent(spot, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchoredPosition3D = Vector3.zero;
+            rect.localRotation = Quaternion.identity;
+            return go;
+        }
+
         static GameObject Under(GameObject go, Transform parent)
         {
             go.transform.SetParent(parent, true);
@@ -153,6 +202,12 @@ namespace PelVR.UI.Editor
                 foreach (var t in root.GetComponentsInChildren<Transform>(true))
                     if (t.name == name) return t.gameObject;
             return null;
+        }
+
+        static void SwitchOn(Scene scene, string name)
+        {
+            var go = Find(scene, name);
+            if (go != null) go.SetActive(true);
         }
 
         static void SwitchOff(Scene scene, string name)

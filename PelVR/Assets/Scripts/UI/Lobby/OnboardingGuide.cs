@@ -35,7 +35,7 @@ namespace PelVR.UI
             new Step
             {
                 title = "Choose a room",
-                body = "Explore the 3D pelvis in the Anatomy Laboratory, test yourself in the Assessment Room, or ask questions in the AI Q&A Room."
+                body = "Explore the 3D pelvis in the Anatomy Laboratory, test yourself in the Assessment Room, or tap the AI button next to you to ask questions."
             }
         };
 

@@ -282,8 +282,9 @@ namespace PelVR.UI.Editor
                 "Explore the 3D pelvis layer by layer", true).AddComponent<RoomButton>().Room = Room.AnatomyLaboratory;
             Tile(grid.transform, UIKitBuilder.SecondaryButtonPath, "AssessmentRoom", "Assessment Room",
                 "Test your knowledge", false).AddComponent<RoomButton>().Room = Room.AssessmentRoom;
-            Tile(grid.transform, UIKitBuilder.SecondaryButtonPath, "AIQARoom", "AI Q&A Room",
-                "Ask questions about the anatomy", false).AddComponent<RoomButton>().Room = Room.AIQARoom;
+            Tile(grid.transform, UIKitBuilder.SecondaryButtonPath, "AIAssistant", "AI Assistant",
+                "Ask questions about the anatomy", false).AddComponent<PanelButton>()
+                .Configure(PanelButton.PanelAction.Open, null, AssistantPanelController.PanelId);
             Tile(grid.transform, UIKitBuilder.SecondaryButtonPath, "Settings", "Settings",
                 "Comfort, text size and sound", false).AddComponent<PanelButton>()
                 .Configure(PanelButton.PanelAction.Toggle, null, "Settings");

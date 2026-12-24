@@ -21,9 +21,9 @@ namespace PelVR.Rooms
         [SerializeField] string patientName = "Ana Silva";
         [SerializeField] float lateralAngle = 70f;
 
-        static readonly Color OptionColor = new Color(0.22f, 0.29f, 0.38f, 1f);
-        static readonly Color CorrectColor = new Color(0.2f, 0.62f, 0.35f, 1f);
-        static readonly Color WrongColor = new Color(0.75f, 0.27f, 0.25f, 1f);
+        static Color OptionColor => PelVR.UI.UITheme.Current != null ? PelVR.UI.UITheme.Current.navyStrong : new Color(0.22f, 0.29f, 0.38f, 1f);
+        static Color CorrectColor => PelVR.UI.UITheme.Current != null ? PelVR.UI.UITheme.Current.success : new Color(0.2f, 0.62f, 0.35f, 1f);
+        static Color WrongColor => PelVR.UI.UITheme.Current != null ? PelVR.UI.UITheme.Current.error : new Color(0.75f, 0.27f, 0.25f, 1f);
         static readonly Color CorrectText = new Color(0.55f, 0.95f, 0.65f);
         static readonly Color WrongText = new Color(1f, 0.62f, 0.58f);
 

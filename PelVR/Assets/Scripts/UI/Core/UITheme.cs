@@ -146,7 +146,7 @@ namespace PelVR.UI
                 case ThemeColor.AccentSoft: return softCyan;
                 case ThemeColor.TextPrimary: return offWhite;
                 case ThemeColor.TextOnSurface: return navy;
-                case ThemeColor.TextOnAccent: return navy;
+                case ThemeColor.TextOnAccent: return offWhite;
                 case ThemeColor.TextMuted: return mutedText;
                 case ThemeColor.Success: return success;
                 case ThemeColor.Error: return error;
@@ -234,6 +234,7 @@ namespace PelVR.UI
             switch (variant)
             {
                 case SelectableVariant.Primary:
+                    return offWhite;
                 case SelectableVariant.Success:
                 case SelectableVariant.Danger:
                     return navy;

@@ -30,9 +30,9 @@ namespace PelVR.EditorTools
         static readonly Color ButtonColor = new Color(0.16f, 0.45f, 0.72f, 1f);
         static readonly Color KeyColor = new Color(0.22f, 0.29f, 0.38f, 1f);
         static readonly Color TextDark = new Color(0.1f, 0.12f, 0.15f, 1f);
-        static readonly Color AccentColor = new Color(0.13f, 0.45f, 0.5f);
+        static readonly Color AccentColor = new Color(0.34f, 0.26f, 0.52f);
 
-        static Material wallMat, stripeMat, skirtingMat, woodMat, metalMat, fabricMat, scrubsMat, pantsMat,
+        static Material deskMat, wallMat, stripeMat, skirtingMat, woodMat, metalMat, fabricMat, scrubsMat, pantsMat,
             skinMat, darkMat, mattressMat, plantMat, plantDarkMat, potMat, soilMat, boneMat, boardMat, whiteMat,
             frameMat, lightPanelMat, accentMat, hairMat, eyeWhiteMat, lipsMat, rugMat, curtainMat, screenMat,
             clockFaceMat, artBlueMat, artSandMat, artCoralMat, artGreenMat, bookRedMat, bookBlueMat, bookGreenMat,
@@ -507,7 +507,7 @@ namespace PelVR.EditorTools
             var options = new Button[4];
             for (int i = 0; i < options.Length; i++)
             {
-                var option = UIButton("Option" + i, panel.transform, "", 30f, new Vector2(900f, 82f), KeyColor);
+                var option = UIButton("Option" + i, panel.transform, "", 30f, new Vector2(900f, 82f), KeyColor, false);
                 var rect = (RectTransform)option.transform;
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
                 rect.pivot = new Vector2(0.5f, 1f);
@@ -894,7 +894,7 @@ namespace PelVR.EditorTools
         {
             var desk = Group(name, parent);
             desk.localPosition = position;
-            Box("Top", desk, new Vector3(0f, 0.74f, 0f), new Vector3(1.2f, 0.04f, 0.6f), woodMat);
+            Box("Top", desk, new Vector3(0f, 0.74f, 0f), new Vector3(1.2f, 0.04f, 0.6f), deskMat);
             Box("ModestyPanel", desk, new Vector3(0f, 0.5f, 0.27f), new Vector3(1.1f, 0.4f, 0.02f), whiteMat);
             foreach (var x in new[] { -0.56f, 0.56f })
                 foreach (var z in new[] { -0.26f, 0.26f })
@@ -987,14 +987,28 @@ namespace PelVR.EditorTools
             return canvas;
         }
 
+        static UITheme Theme => UITheme.Current;
+
+        static Color Themed(Color color)
+        {
+            var theme = Theme;
+            if (theme == null) return color;
+            if (color == PanelColor) return theme.panelBackgroundStrong;
+            if (color == ButtonColor) return theme.teal;
+            if (color == KeyColor) return theme.navyStrong;
+            if (color == Color.white) return theme.offWhite;
+            if (color.r > 0.75f && color.g > 0.8f && color.b > 0.85f && color.r < 0.9f) return theme.lightGray;
+            return color;
+        }
+
         static GameObject Panel(string name, Transform parent, Color? color = null)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(parent, false);
             var image = go.GetComponent<Image>();
-            image.sprite = roundedSprite;
+            image.sprite = Theme != null && Theme.panelSprite != null ? Theme.panelSprite : roundedSprite;
             image.type = Image.Type.Sliced;
-            image.color = color ?? PanelColor;
+            image.color = Themed(color ?? PanelColor);
             Stretch(go, 0f);
             return go;
         }
@@ -1005,23 +1019,25 @@ namespace PelVR.EditorTools
             go.transform.SetParent(parent, false);
             var tmp = go.GetComponent<TextMeshProUGUI>();
             tmp.text = text;
+            if (Theme != null && Theme.font != null) tmp.font = Theme.font;
             tmp.fontSize = fontSize;
-            tmp.color = color;
+            tmp.color = Themed(color);
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.raycastTarget = false;
             return tmp;
         }
 
-        static Button UIButton(string name, Transform parent, string label, float fontSize, Vector2 size, Color color)
+        static Button UIButton(string name, Transform parent, string label, float fontSize, Vector2 size, Color color,
+            bool themedStates = true)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
             go.transform.SetParent(parent, false);
             ((RectTransform)go.transform).sizeDelta = size;
 
             var image = go.GetComponent<Image>();
-            image.sprite = roundedSprite;
+            image.sprite = Theme != null && Theme.controlSprite != null ? Theme.controlSprite : roundedSprite;
             image.type = Image.Type.Sliced;
-            image.color = color;
+            image.color = Themed(color);
 
             var button = go.GetComponent<Button>();
             var colors = button.colors;
@@ -1036,6 +1052,12 @@ namespace PelVR.EditorTools
 
             var text = UIText("Label", go.transform, label, fontSize, Color.white);
             Stretch(text.gameObject, 6f);
+            if (themedStates && Theme != null)
+            {
+                go.AddComponent<ThemedSelectable>().Configure(
+                    color == ButtonColor ? SelectableVariant.Primary : SelectableVariant.Secondary, text);
+                go.AddComponent<UISelectableFeedback>();
+            }
             return button;
         }
 
@@ -1113,13 +1135,14 @@ namespace PelVR.EditorTools
         static void LoadMaterials()
         {
             wallMat = Mat("Wall", new Color(0.93f, 0.92f, 0.88f), 0.15f);
-            stripeMat = Mat("Stripe", new Color(0.18f, 0.55f, 0.62f), 0.3f);
+            stripeMat = Mat("Stripe", new Color(0.45f, 0.36f, 0.66f), 0.3f);
             skirtingMat = Mat("Skirting", new Color(0.32f, 0.38f, 0.42f), 0.3f);
             woodMat = Mat("Wood", new Color(0.66f, 0.48f, 0.32f), 0.35f, 0f, woodTex, Vector2.one);
             metalMat = Mat("Metal", new Color(0.72f, 0.74f, 0.77f), 0.65f, 0.8f);
-            fabricMat = Mat("Fabric", new Color(0.2f, 0.45f, 0.6f), 0.05f);
-            scrubsMat = Mat("Scrubs", new Color(0.18f, 0.5f, 0.62f), 0.1f);
-            pantsMat = Mat("ScrubPants", new Color(0.13f, 0.38f, 0.48f), 0.1f);
+            fabricMat = Mat("Fabric", new Color(0.72f, 0.64f, 0.88f), 0.05f);
+            deskMat = Mat("DeskCream", new Color(0.96f, 0.92f, 0.82f), 0.3f);
+            scrubsMat = Mat("Scrubs", new Color(0.502f, 0f, 0.125f), 0.1f);
+            pantsMat = Mat("ScrubPants", new Color(0.41f, 0f, 0.1f), 0.1f);
             skinMat = Mat("Skin", new Color(0.9f, 0.72f, 0.6f), 0.25f);
             darkMat = Mat("Dark", new Color(0.1f, 0.1f, 0.12f), 0.4f);
             mattressMat = Mat("Mattress", new Color(0.78f, 0.88f, 0.95f), 0.15f);
@@ -1137,7 +1160,7 @@ namespace PelVR.EditorTools
             eyeWhiteMat = Mat("EyeWhite", new Color(0.97f, 0.97f, 0.95f), 0.6f);
             lipsMat = Mat("Lips", new Color(0.72f, 0.38f, 0.38f), 0.4f);
             rugMat = Mat("Rug", new Color(0.55f, 0.62f, 0.66f), 0.02f);
-            curtainMat = Mat("Curtain", new Color(0.6f, 0.78f, 0.8f), 0.05f);
+            curtainMat = Mat("Curtain", new Color(0.74f, 0.68f, 0.86f), 0.05f);
             screenMat = Mat("Screen", new Color(0.08f, 0.15f, 0.2f), 0.8f, 0f, null, null, new Color(0.08f, 0.22f, 0.3f));
             clockFaceMat = Mat("ClockFace", Color.white, 0.5f);
             artBlueMat = Mat("ArtBlue", new Color(0.55f, 0.7f, 0.82f), 0.2f);

@@ -356,7 +356,7 @@ namespace PelVR.UI.Editor
             guided.AddComponent<PanelButton>().Configure(PanelButton.PanelAction.Toggle, guidedPanel);
             var ai = LobbyBuilder.Prefab(UIKitBuilder.SecondaryButtonPath, actions, "AskAI");
             Localized(ai.transform.Find("Label").GetComponent<TMP_Text>(), "lab.askai");
-            ai.AddComponent<RoomButton>().Room = Room.AIQARoom;
+            ai.AddComponent<PanelButton>().Configure(PanelButton.PanelAction.Open, null, AssistantPanelController.PanelId);
         }
 
         struct InfoRefs
