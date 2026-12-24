@@ -1,0 +1,2148 @@
+{
+ "version": "Bones_v1",
+ "created": "2026-12-10",
+ "id_scheme": {
+  "atomic_id_scope": "MESH-LOCAL: atomic id N is unique only within one mesh; global key = (structure_id, atomic_id)",
+  "channel": "Blender UV layer index 2 \"RegionID\" (u = atomic id, v = 0) -> Unity Mesh.uv3 (TEXCOORD2); also Blender face attribute pelvr_region (INT)",
+  "uv_layers": [
+   "0 UVMap (placeholder)",
+   "1 UV1_LightmapReserved",
+   "2 RegionID"
+  ],
+  "per_triangle_rule": "all corners of a face carry the same id (vertices split at region borders)",
+  "overlapping_concepts": "a concept is a union of atomic ids; nested/overlapping concepts share atomic ids",
+  "selection": "raycast -> triangleIndex -> uv3 of its vertices -> atomic id -> concepts containing it (choose smallest / most specific first)",
+  "laterality": "bilateral concept = union of <id>.L and <id>.R entries"
+ },
+ "all_status": "PROPOSED / UNVERIFIED — not expert-validated",
+ "meshes": [
+  {
+   "mesh_object": "Femur_Proximal_L",
+   "structure_id": "Femur_Proximal_L",
+   "face_count": 58024,
+   "atomic_regions": {
+    "1": {
+     "part": "femur",
+     "details": [],
+     "faces": 22117
+    },
+    "2": {
+     "part": "femur",
+     "details": [
+      "femoral_head"
+     ],
+     "faces": 12663
+    },
+    "3": {
+     "part": "femur",
+     "details": [
+      "femoral_neck"
+     ],
+     "faces": 11062
+    },
+    "4": {
+     "part": "femur",
+     "details": [
+      "greater_trochanter"
+     ],
+     "faces": 11123
+    },
+    "5": {
+     "part": "femur",
+     "details": [
+      "lesser_trochanter"
+     ],
+     "faces": 1059
+    }
+   },
+   "concepts": [
+    {
+     "selection_id": "Femur_Proximal_L:femoral_head.L",
+     "concept_id": "femoral_head",
+     "side": "L",
+     "source_key": "femoral_head",
+     "atomic_ids": [
+      2
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left head of femur",
+      "pt_pt": "Cabeça do fémur esquerda",
+      "tr": "Sol femur başı",
+      "la": "Caput femoris sinistrum"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Femur_Proximal_L:femoral_neck.L",
+     "concept_id": "femoral_neck",
+     "side": "L",
+     "source_key": "femoral_neck",
+     "atomic_ids": [
+      3
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left neck of femur",
+      "pt_pt": "Colo do fémur esquerdo",
+      "tr": "Sol femur boynu",
+      "la": "Collum femoris sinistrum"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Femur_Proximal_L:greater_trochanter.L",
+     "concept_id": "greater_trochanter",
+     "side": "L",
+     "source_key": "greater_trochanter",
+     "atomic_ids": [
+      4
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left greater trochanter",
+      "pt_pt": "Grande trocânter esquerdo",
+      "tr": "Sol büyük trokanter",
+      "la": "Trochanter major sinister"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Femur_Proximal_L:lesser_trochanter.L",
+     "concept_id": "lesser_trochanter",
+     "side": "L",
+     "source_key": "lesser_trochanter",
+     "atomic_ids": [
+      5
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left lesser trochanter",
+      "pt_pt": "Pequeno trocânter esquerdo",
+      "tr": "Sol küçük trokanter",
+      "la": "Trochanter minor sinister"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    }
+   ],
+   "coverage_ok": true
+  },
+  {
+   "mesh_object": "Femur_Proximal_R",
+   "structure_id": "Femur_Proximal_R",
+   "face_count": 52054,
+   "atomic_regions": {
+    "1": {
+     "part": "femur",
+     "details": [],
+     "faces": 19323
+    },
+    "2": {
+     "part": "femur",
+     "details": [
+      "femoral_head"
+     ],
+     "faces": 12604
+    },
+    "3": {
+     "part": "femur",
+     "details": [
+      "femoral_neck"
+     ],
+     "faces": 8760
+    },
+    "4": {
+     "part": "femur",
+     "details": [
+      "greater_trochanter"
+     ],
+     "faces": 10615
+    },
+    "5": {
+     "part": "femur",
+     "details": [
+      "lesser_trochanter"
+     ],
+     "faces": 752
+    }
+   },
+   "concepts": [
+    {
+     "selection_id": "Femur_Proximal_R:femoral_head.R",
+     "concept_id": "femoral_head",
+     "side": "R",
+     "source_key": "femoral_head",
+     "atomic_ids": [
+      2
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right head of femur",
+      "pt_pt": "Cabeça do fémur direita",
+      "tr": "Sağ femur başı",
+      "la": "Caput femoris dextrum"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Femur_Proximal_R:femoral_neck.R",
+     "concept_id": "femoral_neck",
+     "side": "R",
+     "source_key": "femoral_neck",
+     "atomic_ids": [
+      3
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right neck of femur",
+      "pt_pt": "Colo do fémur direito",
+      "tr": "Sağ femur boynu",
+      "la": "Collum femoris dextrum"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Femur_Proximal_R:greater_trochanter.R",
+     "concept_id": "greater_trochanter",
+     "side": "R",
+     "source_key": "greater_trochanter",
+     "atomic_ids": [
+      4
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right greater trochanter",
+      "pt_pt": "Grande trocânter direito",
+      "tr": "Sağ büyük trokanter",
+      "la": "Trochanter major dexter"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Femur_Proximal_R:lesser_trochanter.R",
+     "concept_id": "lesser_trochanter",
+     "side": "R",
+     "source_key": "lesser_trochanter",
+     "atomic_ids": [
+      5
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right lesser trochanter",
+      "pt_pt": "Pequeno trocânter direito",
+      "tr": "Sağ küçük trokanter",
+      "la": "Trochanter minor dexter"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    }
+   ],
+   "coverage_ok": true
+  },
+  {
+   "mesh_object": "OsCoxa_L",
+   "structure_id": "OsCoxa_L",
+   "face_count": 140364,
+   "atomic_regions": {
+    "1": {
+     "part": "ilium",
+     "details": [],
+     "faces": 83971
+    },
+    "2": {
+     "part": "ilium",
+     "details": [
+      "acetabulum"
+     ],
+     "faces": 5124
+    },
+    "3": {
+     "part": "ilium",
+     "details": [
+      "asis"
+     ],
+     "faces": 620
+    },
+    "4": {
+     "part": "ilium",
+     "details": [
+      "iliac_crest"
+     ],
+     "faces": 7013
+    },
+    "5": {
+     "part": "ilium",
+     "details": [
+      "iliac_crest",
+      "asis"
+     ],
+     "faces": 55
+    },
+    "6": {
+     "part": "ilium",
+     "details": [
+      "iliopubic_eminence"
+     ],
+     "faces": 313
+    },
+    "7": {
+     "part": "ilium",
+     "details": [
+      "ischial_spine"
+     ],
+     "faces": 5
+    },
+    "8": {
+     "part": "ilium",
+     "details": [
+      "sacroiliac_joint_surface"
+     ],
+     "faces": 7084
+    },
+    "9": {
+     "part": "ischium",
+     "details": [],
+     "faces": 9529
+    },
+    "10": {
+     "part": "ischium",
+     "details": [
+      "acetabulum"
+     ],
+     "faces": 1461
+    },
+    "11": {
+     "part": "ischium",
+     "details": [
+      "ischial_spine"
+     ],
+     "faces": 739
+    },
+    "12": {
+     "part": "ischium",
+     "details": [
+      "ischial_tuberosity"
+     ],
+     "faces": 6135
+    },
+    "13": {
+     "part": "ischium",
+     "details": [
+      "ischial_tuberosity",
+      "obturator_foramen"
+     ],
+     "faces": 242
+    },
+    "14": {
+     "part": "ischium",
+     "details": [
+      "ischiopubic_ramus"
+     ],
+     "faces": 804
+    },
+    "15": {
+     "part": "ischium",
+     "details": [
+      "ischiopubic_ramus",
+      "obturator_foramen"
+     ],
+     "faces": 1266
+    },
+    "16": {
+     "part": "ischium",
+     "details": [
+      "obturator_foramen"
+     ],
+     "faces": 642
+    },
+    "17": {
+     "part": "pubis",
+     "details": [],
+     "faces": 5598
+    },
+    "18": {
+     "part": "pubis",
+     "details": [
+      "acetabulum"
+     ],
+     "faces": 1036
+    },
+    "19": {
+     "part": "pubis",
+     "details": [
+      "iliopubic_eminence"
+     ],
+     "faces": 136
+    },
+    "20": {
+     "part": "pubis",
+     "details": [
+      "ischiopubic_ramus"
+     ],
+     "faces": 536
+    },
+    "21": {
+     "part": "pubis",
+     "details": [
+      "ischiopubic_ramus",
+      "obturator_foramen"
+     ],
+     "faces": 375
+    },
+    "22": {
+     "part": "pubis",
+     "details": [
+      "obturator_foramen"
+     ],
+     "faces": 1781
+    },
+    "23": {
+     "part": "pubis",
+     "details": [
+      "obturator_foramen",
+      "acetabulum"
+     ],
+     "faces": 4
+    },
+    "24": {
+     "part": "pubis",
+     "details": [
+      "pubis_body"
+     ],
+     "faces": 4993
+    },
+    "25": {
+     "part": "pubis",
+     "details": [
+      "pubis_body",
+      "pubic_symphysis_surface"
+     ],
+     "faces": 902
+    }
+   },
+   "concepts": [
+    {
+     "selection_id": "OsCoxa_L:ilium.L",
+     "concept_id": "ilium",
+     "side": "L",
+     "source_key": "ilium",
+     "atomic_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left ilium",
+      "pt_pt": "Ílio esquerdo",
+      "tr": "Sol ilium",
+      "la": "Os ilium sinistrum"
+     },
+     "source_pdf_pages": "I:16-17",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:ischium.L",
+     "concept_id": "ischium",
+     "side": "L",
+     "source_key": "ischium",
+     "atomic_ids": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left ischium",
+      "pt_pt": "Ísquion esquerdo",
+      "tr": "Sol oturak kemiği",
+      "la": "Os ischii sinistrum"
+     },
+     "source_pdf_pages": "I:16-17",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:pubis.L",
+     "concept_id": "pubis",
+     "side": "L",
+     "source_key": "pubis",
+     "atomic_ids": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left pubis",
+      "pt_pt": "Púbis esquerdo",
+      "tr": "Sol çatı kemiği",
+      "la": "Os pubis sinistrum"
+     },
+     "source_pdf_pages": "I:16-17",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:iliac_crest.L",
+     "concept_id": "iliac_crest",
+     "side": "L",
+     "source_key": "iliac_crest",
+     "atomic_ids": [
+      4,
+      5
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left iliac crest",
+      "pt_pt": "Crista ilíaca esquerda",
+      "tr": "Sol iliak krest",
+      "la": "Crista iliaca sinistra"
+     },
+     "source_pdf_pages": "I:17; IV:29",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:asis.L",
+     "concept_id": "asis",
+     "side": "L",
+     "source_key": "asis",
+     "atomic_ids": [
+      3,
+      5
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left anterior superior iliac spine",
+      "pt_pt": "Espinha ilíaca ântero-superior esquerda (EIAS)",
+      "tr": "Sol ön üst iliak diken",
+      "la": "Spina iliaca anterior superior sinistra"
+     },
+     "source_pdf_pages": "IV:27",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:ischial_spine.L",
+     "concept_id": "ischial_spine",
+     "side": "L",
+     "source_key": "ischial_spine",
+     "atomic_ids": [
+      7,
+      11
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left ischial spine",
+      "pt_pt": "Espinha isquiática esquerda",
+      "tr": "Sol iskiyal diken",
+      "la": "Spina ischiadica sinistra"
+     },
+     "source_pdf_pages": "I:10,12,17,23,27",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:ischial_tuberosity.L",
+     "concept_id": "ischial_tuberosity",
+     "side": "L",
+     "source_key": "ischial_tuberosity",
+     "atomic_ids": [
+      12,
+      13
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left ischial tuberosity",
+      "pt_pt": "Tuberosidade isquiática esquerda",
+      "tr": "Sol iskiyal tüberozite",
+      "la": "Tuber ischiadicum sinistrum"
+     },
+     "source_pdf_pages": "I:23-24,32; IV:33",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:pubis_body.L",
+     "concept_id": "pubis_body",
+     "side": "L",
+     "source_key": "pubis_body",
+     "atomic_ids": [
+      24,
+      25
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left body of pubis",
+      "pt_pt": "Corpo do púbis esquerdo",
+      "tr": "Sol pubis gövdesi",
+      "la": "Corpus ossis pubis sinistrum"
+     },
+     "source_pdf_pages": "I:17,19",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:iliopubic_eminence.L",
+     "concept_id": "iliopubic_eminence",
+     "side": "L",
+     "source_key": "iliopubic_eminence",
+     "atomic_ids": [
+      6,
+      19
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left iliopubic eminence",
+      "pt_pt": "Eminência iliopúbica esquerda",
+      "tr": "Sol iliopubik kabartı",
+      "la": "Eminentia iliopubica sinistra"
+     },
+     "source_pdf_pages": "I:23",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:ischiopubic_ramus.L",
+     "concept_id": "ischiopubic_ramus",
+     "side": "L",
+     "source_key": "ischiopubic_ramus",
+     "atomic_ids": [
+      14,
+      15,
+      20,
+      21
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left ischiopubic ramus",
+      "pt_pt": "Ramo isquiopúbico esquerdo",
+      "tr": "Sol iskiopubik dal",
+      "la": "Ramus ischiopubicus sinister"
+     },
+     "source_pdf_pages": "I:25; IV:33",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:obturator_foramen.L",
+     "concept_id": "obturator_foramen",
+     "side": "L",
+     "source_key": "obturator_foramen",
+     "atomic_ids": [
+      13,
+      15,
+      16,
+      21,
+      22,
+      23
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left obturator foramen",
+      "pt_pt": "Forame obturador esquerdo",
+      "tr": "Sol obturator delik",
+      "la": "Foramen obturatum sinistrum"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:acetabulum.L",
+     "concept_id": "acetabulum",
+     "side": "L",
+     "source_key": "acetabulum",
+     "atomic_ids": [
+      2,
+      10,
+      18,
+      23
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left acetabulum",
+      "pt_pt": "Acetábulo esquerdo",
+      "tr": "Sol asetabulum",
+      "la": "Acetabulum sinistrum"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:sacroiliac_joint_surface.L",
+     "concept_id": "sacroiliac_joint_surface",
+     "side": "L",
+     "source_key": "sacroiliac_joint_surface",
+     "atomic_ids": [
+      8
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left sacroiliac joint surface (contact region)",
+      "pt_pt": "Superfície articular sacroilíaca esquerda",
+      "tr": "Sol sakroiliak eklem yüzeyi",
+      "la": "Facies auricularis sinistra"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_L:pubic_symphysis_surface.L",
+     "concept_id": "pubic_symphysis_surface",
+     "side": "L",
+     "source_key": "pubic_symphysis_surface",
+     "atomic_ids": [
+      25
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left symphyseal surface of pubis",
+      "pt_pt": "Face sinfisária do púbis esquerda",
+      "tr": "Sol pubisin simfiz yüzü",
+      "la": "Facies symphysialis sinistra"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    }
+   ],
+   "coverage_ok": true
+  },
+  {
+   "mesh_object": "OsCoxa_R",
+   "structure_id": "OsCoxa_R",
+   "face_count": 148408,
+   "atomic_regions": {
+    "1": {
+     "part": "ilium",
+     "details": [],
+     "faces": 90761
+    },
+    "2": {
+     "part": "ilium",
+     "details": [
+      "acetabulum"
+     ],
+     "faces": 5438
+    },
+    "3": {
+     "part": "ilium",
+     "details": [
+      "asis"
+     ],
+     "faces": 592
+    },
+    "4": {
+     "part": "ilium",
+     "details": [
+      "iliac_crest"
+     ],
+     "faces": 6547
+    },
+    "5": {
+     "part": "ilium",
+     "details": [
+      "iliac_crest",
+      "asis"
+     ],
+     "faces": 61
+    },
+    "6": {
+     "part": "ilium",
+     "details": [
+      "iliopubic_eminence"
+     ],
+     "faces": 8
+    },
+    "7": {
+     "part": "ilium",
+     "details": [
+      "ischial_spine"
+     ],
+     "faces": 46
+    },
+    "8": {
+     "part": "ilium",
+     "details": [
+      "sacroiliac_joint_surface"
+     ],
+     "faces": 7827
+    },
+    "9": {
+     "part": "ischium",
+     "details": [],
+     "faces": 9937
+    },
+    "10": {
+     "part": "ischium",
+     "details": [
+      "acetabulum"
+     ],
+     "faces": 1914
+    },
+    "11": {
+     "part": "ischium",
+     "details": [
+      "ischial_spine"
+     ],
+     "faces": 575
+    },
+    "12": {
+     "part": "ischium",
+     "details": [
+      "ischial_tuberosity"
+     ],
+     "faces": 5753
+    },
+    "13": {
+     "part": "ischium",
+     "details": [
+      "ischial_tuberosity",
+      "obturator_foramen"
+     ],
+     "faces": 76
+    },
+    "14": {
+     "part": "ischium",
+     "details": [
+      "ischiopubic_ramus"
+     ],
+     "faces": 1362
+    },
+    "15": {
+     "part": "ischium",
+     "details": [
+      "ischiopubic_ramus",
+      "obturator_foramen"
+     ],
+     "faces": 1550
+    },
+    "16": {
+     "part": "ischium",
+     "details": [
+      "obturator_foramen"
+     ],
+     "faces": 687
+    },
+    "17": {
+     "part": "pubis",
+     "details": [],
+     "faces": 4886
+    },
+    "18": {
+     "part": "pubis",
+     "details": [
+      "acetabulum"
+     ],
+     "faces": 1036
+    },
+    "19": {
+     "part": "pubis",
+     "details": [
+      "iliopubic_eminence"
+     ],
+     "faces": 452
+    },
+    "20": {
+     "part": "pubis",
+     "details": [
+      "ischiopubic_ramus"
+     ],
+     "faces": 676
+    },
+    "21": {
+     "part": "pubis",
+     "details": [
+      "ischiopubic_ramus",
+      "obturator_foramen"
+     ],
+     "faces": 388
+    },
+    "22": {
+     "part": "pubis",
+     "details": [
+      "obturator_foramen"
+     ],
+     "faces": 2039
+    },
+    "23": {
+     "part": "pubis",
+     "details": [
+      "pubis_body"
+     ],
+     "faces": 4930
+    },
+    "24": {
+     "part": "pubis",
+     "details": [
+      "pubis_body",
+      "pubic_symphysis_surface"
+     ],
+     "faces": 867
+    }
+   },
+   "concepts": [
+    {
+     "selection_id": "OsCoxa_R:ilium.R",
+     "concept_id": "ilium",
+     "side": "R",
+     "source_key": "ilium",
+     "atomic_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right ilium",
+      "pt_pt": "Ílio direito",
+      "tr": "Sağ ilium",
+      "la": "Os ilium dextrum"
+     },
+     "source_pdf_pages": "I:16-17",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:ischium.R",
+     "concept_id": "ischium",
+     "side": "R",
+     "source_key": "ischium",
+     "atomic_ids": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right ischium",
+      "pt_pt": "Ísquion direito",
+      "tr": "Sağ oturak kemiği",
+      "la": "Os ischii dextrum"
+     },
+     "source_pdf_pages": "I:16-17",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:pubis.R",
+     "concept_id": "pubis",
+     "side": "R",
+     "source_key": "pubis",
+     "atomic_ids": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right pubis",
+      "pt_pt": "Púbis direito",
+      "tr": "Sağ çatı kemiği",
+      "la": "Os pubis dextrum"
+     },
+     "source_pdf_pages": "I:16-17",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:iliac_crest.R",
+     "concept_id": "iliac_crest",
+     "side": "R",
+     "source_key": "iliac_crest",
+     "atomic_ids": [
+      4,
+      5
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right iliac crest",
+      "pt_pt": "Crista ilíaca direita",
+      "tr": "Sağ iliak krest",
+      "la": "Crista iliaca dextra"
+     },
+     "source_pdf_pages": "I:17; IV:29",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:asis.R",
+     "concept_id": "asis",
+     "side": "R",
+     "source_key": "asis",
+     "atomic_ids": [
+      3,
+      5
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right anterior superior iliac spine",
+      "pt_pt": "Espinha ilíaca ântero-superior direita (EIAS)",
+      "tr": "Sağ ön üst iliak diken",
+      "la": "Spina iliaca anterior superior dextra"
+     },
+     "source_pdf_pages": "IV:27",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:ischial_spine.R",
+     "concept_id": "ischial_spine",
+     "side": "R",
+     "source_key": "ischial_spine",
+     "atomic_ids": [
+      7,
+      11
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right ischial spine",
+      "pt_pt": "Espinha isquiática direita",
+      "tr": "Sağ iskiyal diken",
+      "la": "Spina ischiadica dextra"
+     },
+     "source_pdf_pages": "I:10,12,17,23,27",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:ischial_tuberosity.R",
+     "concept_id": "ischial_tuberosity",
+     "side": "R",
+     "source_key": "ischial_tuberosity",
+     "atomic_ids": [
+      12,
+      13
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right ischial tuberosity",
+      "pt_pt": "Tuberosidade isquiática direita",
+      "tr": "Sağ iskiyal tüberozite",
+      "la": "Tuber ischiadicum dextrum"
+     },
+     "source_pdf_pages": "I:23-24,32; IV:33",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:pubis_body.R",
+     "concept_id": "pubis_body",
+     "side": "R",
+     "source_key": "pubis_body",
+     "atomic_ids": [
+      23,
+      24
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right body of pubis",
+      "pt_pt": "Corpo do púbis direito",
+      "tr": "Sağ pubis gövdesi",
+      "la": "Corpus ossis pubis dextrum"
+     },
+     "source_pdf_pages": "I:17,19",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:iliopubic_eminence.R",
+     "concept_id": "iliopubic_eminence",
+     "side": "R",
+     "source_key": "iliopubic_eminence",
+     "atomic_ids": [
+      6,
+      19
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right iliopubic eminence",
+      "pt_pt": "Eminência iliopúbica direita",
+      "tr": "Sağ iliopubik kabartı",
+      "la": "Eminentia iliopubica dextra"
+     },
+     "source_pdf_pages": "I:23",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:ischiopubic_ramus.R",
+     "concept_id": "ischiopubic_ramus",
+     "side": "R",
+     "source_key": "ischiopubic_ramus",
+     "atomic_ids": [
+      14,
+      15,
+      20,
+      21
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right ischiopubic ramus",
+      "pt_pt": "Ramo isquiopúbico direito",
+      "tr": "Sağ iskiopubik dal",
+      "la": "Ramus ischiopubicus dexter"
+     },
+     "source_pdf_pages": "I:25; IV:33",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:obturator_foramen.R",
+     "concept_id": "obturator_foramen",
+     "side": "R",
+     "source_key": "obturator_foramen",
+     "atomic_ids": [
+      13,
+      15,
+      16,
+      21,
+      22
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right obturator foramen",
+      "pt_pt": "Forame obturador direito",
+      "tr": "Sağ obturator delik",
+      "la": "Foramen obturatum dextrum"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:acetabulum.R",
+     "concept_id": "acetabulum",
+     "side": "R",
+     "source_key": "acetabulum",
+     "atomic_ids": [
+      2,
+      10,
+      18
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right acetabulum",
+      "pt_pt": "Acetábulo direito",
+      "tr": "Sağ asetabulum",
+      "la": "Acetabulum dextrum"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:sacroiliac_joint_surface.R",
+     "concept_id": "sacroiliac_joint_surface",
+     "side": "R",
+     "source_key": "sacroiliac_joint_surface",
+     "atomic_ids": [
+      8
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right sacroiliac joint surface (contact region)",
+      "pt_pt": "Superfície articular sacroilíaca direita",
+      "tr": "Sağ sakroiliak eklem yüzeyi",
+      "la": "Facies auricularis dextra"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "OsCoxa_R:pubic_symphysis_surface.R",
+     "concept_id": "pubic_symphysis_surface",
+     "side": "R",
+     "source_key": "pubic_symphysis_surface",
+     "atomic_ids": [
+      24
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right symphyseal surface of pubis",
+      "pt_pt": "Face sinfisária do púbis direita",
+      "tr": "Sağ pubisin simfiz yüzü",
+      "la": "Facies symphysialis dextra"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    }
+   ],
+   "coverage_ok": true
+  },
+  {
+   "mesh_object": "Sacrum_Coccyx",
+   "structure_id": "Sacrum_Coccyx",
+   "face_count": 94368,
+   "atomic_regions": {
+    "1": {
+     "part": "coccyx",
+     "details": [],
+     "faces": 4908
+    },
+    "2": {
+     "part": "coccyx",
+     "details": [
+      "coccyx_apex"
+     ],
+     "faces": 501
+    },
+    "3": {
+     "part": "coccyx",
+     "details": [
+      "sacrococcygeal_joint_band"
+     ],
+     "faces": 432
+    },
+    "4": {
+     "part": "sacrum",
+     "details": [],
+     "faces": 58660
+    },
+    "5": {
+     "part": "sacrum",
+     "details": [
+      "l5s1_facet_surface_L"
+     ],
+     "faces": 572
+    },
+    "6": {
+     "part": "sacrum",
+     "details": [
+      "l5s1_facet_surface_R"
+     ],
+     "faces": 543
+    },
+    "7": {
+     "part": "sacrum",
+     "details": [
+      "sacral_base"
+     ],
+     "faces": 4835
+    },
+    "8": {
+     "part": "sacrum",
+     "details": [
+      "sacral_base",
+      "l5s1_facet_surface_L"
+     ],
+     "faces": 449
+    },
+    "9": {
+     "part": "sacrum",
+     "details": [
+      "sacral_base",
+      "l5s1_facet_surface_R"
+     ],
+     "faces": 410
+    },
+    "10": {
+     "part": "sacrum",
+     "details": [
+      "sacral_base",
+      "sacroiliac_joint_surface_L"
+     ],
+     "faces": 107
+    },
+    "11": {
+     "part": "sacrum",
+     "details": [
+      "sacral_base",
+      "sacroiliac_joint_surface_R"
+     ],
+     "faces": 79
+    },
+    "12": {
+     "part": "sacrum",
+     "details": [
+      "sacral_pelvic_surface"
+     ],
+     "faces": 14295
+    },
+    "13": {
+     "part": "sacrum",
+     "details": [
+      "sacral_pelvic_surface",
+      "sacroiliac_joint_surface_L"
+     ],
+     "faces": 342
+    },
+    "14": {
+     "part": "sacrum",
+     "details": [
+      "sacral_pelvic_surface",
+      "sacroiliac_joint_surface_R"
+     ],
+     "faces": 289
+    },
+    "15": {
+     "part": "sacrum",
+     "details": [
+      "sacral_promontory"
+     ],
+     "faces": 431
+    },
+    "16": {
+     "part": "sacrum",
+     "details": [
+      "sacroiliac_joint_surface_L"
+     ],
+     "faces": 3250
+    },
+    "17": {
+     "part": "sacrum",
+     "details": [
+      "sacroiliac_joint_surface_R"
+     ],
+     "faces": 3459
+    },
+    "18": {
+     "part": "sacrum",
+     "details": [
+      "sacrum_apex"
+     ],
+     "faces": 292
+    },
+    "19": {
+     "part": "sacrum",
+     "details": [
+      "sacrum_apex",
+      "sacral_pelvic_surface"
+     ],
+     "faces": 161
+    },
+    "20": {
+     "part": "sacrum",
+     "details": [
+      "sacrum_apex",
+      "sacrococcygeal_joint_band"
+     ],
+     "faces": 353
+    }
+   },
+   "concepts": [
+    {
+     "selection_id": "Sacrum_Coccyx:sacrum",
+     "concept_id": "sacrum",
+     "side": "midline",
+     "source_key": "sacrum",
+     "atomic_ids": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Sacrum",
+      "pt_pt": "Sacro",
+      "tr": "Sakrum",
+      "la": "Os sacrum"
+     },
+     "source_pdf_pages": "I:16,18",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Sacrum_Coccyx:coccyx",
+     "concept_id": "coccyx",
+     "side": "midline",
+     "source_key": "coccyx",
+     "atomic_ids": [
+      1,
+      2,
+      3
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Coccyx",
+      "pt_pt": "Cóccix",
+      "tr": "Kuyruk sokumu kemiği",
+      "la": "Os coccygis"
+     },
+     "source_pdf_pages": "I:16,18",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Sacrum_Coccyx:sacral_base",
+     "concept_id": "sacral_base",
+     "side": "midline",
+     "source_key": "sacral_base",
+     "atomic_ids": [
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Base of sacrum",
+      "pt_pt": "Base do sacro",
+      "tr": "Sakrum tabanı",
+      "la": "Basis ossis sacri"
+     },
+     "source_pdf_pages": "I:18",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Sacrum_Coccyx:sacral_promontory",
+     "concept_id": "sacral_promontory",
+     "side": "midline",
+     "source_key": "sacral_promontory",
+     "atomic_ids": [
+      15
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Sacral promontory",
+      "pt_pt": "Promontório sacral",
+      "tr": "Sakral promontoryum",
+      "la": "Promontorium"
+     },
+     "source_pdf_pages": "I:18,23,24,27,30",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Sacrum_Coccyx:sacrum_apex",
+     "concept_id": "sacrum_apex",
+     "side": "midline",
+     "source_key": "sacrum_apex",
+     "atomic_ids": [
+      18,
+      19,
+      20
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Apex of sacrum",
+      "pt_pt": "Ápice do sacro",
+      "tr": "Sakrum ucu",
+      "la": "Apex ossis sacri"
+     },
+     "source_pdf_pages": "I:16,27",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Sacrum_Coccyx:sacral_pelvic_surface",
+     "concept_id": "sacral_pelvic_surface",
+     "side": "midline",
+     "source_key": "sacral_pelvic_surface",
+     "atomic_ids": [
+      12,
+      13,
+      14,
+      19
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Pelvic surface of sacrum",
+      "pt_pt": "Concavidade do sacro",
+      "tr": "Sakrumun pelvik yüzü",
+      "la": "Facies pelvica ossis sacri"
+     },
+     "source_pdf_pages": "I:24,27",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Sacrum_Coccyx:coccyx_apex",
+     "concept_id": "coccyx_apex",
+     "side": "midline",
+     "source_key": "coccyx_apex",
+     "atomic_ids": [
+      2
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Apex of coccyx",
+      "pt_pt": "Ápice do cóccix",
+      "tr": "Koksiks ucu",
+      "la": "Apex ossis coccygis"
+     },
+     "source_pdf_pages": "I:23,27,32",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Sacrum_Coccyx:sacroiliac_joint_surface.L",
+     "concept_id": "sacroiliac_joint_surface",
+     "side": "L",
+     "source_key": "sacroiliac_joint_surface_L",
+     "atomic_ids": [
+      10,
+      13,
+      16
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left sacroiliac joint surface (contact region)",
+      "pt_pt": "Superfície articular sacroilíaca esquerda",
+      "tr": "Sol sakroiliak eklem yüzeyi",
+      "la": "Facies auricularis sinistra"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Sacrum_Coccyx:sacroiliac_joint_surface.R",
+     "concept_id": "sacroiliac_joint_surface",
+     "side": "R",
+     "source_key": "sacroiliac_joint_surface_R",
+     "atomic_ids": [
+      11,
+      14,
+      17
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right sacroiliac joint surface (contact region)",
+      "pt_pt": "Superfície articular sacroilíaca direita",
+      "tr": "Sağ sakroiliak eklem yüzeyi",
+      "la": "Facies auricularis dextra"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Sacrum_Coccyx:l5s1_facet_joint.L",
+     "concept_id": "l5s1_facet_joint",
+     "side": "L",
+     "source_key": "l5s1_facet_surface_L",
+     "atomic_ids": [
+      5,
+      8
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left l5–S1 facet joint",
+      "pt_pt": "Articulação zigapofisária L5–S1 esquerda",
+      "tr": "Sol l5–S1 faset eklemi",
+      "la": "Articulatio zygapophysialis sinistra"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Sacrum_Coccyx:l5s1_facet_joint.R",
+     "concept_id": "l5s1_facet_joint",
+     "side": "R",
+     "source_key": "l5s1_facet_surface_R",
+     "atomic_ids": [
+      6,
+      9
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right l5–S1 facet joint",
+      "pt_pt": "Articulação zigapofisária L5–S1 direita",
+      "tr": "Sağ l5–S1 faset eklemi",
+      "la": "Articulatio zygapophysialis dextra"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Sacrum_Coccyx:sacrococcygeal_joint_band",
+     "concept_id": "sacrococcygeal_joint_band",
+     "side": "midline",
+     "source_key": "sacrococcygeal_joint_band",
+     "atomic_ids": [
+      3,
+      20
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Sacrococcygeal joint (schematic band)",
+      "pt_pt": "Articulação sacrococcígea (esquemática)",
+      "tr": "Sakrokoksigeal eklem (şematik)",
+      "la": "(Latin unresolved)"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    }
+   ],
+   "coverage_ok": true
+  },
+  {
+   "mesh_object": "Vertebra_L4",
+   "structure_id": "Vertebra_L4",
+   "face_count": 49776,
+   "atomic_regions": {
+    "1": {
+     "part": "arch",
+     "details": [],
+     "faces": 3924
+    },
+    "2": {
+     "part": "arch",
+     "details": [
+      "inferior_articular_processes"
+     ],
+     "faces": 597
+    },
+    "3": {
+     "part": "arch",
+     "details": [
+      "inferior_articular_processes",
+      "inferior_facet_contact"
+     ],
+     "faces": 1578
+    },
+    "4": {
+     "part": "arch",
+     "details": [
+      "inferior_articular_processes",
+      "vertebral_foramen"
+     ],
+     "faces": 19
+    },
+    "5": {
+     "part": "arch",
+     "details": [
+      "spinous_process"
+     ],
+     "faces": 2880
+    },
+    "6": {
+     "part": "arch",
+     "details": [
+      "spinous_process",
+      "inferior_articular_processes"
+     ],
+     "faces": 112
+    },
+    "7": {
+     "part": "arch",
+     "details": [
+      "superior_articular_processes"
+     ],
+     "faces": 3915
+    },
+    "8": {
+     "part": "arch",
+     "details": [
+      "superior_articular_processes",
+      "vertebral_foramen"
+     ],
+     "faces": 279
+    },
+    "9": {
+     "part": "arch",
+     "details": [
+      "transverse_process_L"
+     ],
+     "faces": 1329
+    },
+    "10": {
+     "part": "arch",
+     "details": [
+      "transverse_process_R"
+     ],
+     "faces": 1700
+    },
+    "11": {
+     "part": "arch",
+     "details": [
+      "vertebral_foramen"
+     ],
+     "faces": 1694
+    },
+    "12": {
+     "part": "body",
+     "details": [],
+     "faces": 30815
+    },
+    "13": {
+     "part": "body",
+     "details": [
+      "vertebral_foramen"
+     ],
+     "faces": 934
+    }
+   },
+   "concepts": [
+    {
+     "selection_id": "Vertebra_L4:vertebral_body",
+     "concept_id": "vertebral_body",
+     "side": "midline",
+     "source_key": "vertebral_body",
+     "atomic_ids": [
+      12,
+      13
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Vertebral body",
+      "pt_pt": "Corpo vertebral",
+      "tr": "Omur gövdesi",
+      "la": "Corpus vertebrae"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L4:vertebral_arch",
+     "concept_id": "vertebral_arch",
+     "side": "midline",
+     "source_key": "vertebral_arch",
+     "atomic_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Vertebral arch",
+      "pt_pt": "Arco vertebral",
+      "tr": "Omur kemeri",
+      "la": "Arcus vertebrae"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L4:spinous_process",
+     "concept_id": "spinous_process",
+     "side": "midline",
+     "source_key": "spinous_process",
+     "atomic_ids": [
+      5,
+      6
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Spinous process",
+      "pt_pt": "Processo espinhoso",
+      "tr": "Dikensi çıkıntı",
+      "la": "Processus spinosus"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L4:transverse_process.L",
+     "concept_id": "transverse_process",
+     "side": "L",
+     "source_key": "transverse_process_L",
+     "atomic_ids": [
+      9
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left transverse process",
+      "pt_pt": "Processo transverso esquerdo",
+      "tr": "Sol enine çıkıntı",
+      "la": "Processus transversus sinister"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L4:transverse_process.R",
+     "concept_id": "transverse_process",
+     "side": "R",
+     "source_key": "transverse_process_R",
+     "atomic_ids": [
+      10
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right transverse process",
+      "pt_pt": "Processo transverso direito",
+      "tr": "Sağ enine çıkıntı",
+      "la": "Processus transversus dexter"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L4:superior_articular_process",
+     "concept_id": "superior_articular_process",
+     "side": "midline",
+     "source_key": "superior_articular_processes",
+     "atomic_ids": [
+      7,
+      8
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Superior articular processes",
+      "pt_pt": "Processos articulares superiores",
+      "tr": "Üst eklem çıkıntıları",
+      "la": "Processus articulares superiores"
+     },
+     "source_pdf_pages": "I:19,34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L4:inferior_articular_process",
+     "concept_id": "inferior_articular_process",
+     "side": "midline",
+     "source_key": "inferior_articular_processes",
+     "atomic_ids": [
+      2,
+      3,
+      4,
+      6
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Inferior articular processes",
+      "pt_pt": "Processos articulares inferiores",
+      "tr": "Alt eklem çıkıntıları",
+      "la": "Processus articulares inferiores"
+     },
+     "source_pdf_pages": "I:19,34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L4:vertebral_foramen",
+     "concept_id": "vertebral_foramen",
+     "side": "midline",
+     "source_key": "vertebral_foramen",
+     "atomic_ids": [
+      4,
+      8,
+      11,
+      13
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Vertebral foramen",
+      "pt_pt": "Forame vertebral",
+      "tr": "Omur deliği",
+      "la": "Foramen vertebrale"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L4:l4l5_facet_joint",
+     "concept_id": "l4l5_facet_joint",
+     "side": "midline",
+     "source_key": "inferior_facet_contact",
+     "atomic_ids": [
+      3
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "L4–L5 facet joint",
+      "pt_pt": "Articulação zigapofisária L4–L5",
+      "tr": "L4–L5 faset eklemi",
+      "la": "Articulatio zygapophysialis"
+     },
+     "source_pdf_pages": "-",
+     "validation_status": "proposed_unverified"
+    }
+   ],
+   "coverage_ok": true
+  },
+  {
+   "mesh_object": "Vertebra_L5",
+   "structure_id": "Vertebra_L5",
+   "face_count": 46926,
+   "atomic_regions": {
+    "1": {
+     "part": "arch",
+     "details": [],
+     "faces": 4491
+    },
+    "2": {
+     "part": "arch",
+     "details": [
+      "inferior_articular_processes"
+     ],
+     "faces": 278
+    },
+    "3": {
+     "part": "arch",
+     "details": [
+      "inferior_articular_processes",
+      "inferior_facet_contact"
+     ],
+     "faces": 845
+    },
+    "4": {
+     "part": "arch",
+     "details": [
+      "inferior_articular_processes",
+      "vertebral_foramen"
+     ],
+     "faces": 15
+    },
+    "5": {
+     "part": "arch",
+     "details": [
+      "spinous_process"
+     ],
+     "faces": 1580
+    },
+    "6": {
+     "part": "arch",
+     "details": [
+      "superior_articular_processes"
+     ],
+     "faces": 2981
+    },
+    "7": {
+     "part": "arch",
+     "details": [
+      "superior_articular_processes",
+      "vertebral_foramen"
+     ],
+     "faces": 80
+    },
+    "8": {
+     "part": "arch",
+     "details": [
+      "transverse_process_L"
+     ],
+     "faces": 1878
+    },
+    "9": {
+     "part": "arch",
+     "details": [
+      "transverse_process_R"
+     ],
+     "faces": 1577
+    },
+    "10": {
+     "part": "arch",
+     "details": [
+      "vertebral_foramen"
+     ],
+     "faces": 1667
+    },
+    "11": {
+     "part": "body",
+     "details": [],
+     "faces": 30209
+    },
+    "12": {
+     "part": "body",
+     "details": [
+      "vertebral_foramen"
+     ],
+     "faces": 1325
+    }
+   },
+   "concepts": [
+    {
+     "selection_id": "Vertebra_L5:vertebral_body",
+     "concept_id": "vertebral_body",
+     "side": "midline",
+     "source_key": "vertebral_body",
+     "atomic_ids": [
+      11,
+      12
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Vertebral body",
+      "pt_pt": "Corpo vertebral",
+      "tr": "Omur gövdesi",
+      "la": "Corpus vertebrae"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L5:vertebral_arch",
+     "concept_id": "vertebral_arch",
+     "side": "midline",
+     "source_key": "vertebral_arch",
+     "atomic_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Vertebral arch",
+      "pt_pt": "Arco vertebral",
+      "tr": "Omur kemeri",
+      "la": "Arcus vertebrae"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L5:spinous_process",
+     "concept_id": "spinous_process",
+     "side": "midline",
+     "source_key": "spinous_process",
+     "atomic_ids": [
+      5
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Spinous process",
+      "pt_pt": "Processo espinhoso",
+      "tr": "Dikensi çıkıntı",
+      "la": "Processus spinosus"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L5:transverse_process.L",
+     "concept_id": "transverse_process",
+     "side": "L",
+     "source_key": "transverse_process_L",
+     "atomic_ids": [
+      8
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Left transverse process",
+      "pt_pt": "Processo transverso esquerdo",
+      "tr": "Sol enine çıkıntı",
+      "la": "Processus transversus sinister"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L5:transverse_process.R",
+     "concept_id": "transverse_process",
+     "side": "R",
+     "source_key": "transverse_process_R",
+     "atomic_ids": [
+      9
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Right transverse process",
+      "pt_pt": "Processo transverso direito",
+      "tr": "Sağ enine çıkıntı",
+      "la": "Processus transversus dexter"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L5:superior_articular_process",
+     "concept_id": "superior_articular_process",
+     "side": "midline",
+     "source_key": "superior_articular_processes",
+     "atomic_ids": [
+      6,
+      7
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Superior articular processes",
+      "pt_pt": "Processos articulares superiores",
+      "tr": "Üst eklem çıkıntıları",
+      "la": "Processus articulares superiores"
+     },
+     "source_pdf_pages": "I:19,34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L5:inferior_articular_process",
+     "concept_id": "inferior_articular_process",
+     "side": "midline",
+     "source_key": "inferior_articular_processes",
+     "atomic_ids": [
+      2,
+      3,
+      4
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Inferior articular processes",
+      "pt_pt": "Processos articulares inferiores",
+      "tr": "Alt eklem çıkıntıları",
+      "la": "Processus articulares inferiores"
+     },
+     "source_pdf_pages": "I:19,34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L5:vertebral_foramen",
+     "concept_id": "vertebral_foramen",
+     "side": "midline",
+     "source_key": "vertebral_foramen",
+     "atomic_ids": [
+      4,
+      7,
+      10,
+      12
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "Vertebral foramen",
+      "pt_pt": "Forame vertebral",
+      "tr": "Omur deliği",
+      "la": "Foramen vertebrale"
+     },
+     "source_pdf_pages": "I:34",
+     "validation_status": "proposed_unverified"
+    },
+    {
+     "selection_id": "Vertebra_L5:l5s1_facet_joint",
+     "concept_id": "l5s1_facet_joint",
+     "side": "midline",
+     "source_key": "inferior_facet_contact",
+     "atomic_ids": [
+      3
+     ],
+     "highlight_color": "#FFC200",
+     "names": {
+      "en": "L5–S1 facet joint",
+      "pt_pt": "Articulação zigapofisária L5–S1",
+      "tr": "L5–S1 faset eklemi",
+      "la": "Articulatio zygapophysialis"
+     },
+     "source_pdf_pages": "I:19",
+     "validation_status": "proposed_unverified"
+    }
+   ],
+   "coverage_ok": true
+  }
+ ]
+}

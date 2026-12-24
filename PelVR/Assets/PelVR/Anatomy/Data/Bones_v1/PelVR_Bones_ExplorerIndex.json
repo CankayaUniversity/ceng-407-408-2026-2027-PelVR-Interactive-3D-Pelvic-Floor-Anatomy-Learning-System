@@ -1,0 +1,1273 @@
+{
+ "version": "Bones_v1",
+ "generated": "2026-12-10",
+ "source": "derived from PelVR_Bones_Regions.json + PelVR_Anatomy_Terminology.csv (pelvr_terms.py laterality grammar)",
+ "note": "Latin UI labels fall back to English; anatomical names use the terminology data.",
+ "whole_mesh": {
+  "OsCoxa_L": {
+   "concept_id": "hip_bone",
+   "side": "L",
+   "group": "pelvis",
+   "names": {
+    "en": "Left hip bone",
+    "pt": "Ilíaco esquerdo",
+    "tr": "Sol kalça kemiği",
+    "la": "Os coxae sinistrum"
+   },
+   "source_pdf_pages": "I:16-17",
+   "note": ""
+  },
+  "OsCoxa_R": {
+   "concept_id": "hip_bone",
+   "side": "R",
+   "group": "pelvis",
+   "names": {
+    "en": "Right hip bone",
+    "pt": "Ilíaco direito",
+    "tr": "Sağ kalça kemiği",
+    "la": "Os coxae dextrum"
+   },
+   "source_pdf_pages": "I:16-17",
+   "note": ""
+  },
+  "Sacrum_Coccyx": {
+   "concept_id": "sacrum_coccyx",
+   "side": "midline",
+   "group": "pelvis",
+   "names": {
+    "en": "Sacrum and coccyx",
+    "tr": "Sakrum ve koksiks",
+    "pt": "Sacro e cóccix",
+    "la": "Os sacrum et os coccygis"
+   },
+   "source_pdf_pages": "I:16,18",
+   "note": "composite label of two catalog concepts (sacrum + coccyx); one physical mesh"
+  },
+  "Vertebra_L5": {
+   "concept_id": "l5",
+   "side": "midline",
+   "group": "vertebrae",
+   "names": {
+    "en": "Fifth lumbar vertebra",
+    "pt": "Quinta vértebra lombar",
+    "tr": "5. bel omuru",
+    "la": "Vertebra lumbalis V"
+   },
+   "source_pdf_pages": "I:19,34",
+   "note": ""
+  },
+  "Vertebra_L4": {
+   "concept_id": "l4",
+   "side": "midline",
+   "group": "vertebrae",
+   "names": {
+    "en": "Fourth lumbar vertebra",
+    "pt": "Quarta vértebra lombar",
+    "tr": "4. bel omuru",
+    "la": "Vertebra lumbalis IV"
+   },
+   "source_pdf_pages": "I:34",
+   "note": ""
+  },
+  "Femur_Proximal_L": {
+   "concept_id": "femur",
+   "side": "L",
+   "group": "femurs",
+   "names": {
+    "en": "Left femur (proximal part)",
+    "pt": "Fémur (parte proximal) esquerdo",
+    "tr": "Sol uyluk kemiği (proksimal)",
+    "la": "Femur sinistrum"
+   },
+   "source_pdf_pages": "I:8,16,34; IV:30",
+   "note": ""
+  },
+  "Femur_Proximal_R": {
+   "concept_id": "femur",
+   "side": "R",
+   "group": "femurs",
+   "names": {
+    "en": "Right femur (proximal part)",
+    "pt": "Fémur (parte proximal) direito",
+    "tr": "Sağ uyluk kemiği (proksimal)",
+    "la": "Femur dextrum"
+   },
+   "source_pdf_pages": "I:8,16,34; IV:30",
+   "note": ""
+  }
+ },
+ "groups": [
+  {
+   "key": "group:sacroiliac_joint.L",
+   "concept_id": "sacroiliac_joint",
+   "side": "L",
+   "members": [
+    "OsCoxa_L:sacroiliac_joint_surface.L",
+    "Sacrum_Coccyx:sacroiliac_joint_surface.L"
+   ],
+   "landmarks": [],
+   "names": {
+    "en": "Left sacroiliac joint",
+    "pt": "Articulação sacroilíaca esquerda",
+    "tr": "Sol sakroiliak eklem",
+    "la": "Articulatio sacroiliaca sinistra"
+   },
+   "source_pdf_pages": "I:19,23; IV:25",
+   "note": "Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled."
+  },
+  {
+   "key": "group:sacroiliac_joint.R",
+   "concept_id": "sacroiliac_joint",
+   "side": "R",
+   "members": [
+    "OsCoxa_R:sacroiliac_joint_surface.R",
+    "Sacrum_Coccyx:sacroiliac_joint_surface.R"
+   ],
+   "landmarks": [],
+   "names": {
+    "en": "Right sacroiliac joint",
+    "pt": "Articulação sacroilíaca direita",
+    "tr": "Sağ sakroiliak eklem",
+    "la": "Articulatio sacroiliaca dextra"
+   },
+   "source_pdf_pages": "I:19,23; IV:25",
+   "note": "Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled."
+  },
+  {
+   "key": "group:pubic_symphysis",
+   "concept_id": "pubic_symphysis",
+   "side": "midline",
+   "members": [
+    "OsCoxa_L:pubic_symphysis_surface.L",
+    "OsCoxa_R:pubic_symphysis_surface.R"
+   ],
+   "landmarks": [
+    "lm_pubic_symphysis_superior",
+    "lm_pubic_symphysis_inferior",
+    "lm_pubic_symphysis_posterior"
+   ],
+   "names": {
+    "en": "Pubic symphysis",
+    "pt": "Sínfise púbica",
+    "tr": "Pubik simfiz",
+    "la": "Symphysis pubica"
+   },
+   "source_pdf_pages": "I:8,19,23; IV:25",
+   "note": "Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled."
+  },
+  {
+   "key": "group:hip_joint.L",
+   "concept_id": "hip_joint",
+   "side": "L",
+   "members": [
+    "OsCoxa_L:acetabulum.L",
+    "Femur_Proximal_L:femoral_head.L"
+   ],
+   "landmarks": [
+    "femoral_head.L"
+   ],
+   "names": {
+    "en": "Left hip joint",
+    "pt": "Articulação coxofemoral esquerda",
+    "tr": "Sol kalça eklemi",
+    "la": "Articulatio coxae sinistra"
+   },
+   "source_pdf_pages": "I:34",
+   "note": "Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled."
+  },
+  {
+   "key": "group:hip_joint.R",
+   "concept_id": "hip_joint",
+   "side": "R",
+   "members": [
+    "OsCoxa_R:acetabulum.R",
+    "Femur_Proximal_R:femoral_head.R"
+   ],
+   "landmarks": [
+    "femoral_head.R"
+   ],
+   "names": {
+    "en": "Right hip joint",
+    "pt": "Articulação coxofemoral direita",
+    "tr": "Sağ kalça eklemi",
+    "la": "Articulatio coxae dextra"
+   },
+   "source_pdf_pages": "I:34",
+   "note": "Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled."
+  },
+  {
+   "key": "group:lumbosacral_joint",
+   "concept_id": "lumbosacral_joint",
+   "side": "midline",
+   "members": [
+    "Vertebra_L5:l5s1_facet_joint",
+    "Sacrum_Coccyx:l5s1_facet_joint.L",
+    "Sacrum_Coccyx:l5s1_facet_joint.R"
+   ],
+   "landmarks": [
+    "l5s1_intervertebral_disc"
+   ],
+   "names": {
+    "en": "Lumbosacral joint",
+    "pt": "Articulação lombossacral",
+    "tr": "Lumbosakral eklem",
+    "la": "Articulatio lumbosacralis"
+   },
+   "source_pdf_pages": "I:19",
+   "note": "Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled."
+  },
+  {
+   "key": "group:l4l5_articulation",
+   "concept_id": "l4l5_articulation",
+   "side": "midline",
+   "members": [
+    "Vertebra_L4:l4l5_facet_joint"
+   ],
+   "landmarks": [
+    "l4l5_intervertebral_disc"
+   ],
+   "names": {
+    "en": "L4–L5 articulation",
+    "pt": "Articulação L4–L5",
+    "tr": "L4–L5 eklemi",
+    "la": ""
+   },
+   "source_pdf_pages": "-",
+   "note": "Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled."
+  },
+  {
+   "key": "group:sacrococcygeal_joint",
+   "concept_id": "sacrococcygeal_joint",
+   "side": "midline",
+   "members": [
+    "Sacrum_Coccyx:sacrococcygeal_joint_band"
+   ],
+   "landmarks": [],
+   "names": {
+    "en": "Sacrococcygeal joint",
+    "pt": "Articulação sacrococcígea",
+    "tr": "Sakrokoksigeal eklem",
+    "la": "Articulatio sacrococcygea"
+   },
+   "source_pdf_pages": "I:19",
+   "note": "Schematic band on a fused mesh; not a separate joint geometry."
+  }
+ ],
+ "bilateral": [
+  {
+   "key": "bilateral:acetabulum",
+   "concept_id": "acetabulum",
+   "names": {
+    "en": "Acetabulum",
+    "pt": "Acetábulo",
+    "tr": "Asetabulum",
+    "la": "Acetabulum"
+   },
+   "source_pdf_pages": "I:34"
+  },
+  {
+   "key": "bilateral:asis",
+   "concept_id": "asis",
+   "names": {
+    "en": "Anterior superior iliac spine",
+    "pt": "Espinha ilíaca ântero-superior (EIAS)",
+    "tr": "Ön üst iliak diken",
+    "la": "Spina iliaca anterior superior"
+   },
+   "source_pdf_pages": "IV:27"
+  },
+  {
+   "key": "bilateral:femoral_head",
+   "concept_id": "femoral_head",
+   "names": {
+    "en": "Head of femur",
+    "pt": "Cabeça do fémur",
+    "tr": "Femur başı",
+    "la": "Caput femoris"
+   },
+   "source_pdf_pages": "I:34"
+  },
+  {
+   "key": "bilateral:femoral_neck",
+   "concept_id": "femoral_neck",
+   "names": {
+    "en": "Neck of femur",
+    "pt": "Colo do fémur",
+    "tr": "Femur boynu",
+    "la": "Collum femoris"
+   },
+   "source_pdf_pages": "I:34"
+  },
+  {
+   "key": "bilateral:greater_trochanter",
+   "concept_id": "greater_trochanter",
+   "names": {
+    "en": "Greater trochanter",
+    "pt": "Grande trocânter",
+    "tr": "Büyük trokanter",
+    "la": "Trochanter major"
+   },
+   "source_pdf_pages": "I:34"
+  },
+  {
+   "key": "bilateral:iliac_crest",
+   "concept_id": "iliac_crest",
+   "names": {
+    "en": "Iliac crest",
+    "pt": "Crista ilíaca",
+    "tr": "İliak krest",
+    "la": "Crista iliaca"
+   },
+   "source_pdf_pages": "I:17; IV:29"
+  },
+  {
+   "key": "bilateral:iliopubic_eminence",
+   "concept_id": "iliopubic_eminence",
+   "names": {
+    "en": "Iliopubic eminence",
+    "pt": "Eminência iliopúbica",
+    "tr": "İliopubik kabartı",
+    "la": "Eminentia iliopubica"
+   },
+   "source_pdf_pages": "I:23"
+  },
+  {
+   "key": "bilateral:ilium",
+   "concept_id": "ilium",
+   "names": {
+    "en": "Ilium",
+    "pt": "Ílio",
+    "tr": "İlium",
+    "la": "Os ilium"
+   },
+   "source_pdf_pages": "I:16-17"
+  },
+  {
+   "key": "bilateral:ischial_spine",
+   "concept_id": "ischial_spine",
+   "names": {
+    "en": "Ischial spine",
+    "pt": "Espinha isquiática",
+    "tr": "İskiyal diken",
+    "la": "Spina ischiadica"
+   },
+   "source_pdf_pages": "I:10,12,17,23,27"
+  },
+  {
+   "key": "bilateral:ischial_tuberosity",
+   "concept_id": "ischial_tuberosity",
+   "names": {
+    "en": "Ischial tuberosity",
+    "pt": "Tuberosidade isquiática",
+    "tr": "İskiyal tüberozite",
+    "la": "Tuber ischiadicum"
+   },
+   "source_pdf_pages": "I:23-24,32; IV:33"
+  },
+  {
+   "key": "bilateral:ischiopubic_ramus",
+   "concept_id": "ischiopubic_ramus",
+   "names": {
+    "en": "Ischiopubic ramus",
+    "pt": "Ramo isquiopúbico",
+    "tr": "İskiopubik dal",
+    "la": "Ramus ischiopubicus"
+   },
+   "source_pdf_pages": "I:25; IV:33"
+  },
+  {
+   "key": "bilateral:ischium",
+   "concept_id": "ischium",
+   "names": {
+    "en": "Ischium",
+    "pt": "Ísquion",
+    "tr": "Oturak kemiği",
+    "la": "Os ischii"
+   },
+   "source_pdf_pages": "I:16-17"
+  },
+  {
+   "key": "bilateral:l5s1_facet_joint",
+   "concept_id": "l5s1_facet_joint",
+   "names": {
+    "en": "L5–S1 facet joint",
+    "pt": "Articulação zigapofisária L5–S1",
+    "tr": "L5–S1 faset eklemi",
+    "la": "Articulatio zygapophysialis"
+   },
+   "source_pdf_pages": "I:19"
+  },
+  {
+   "key": "bilateral:lesser_trochanter",
+   "concept_id": "lesser_trochanter",
+   "names": {
+    "en": "Lesser trochanter",
+    "pt": "Pequeno trocânter",
+    "tr": "Küçük trokanter",
+    "la": "Trochanter minor"
+   },
+   "source_pdf_pages": "I:34"
+  },
+  {
+   "key": "bilateral:obturator_foramen",
+   "concept_id": "obturator_foramen",
+   "names": {
+    "en": "Obturator foramen",
+    "pt": "Forame obturador",
+    "tr": "Obturator delik",
+    "la": "Foramen obturatum"
+   },
+   "source_pdf_pages": "I:19"
+  },
+  {
+   "key": "bilateral:pubic_symphysis_surface",
+   "concept_id": "pubic_symphysis_surface",
+   "names": {
+    "en": "Symphyseal surface of pubis",
+    "pt": "Face sinfisária do púbis",
+    "tr": "Pubisin simfiz yüzü",
+    "la": "Facies symphysialis"
+   },
+   "source_pdf_pages": "I:19"
+  },
+  {
+   "key": "bilateral:pubis",
+   "concept_id": "pubis",
+   "names": {
+    "en": "Pubis",
+    "pt": "Púbis",
+    "tr": "Çatı kemiği",
+    "la": "Os pubis"
+   },
+   "source_pdf_pages": "I:16-17"
+  },
+  {
+   "key": "bilateral:pubis_body",
+   "concept_id": "pubis_body",
+   "names": {
+    "en": "Body of pubis",
+    "pt": "Corpo do púbis",
+    "tr": "Pubis gövdesi",
+    "la": "Corpus ossis pubis"
+   },
+   "source_pdf_pages": "I:17,19"
+  },
+  {
+   "key": "bilateral:sacroiliac_joint_surface",
+   "concept_id": "sacroiliac_joint_surface",
+   "names": {
+    "en": "Sacroiliac joint surface (contact region)",
+    "pt": "Superfície articular sacroilíaca",
+    "tr": "Sakroiliak eklem yüzeyi",
+    "la": "Facies auricularis"
+   },
+   "source_pdf_pages": "I:19"
+  },
+  {
+   "key": "bilateral:transverse_process",
+   "concept_id": "transverse_process",
+   "names": {
+    "en": "Transverse process",
+    "pt": "Processo transverso",
+    "tr": "Enine çıkıntı",
+    "la": "Processus transversus"
+   },
+   "source_pdf_pages": "I:34"
+  },
+  {
+   "key": "bilateral:hip_bone",
+   "concept_id": "hip_bone",
+   "names": {
+    "en": "Hip bone",
+    "pt": "Ilíaco / Osso do quadril",
+    "tr": "Kalça kemiği",
+    "la": "Os coxae"
+   },
+   "source_pdf_pages": "I:16-17",
+   "whole_mesh": true
+  },
+  {
+   "key": "bilateral:femur",
+   "concept_id": "femur",
+   "names": {
+    "en": "Femur (proximal part)",
+    "pt": "Fémur (parte proximal)",
+    "tr": "Uyluk kemiği (proksimal)",
+    "la": "Femur"
+   },
+   "source_pdf_pages": "I:8,16,34; IV:30",
+   "whole_mesh": true
+  }
+ ],
+ "landmark_names": {
+  "asis.L": {
+   "en": "Left anterior superior iliac spine",
+   "pt": "Espinha ilíaca ântero-superior esquerda (EIAS)",
+   "tr": "Sol ön üst iliak diken",
+   "la": "Spina iliaca anterior superior sinistra"
+  },
+  "ischial_spine.L": {
+   "en": "Left ischial spine",
+   "pt": "Espinha isquiática esquerda",
+   "tr": "Sol iskiyal diken",
+   "la": "Spina ischiadica sinistra"
+  },
+  "ischial_tuberosity.L": {
+   "en": "Left ischial tuberosity",
+   "pt": "Tuberosidade isquiática esquerda",
+   "tr": "Sol iskiyal tüberozite",
+   "la": "Tuber ischiadicum sinistrum"
+  },
+  "iliopubic_eminence.L": {
+   "en": "Left iliopubic eminence",
+   "pt": "Eminência iliopúbica esquerda",
+   "tr": "Sol iliopubik kabartı",
+   "la": "Eminentia iliopubica sinistra"
+  },
+  "lm_sacroiliac_reference.L": {
+   "en": "Left sacroiliac joint reference point",
+   "pt": "Ponto de referência da articulação sacroilíaca esquerdo",
+   "tr": "Sol sakroiliak eklem referans noktası",
+   "la": ""
+  },
+  "asis.R": {
+   "en": "Right anterior superior iliac spine",
+   "pt": "Espinha ilíaca ântero-superior direita (EIAS)",
+   "tr": "Sağ ön üst iliak diken",
+   "la": "Spina iliaca anterior superior dextra"
+  },
+  "ischial_spine.R": {
+   "en": "Right ischial spine",
+   "pt": "Espinha isquiática direita",
+   "tr": "Sağ iskiyal diken",
+   "la": "Spina ischiadica dextra"
+  },
+  "ischial_tuberosity.R": {
+   "en": "Right ischial tuberosity",
+   "pt": "Tuberosidade isquiática direita",
+   "tr": "Sağ iskiyal tüberozite",
+   "la": "Tuber ischiadicum dextrum"
+  },
+  "iliopubic_eminence.R": {
+   "en": "Right iliopubic eminence",
+   "pt": "Eminência iliopúbica direita",
+   "tr": "Sağ iliopubik kabartı",
+   "la": "Eminentia iliopubica dextra"
+  },
+  "lm_sacroiliac_reference.R": {
+   "en": "Right sacroiliac joint reference point",
+   "pt": "Ponto de referência da articulação sacroilíaca direito",
+   "tr": "Sağ sakroiliak eklem referans noktası",
+   "la": ""
+  },
+  "lm_pubic_symphysis_superior": {
+   "en": "Superior point of pubic symphysis",
+   "pt": "Bordo superior da sínfise púbica",
+   "tr": "Pubik simfizin üst noktası",
+   "la": ""
+  },
+  "lm_pubic_symphysis_inferior": {
+   "en": "Inferior point of pubic symphysis",
+   "pt": "Bordo inferior da sínfise púbica",
+   "tr": "Pubik simfizin alt noktası",
+   "la": ""
+  },
+  "lm_pubic_symphysis_posterior": {
+   "en": "Posterior point of pubic symphysis",
+   "pt": "Face posterior da sínfise púbica",
+   "tr": "Pubik simfizin arka noktası",
+   "la": ""
+  },
+  "sacral_promontory": {
+   "en": "Sacral promontory",
+   "pt": "Promontório sacral",
+   "tr": "Sakral promontoryum",
+   "la": "Promontorium"
+  },
+  "sacrum_apex": {
+   "en": "Apex of sacrum",
+   "pt": "Ápice do sacro",
+   "tr": "Sakrum ucu",
+   "la": "Apex ossis sacri"
+  },
+  "coccyx_apex": {
+   "en": "Apex of coccyx",
+   "pt": "Ápice do cóccix",
+   "tr": "Koksiks ucu",
+   "la": "Apex ossis coccygis"
+  },
+  "femoral_head.L": {
+   "en": "Left head of femur",
+   "pt": "Cabeça do fémur esquerda",
+   "tr": "Sol femur başı",
+   "la": "Caput femoris sinistrum"
+  },
+  "femoral_head.R": {
+   "en": "Right head of femur",
+   "pt": "Cabeça do fémur direita",
+   "tr": "Sağ femur başı",
+   "la": "Caput femoris dextrum"
+  },
+  "l5s1_intervertebral_disc": {
+   "en": "L5–S1 intervertebral disc",
+   "pt": "Disco intervertebral L5–S1",
+   "tr": "L5–S1 intervertebral disk",
+   "la": "Discus intervertebralis"
+  },
+  "l4l5_intervertebral_disc": {
+   "en": "L4–L5 intervertebral disc",
+   "pt": "Disco intervertebral L4–L5",
+   "tr": "L4–L5 intervertebral disk",
+   "la": "Discus intervertebralis"
+  }
+ },
+ "measurement_names": {
+  "anatomical_conjugate": {
+   "en": "Anatomical (true) conjugate",
+   "pt": "Conjugado anatómico",
+   "tr": "Anatomik konjugat",
+   "la": ""
+  },
+  "obstetric_conjugate": {
+   "en": "Obstetric conjugate",
+   "pt": "Conjugado obstétrico",
+   "tr": "Obstetrik konjugat",
+   "la": ""
+  },
+  "diagonal_conjugate": {
+   "en": "Diagonal conjugate",
+   "pt": "Conjugado diagonal",
+   "tr": "Diyagonal konjugat",
+   "la": ""
+  },
+  "transverse_inlet_diameter": {
+   "en": "Transverse diameter of pelvic inlet",
+   "pt": "Diâmetro transverso da entrada pélvica",
+   "tr": "Pelvis girişinin transvers çapı",
+   "la": ""
+  },
+  "oblique_inlet_diameter.R": {
+   "en": "Right oblique diameter of pelvic inlet",
+   "pt": "Diâmetro oblíquo da entrada pélvica direito",
+   "tr": "Sağ pelvis girişinin oblik çapı",
+   "la": ""
+  },
+  "oblique_inlet_diameter.L": {
+   "en": "Left oblique diameter of pelvic inlet",
+   "pt": "Diâmetro oblíquo da entrada pélvica esquerdo",
+   "tr": "Sol pelvis girişinin oblik çapı",
+   "la": ""
+  },
+  "interspinous_diameter": {
+   "en": "Interspinous diameter",
+   "pt": "Diâmetro interespinhoso",
+   "tr": "İnterspinöz çap",
+   "la": ""
+  },
+  "intertuberous_diameter": {
+   "en": "Transverse diameter of pelvic outlet (intertuberous)",
+   "pt": "Diâmetro transverso da saída pélvica",
+   "tr": "Pelvis çıkışının transvers çapı",
+   "la": ""
+  },
+  "ap_outlet_diameter": {
+   "en": "Anteroposterior diameter of pelvic outlet",
+   "pt": "Diâmetro ântero-posterior da saída pélvica",
+   "tr": "Pelvis çıkışının ön-arka çapı",
+   "la": ""
+  },
+  "subpubic_angle": {
+   "en": "Subpubic angle",
+   "pt": "Ângulo subpúbico",
+   "tr": "Subpubik açı",
+   "la": ""
+  }
+ },
+ "ui_strings": [
+  {
+   "key": "app_title",
+   "names": {
+    "en": "PelVR — Bone Anatomy Explorer",
+    "tr": "PelVR — Kemik Anatomisi Gezgini",
+    "pt": "PelVR — Explorador de Anatomia Óssea",
+    "la": "PelVR — Bone Anatomy Explorer"
+   }
+  },
+  {
+   "key": "level_whole",
+   "names": {
+    "en": "Whole bone",
+    "tr": "Tüm kemik",
+    "pt": "Osso inteiro",
+    "la": "Whole bone"
+   }
+  },
+  {
+   "key": "level_region",
+   "names": {
+    "en": "Region",
+    "tr": "Bölge",
+    "pt": "Região",
+    "la": "Region"
+   }
+  },
+  {
+   "key": "level_detail",
+   "names": {
+    "en": "Detail",
+    "tr": "Ayrıntı",
+    "pt": "Detalhe",
+    "la": "Detail"
+   }
+  },
+  {
+   "key": "reset",
+   "names": {
+    "en": "Reset",
+    "tr": "Sıfırla",
+    "pt": "Repor",
+    "la": "Reset"
+   }
+  },
+  {
+   "key": "search",
+   "names": {
+    "en": "Search structures…",
+    "tr": "Yapı ara…",
+    "pt": "Procurar estruturas…",
+    "la": "Search structures…"
+   }
+  },
+  {
+   "key": "tab_info",
+   "names": {
+    "en": "Info",
+    "tr": "Bilgi",
+    "pt": "Informação",
+    "la": "Info"
+   }
+  },
+  {
+   "key": "tab_visibility",
+   "names": {
+    "en": "Visibility",
+    "tr": "Görünürlük",
+    "pt": "Visibilidade",
+    "la": "Visibility"
+   }
+  },
+  {
+   "key": "tab_measure",
+   "names": {
+    "en": "Measurements",
+    "tr": "Ölçümler",
+    "pt": "Medições",
+    "la": "Measurements"
+   }
+  },
+  {
+   "key": "nothing_selected",
+   "names": {
+    "en": "Click a bone or choose a structure from the list.",
+    "tr": "Bir kemiğe tıklayın veya listeden bir yapı seçin.",
+    "pt": "Clique num osso ou escolha uma estrutura da lista.",
+    "la": "Click a bone or choose a structure from the list."
+   }
+  },
+  {
+   "key": "status_unverified",
+   "names": {
+    "en": "PROPOSED / UNVERIFIED — boundaries are not expert-validated",
+    "tr": "ÖNERİLEN / DOĞRULANMAMIŞ — sınırlar uzman onaylı değil",
+    "pt": "PROPOSTO / NÃO VALIDADO — limites não validados por especialista",
+    "la": "PROPOSED / UNVERIFIED — boundaries are not expert-validated"
+   }
+  },
+  {
+   "key": "no_description",
+   "names": {
+    "en": "No approved educational description is available yet.",
+    "tr": "Henüz onaylı bir eğitim açıklaması yok.",
+    "pt": "Ainda não existe uma descrição educativa aprovada.",
+    "la": "No approved educational description is available yet."
+   }
+  },
+  {
+   "key": "latin",
+   "names": {
+    "en": "Latin",
+    "tr": "Latince",
+    "pt": "Latim",
+    "la": "Latin"
+   }
+  },
+  {
+   "key": "side",
+   "names": {
+    "en": "Side",
+    "tr": "Taraf",
+    "pt": "Lado",
+    "la": "Side"
+   }
+  },
+  {
+   "key": "structure",
+   "names": {
+    "en": "Structure",
+    "tr": "Yapı",
+    "pt": "Estrutura",
+    "la": "Structure"
+   }
+  },
+  {
+   "key": "type",
+   "names": {
+    "en": "Type",
+    "tr": "Tür",
+    "pt": "Tipo",
+    "la": "Type"
+   }
+  },
+  {
+   "key": "source",
+   "names": {
+    "en": "Course pages",
+    "tr": "Ders sayfaları",
+    "pt": "Páginas do curso",
+    "la": "Course pages"
+   }
+  },
+  {
+   "key": "part_of",
+   "names": {
+    "en": "Part of",
+    "tr": "Şunun parçası",
+    "pt": "Parte de",
+    "la": "Part of"
+   }
+  },
+  {
+   "key": "contains",
+   "names": {
+    "en": "Contains",
+    "tr": "İçerdikleri",
+    "pt": "Contém",
+    "la": "Contains"
+   }
+  },
+  {
+   "key": "at_point",
+   "names": {
+    "en": "At the clicked point",
+    "tr": "Tıklanan noktada",
+    "pt": "No ponto clicado",
+    "la": "At the clicked point"
+   }
+  },
+  {
+   "key": "type_whole",
+   "names": {
+    "en": "Whole physical bone",
+    "tr": "Fiziksel kemiğin tamamı",
+    "pt": "Osso físico inteiro",
+    "la": "Whole physical bone"
+   }
+  },
+  {
+   "key": "type_region",
+   "names": {
+    "en": "Anatomical region (surface mask on the bone)",
+    "tr": "Anatomik bölge (kemik üzerinde yüzey maskesi)",
+    "pt": "Região anatómica (máscara de superfície no osso)",
+    "la": "Anatomical region (surface mask on the bone)"
+   }
+  },
+  {
+   "key": "type_contact",
+   "names": {
+    "en": "Contact-region mask (bone surface; no cartilage geometry)",
+    "tr": "Temas bölgesi maskesi (kemik yüzeyi; kıkırdak geometrisi yok)",
+    "pt": "Máscara de região de contacto (superfície óssea; sem geometria de cartilagem)",
+    "la": "Contact-region mask (bone surface; no cartilage geometry)"
+   }
+  },
+  {
+   "key": "type_schematic",
+   "names": {
+    "en": "Schematic overlay (not real geometry)",
+    "tr": "Şematik gösterim (gerçek geometri değil)",
+    "pt": "Sobreposição esquemática (não é geometria real)",
+    "la": "Schematic overlay (not real geometry)"
+   }
+  },
+  {
+   "key": "type_joint",
+   "names": {
+    "en": "Joint concept — union of contact masks; cartilage/disc not modelled",
+    "tr": "Eklem kavramı — temas maskelerinin birleşimi; kıkırdak/disk modellenmedi",
+    "pt": "Conceito articular — união de máscaras de contacto; cartilagem/disco não modelados",
+    "la": "Joint concept — union of contact masks; cartilage/disc not modelled"
+   }
+  },
+  {
+   "key": "type_bilateral",
+   "names": {
+    "en": "Bilateral concept (left + right)",
+    "tr": "Bilateral kavram (sol + sağ)",
+    "pt": "Conceito bilateral (esquerdo + direito)",
+    "la": "Bilateral concept (left + right)"
+   }
+  },
+  {
+   "key": "type_landmark",
+   "names": {
+    "en": "Provisional landmark",
+    "tr": "Geçici landmark",
+    "pt": "Ponto de referência provisório",
+    "la": "Provisional landmark"
+   }
+  },
+  {
+   "key": "type_schematic_marker",
+   "names": {
+    "en": "Schematic marker — no disc geometry exists",
+    "tr": "Şematik işaret — disk geometrisi yok",
+    "pt": "Marcador esquemático — não existe geometria de disco",
+    "la": "Schematic marker — no disc geometry exists"
+   }
+  },
+  {
+   "key": "left",
+   "names": {
+    "en": "Left",
+    "tr": "Sol",
+    "pt": "Esquerdo",
+    "la": "Left"
+   }
+  },
+  {
+   "key": "right",
+   "names": {
+    "en": "Right",
+    "tr": "Sağ",
+    "pt": "Direito",
+    "la": "Right"
+   }
+  },
+  {
+   "key": "midline",
+   "names": {
+    "en": "Midline",
+    "tr": "Orta hat",
+    "pt": "Linha média",
+    "la": "Midline"
+   }
+  },
+  {
+   "key": "both",
+   "names": {
+    "en": "Both sides",
+    "tr": "İki taraf",
+    "pt": "Ambos os lados",
+    "la": "Both sides"
+   }
+  },
+  {
+   "key": "group_bones",
+   "names": {
+    "en": "Bones",
+    "tr": "Kemikler",
+    "pt": "Ossos",
+    "la": "Bones"
+   }
+  },
+  {
+   "key": "group_bilateral",
+   "names": {
+    "en": "Bilateral",
+    "tr": "Bilateral",
+    "pt": "Bilateral",
+    "la": "Bilateral"
+   }
+  },
+  {
+   "key": "group_joints",
+   "names": {
+    "en": "Joints",
+    "tr": "Eklemler",
+    "pt": "Articulações",
+    "la": "Joints"
+   }
+  },
+  {
+   "key": "group_landmarks",
+   "names": {
+    "en": "Landmarks",
+    "tr": "Landmark noktaları",
+    "pt": "Pontos de referência",
+    "la": "Landmarks"
+   }
+  },
+  {
+   "key": "show_all",
+   "names": {
+    "en": "Show all",
+    "tr": "Tümünü göster",
+    "pt": "Mostrar tudo",
+    "la": "Show all"
+   }
+  },
+  {
+   "key": "isolate",
+   "names": {
+    "en": "Isolate selection",
+    "tr": "Seçimi izole et",
+    "pt": "Isolar seleção",
+    "la": "Isolate selection"
+   }
+  },
+  {
+   "key": "hide_others",
+   "names": {
+    "en": "Hide non-selected",
+    "tr": "Seçilmeyenleri gizle",
+    "pt": "Ocultar não selecionados",
+    "la": "Hide non-selected"
+   }
+  },
+  {
+   "key": "ghost",
+   "names": {
+    "en": "Ghost mode",
+    "tr": "Hayalet mod",
+    "pt": "Modo fantasma",
+    "la": "Ghost mode"
+   }
+  },
+  {
+   "key": "vertebrae",
+   "names": {
+    "en": "Context vertebrae (L4, L5)",
+    "tr": "Bağlam omurları (L4, L5)",
+    "pt": "Vértebras de contexto (L4, L5)",
+    "la": "Context vertebrae (L4, L5)"
+   }
+  },
+  {
+   "key": "femurs",
+   "names": {
+    "en": "Proximal femurs",
+    "tr": "Proksimal femurlar",
+    "pt": "Fémures proximais",
+    "la": "Proximal femurs"
+   }
+  },
+  {
+   "key": "layers",
+   "names": {
+    "en": "Layers",
+    "tr": "Katmanlar",
+    "pt": "Camadas",
+    "la": "Layers"
+   }
+  },
+  {
+   "key": "layer_available",
+   "names": {
+    "en": "available",
+    "tr": "mevcut",
+    "pt": "disponível",
+    "la": "available"
+   }
+  },
+  {
+   "key": "layer_unavailable",
+   "names": {
+    "en": "not available yet — no geometry",
+    "tr": "henüz yok — geometri yok",
+    "pt": "ainda não disponível — sem geometria",
+    "la": "not available yet — no geometry"
+   }
+  },
+  {
+   "key": "layer_joints_note",
+   "names": {
+    "en": "contact masks and schematic markers only",
+    "tr": "yalnızca temas maskeleri ve şematik işaretler",
+    "pt": "apenas máscaras de contacto e marcadores esquemáticos",
+    "la": "contact masks and schematic markers only"
+   }
+  },
+  {
+   "key": "landmarks_toggle",
+   "names": {
+    "en": "Show landmarks",
+    "tr": "Landmark noktalarını göster",
+    "pt": "Mostrar pontos de referência",
+    "la": "Show landmarks"
+   }
+  },
+  {
+   "key": "model_value",
+   "names": {
+    "en": "model, provisional",
+    "tr": "model, geçici",
+    "pt": "modelo, provisório",
+    "la": "model, provisional"
+   }
+  },
+  {
+   "key": "textbook",
+   "names": {
+    "en": "textbook",
+    "tr": "ders kitabı",
+    "pt": "manual",
+    "la": "textbook"
+   }
+  },
+  {
+   "key": "not_computed",
+   "names": {
+    "en": "not computed in v1",
+    "tr": "v1'de hesaplanmadı",
+    "pt": "não calculado na v1",
+    "la": "not computed in v1"
+   }
+  },
+  {
+   "key": "measure_note",
+   "names": {
+    "en": "Model values are measured on one NIH model at rest pose and are NOT validated. Textbook values are separate references.",
+    "tr": "Model değerleri tek bir NIH modelinde dinlenme pozunda ölçülmüştür ve DOĞRULANMAMIŞTIR. Ders kitabı değerleri ayrı referanslardır.",
+    "pt": "Os valores do modelo foram medidos num único modelo NIH em repouso e NÃO estão validados. Os valores de manual são referências separadas.",
+    "la": "Model values are measured on one NIH model at rest pose and are NOT validated. Textbook values are separate references."
+   }
+  },
+  {
+   "key": "view_anterior",
+   "names": {
+    "en": "Anterior",
+    "tr": "Ön",
+    "pt": "Anterior",
+    "la": "Anterior"
+   }
+  },
+  {
+   "key": "view_posterior",
+   "names": {
+    "en": "Posterior",
+    "tr": "Arka",
+    "pt": "Posterior",
+    "la": "Posterior"
+   }
+  },
+  {
+   "key": "view_left",
+   "names": {
+    "en": "Left lateral",
+    "tr": "Sol lateral",
+    "pt": "Lateral esquerda",
+    "la": "Left lateral"
+   }
+  },
+  {
+   "key": "view_right",
+   "names": {
+    "en": "Right lateral",
+    "tr": "Sağ lateral",
+    "pt": "Lateral direita",
+    "la": "Right lateral"
+   }
+  },
+  {
+   "key": "view_superior",
+   "names": {
+    "en": "Superior",
+    "tr": "Üst",
+    "pt": "Superior",
+    "la": "Superior"
+   }
+  },
+  {
+   "key": "view_inferior",
+   "names": {
+    "en": "Inferior",
+    "tr": "Alt",
+    "pt": "Inferior",
+    "la": "Inferior"
+   }
+  },
+  {
+   "key": "view_reset",
+   "names": {
+    "en": "Reset view",
+    "tr": "Görünümü sıfırla",
+    "pt": "Repor vista",
+    "la": "Reset view"
+   }
+  },
+  {
+   "key": "focus",
+   "names": {
+    "en": "Focus",
+    "tr": "Odakla",
+    "pt": "Focar",
+    "la": "Focus"
+   }
+  },
+  {
+   "key": "clear",
+   "names": {
+    "en": "Clear",
+    "tr": "Temizle",
+    "pt": "Limpar",
+    "la": "Clear"
+   }
+  },
+  {
+   "key": "hint",
+   "names": {
+    "en": "Left click: select · Left drag: rotate · Right/middle drag: pan · Wheel: zoom · F: focus · Esc: clear · R: reset",
+    "tr": "Sol tık: seç · Sol sürükle: döndür · Sağ/orta sürükle: kaydır · Tekerlek: yakınlaştır · F: odakla · Esc: temizle · R: sıfırla",
+    "pt": "Clique esquerdo: selecionar · Arrastar esquerdo: rodar · Arrastar direito/meio: deslocar · Roda: zoom · F: focar · Esc: limpar · R: repor",
+    "la": "Left click: select · Left drag: rotate · Right/middle drag: pan · Wheel: zoom · F: focus · Esc: clear · R: reset"
+   }
+  },
+  {
+   "key": "visible",
+   "names": {
+    "en": "visible",
+    "tr": "görünür",
+    "pt": "visível",
+    "la": "visible"
+   }
+  },
+  {
+   "key": "hidden",
+   "names": {
+    "en": "hidden",
+    "tr": "gizli",
+    "pt": "oculto",
+    "la": "hidden"
+   }
+  },
+  {
+   "key": "language",
+   "names": {
+    "en": "Language",
+    "tr": "Dil",
+    "pt": "Idioma",
+    "la": "Language"
+   }
+  },
+  {
+   "key": "level",
+   "names": {
+    "en": "Selection level",
+    "tr": "Seçim düzeyi",
+    "pt": "Nível de seleção",
+    "la": "Selection level"
+   }
+  }
+ ]
+}

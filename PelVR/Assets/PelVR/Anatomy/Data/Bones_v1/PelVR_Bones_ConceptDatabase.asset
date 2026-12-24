@@ -1,0 +1,4734 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c402c73e6da9d644a3876a7c8f5fb2a, type: 3}
+  m_Name: PelVR_Bones_ConceptDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.Explorer.AnatomyConceptDatabase
+  packageVersion: Bones_v1
+  idScope: 'MESH-LOCAL: atomic id N is unique only within one mesh; global key = (structure_id, atomic_id)'
+  statusNote: "PROPOSED / UNVERIFIED \u2014 not expert-validated"
+  terms:
+  - conceptId: hip_bone
+    layer: Bones
+    selectionType: whole_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Hip bone
+      tr: "Kal\xE7a kemi\u011Fi"
+      pt: "Il\xEDaco / Osso do quadril"
+      la: Os coxae
+    sourcePages: I:16-17
+    sourceKind: label
+    implementationNote: Entire os coxae; retain existing object IDs
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: ilium
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: hip_bone
+    name:
+      en: Ilium
+      tr: "\u0130lium"
+      pt: "\xCDlio"
+      la: Os ilium
+    sourcePages: I:16-17
+    sourceKind: label
+    implementationNote: Upper broad region
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: ischium
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: hip_bone
+    name:
+      en: Ischium
+      tr: "Oturak kemi\u011Fi"
+      pt: "\xCDsquion"
+      la: Os ischii
+    sourcePages: I:16-17
+    sourceKind: label
+    implementationNote: Posteroinferior region
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: pubis
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: hip_bone
+    name:
+      en: Pubis
+      tr: "\xC7at\u0131 kemi\u011Fi"
+      pt: "P\xFAbis"
+      la: Os pubis
+    sourcePages: I:16-17
+    sourceKind: label
+    implementationNote: Anteromedial region
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: iliac_crest
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: ilium
+    name:
+      en: Iliac crest
+      tr: "\u0130liak krest"
+      pt: "Crista il\xEDaca"
+      la: Crista iliaca
+    sourcePages: I:17; IV:29
+    sourceKind: label
+    implementationNote: Superior ridge
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: f
+    assetStatus: region_mask
+  - conceptId: ischial_spine
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: ischium
+    name:
+      en: Ischial spine
+      tr: "\u0130skiyal diken"
+      pt: "Espinha isqui\xE1tica"
+      la: Spina ischiadica
+    sourcePages: I:10,12,17,23,27
+    sourceKind: label
+    implementationNote: Pointed medial projection; landmark for interspinous diameter
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: f
+    assetStatus: region_mask
+  - conceptId: pubis_body
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: pubis
+    name:
+      en: Body of pubis
+      tr: "Pubis g\xF6vdesi"
+      pt: "Corpo do p\xFAbis"
+      la: Corpus ossis pubis
+    sourcePages: I:17,19
+    sourceKind: label
+    implementationNote: Medial pubic body
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: sacrum
+    layer: Bones
+    selectionType: whole_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Sacrum
+      tr: Sakrum
+      pt: Sacro
+      la: Os sacrum
+    sourcePages: I:16,18
+    sourceKind: label
+    implementationNote: Separate only after anatomical approval
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: coccyx
+    layer: Bones
+    selectionType: whole_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Coccyx
+      tr: "Kuyruk sokumu kemi\u011Fi"
+      pt: "C\xF3ccix"
+      la: Os coccygis
+    sourcePages: I:16,18
+    sourceKind: label
+    implementationNote: Currently fused with sacrum; no cut before approval
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: sacral_promontory
+    layer: Bones
+    selectionType: surface_region
+    laterality: midline
+    parentConcept: sacrum
+    name:
+      en: Sacral promontory
+      tr: Sakral promontoryum
+      pt: "Promont\xF3rio sacral"
+      la: Promontorium
+    sourcePages: I:18,23,24,27,30
+    sourceKind: label
+    implementationNote: Anterior superior sacral rim
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: iliopubic_eminence
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: hip_bone
+    name:
+      en: Iliopubic eminence
+      tr: "\u0130liopubik kabart\u0131"
+      pt: "Emin\xEAncia iliop\xFAbica"
+      la: Eminentia iliopubica
+    sourcePages: I:23
+    sourceKind: label
+    implementationNote: Ilium-pubis junction
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: f
+    assetStatus: region_mask
+  - conceptId: ischial_tuberosity
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: ischium
+    name:
+      en: Ischial tuberosity
+      tr: "\u0130skiyal t\xFCberozite"
+      pt: "Tuberosidade isqui\xE1tica"
+      la: Tuber ischiadicum
+    sourcePages: I:23-24,32; IV:33
+    sourceKind: label
+    implementationNote: Inferior weight-bearing prominence
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: obturator_foramen
+    layer: Bones
+    selectionType: opening_overlay
+    laterality: bilateral
+    parentConcept: hip_bone
+    name:
+      en: Obturator foramen
+      tr: Obturator delik
+      pt: Forame obturador
+      la: Foramen obturatum
+    sourcePages: I:19
+    sourceKind: label
+    implementationNote: Hole; outline or proxy, not solid bone
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: coccyx_apex
+    layer: Bones
+    selectionType: landmark_region
+    laterality: midline
+    parentConcept: coccyx
+    name:
+      en: Apex of coccyx
+      tr: Koksiks ucu
+      pt: "\xC1pice do c\xF3ccix"
+      la: Apex ossis coccygis
+    sourcePages: I:23,27,32
+    sourceKind: label
+    implementationNote: Tip; attached landmark
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: sacrum_apex
+    layer: Bones
+    selectionType: landmark_region
+    laterality: midline
+    parentConcept: sacrum
+    name:
+      en: Apex of sacrum
+      tr: Sakrum ucu
+      pt: "\xC1pice do sacro"
+      la: Apex ossis sacri
+    sourcePages: I:16,27
+    sourceKind: text
+    implementationNote: Inferior sacral tip
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: sacral_pelvic_surface
+    layer: Bones
+    selectionType: surface_region
+    laterality: midline
+    parentConcept: sacrum
+    name:
+      en: Pelvic surface of sacrum
+      tr: "Sakrumun pelvik y\xFCz\xFC"
+      pt: Concavidade do sacro
+      la: Facies pelvica ossis sacri
+    sourcePages: I:24,27
+    sourceKind: text
+    implementationNote: Surface proxy for concavity, not exact synonym
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: ischiopubic_ramus
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: hip_bone
+    name:
+      en: Ischiopubic ramus
+      tr: "\u0130skiopubik dal"
+      pt: "Ramo isquiop\xFAbico"
+      la: Ramus ischiopubicus
+    sourcePages: I:25; IV:33
+    sourceKind: text
+    implementationNote: Combined region; descriptive Latin
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: m
+    assetStatus: region_mask
+  - conceptId: pubic_arch
+    layer: Bones
+    selectionType: opening_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Pubic arch
+      tr: Pubik ark
+      pt: "Arco subp\xFAbico"
+      la: Arcus pubis
+    sourcePages: I:25,27
+    sourceKind: text
+    implementationNote: Bilateral contour
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: asis
+    layer: Bones
+    selectionType: landmark_region
+    laterality: bilateral
+    parentConcept: ilium
+    name:
+      en: Anterior superior iliac spine
+      tr: "\xD6n \xFCst iliak diken"
+      pt: "Espinha il\xEDaca \xE2ntero-superior (EIAS)"
+      la: Spina iliaca anterior superior
+    sourcePages: IV:27
+    sourceKind: label
+    implementationNote: EIAS abbreviation in figure
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: f
+    assetStatus: region_mask
+  - conceptId: femur
+    layer: Bones
+    selectionType: whole_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Femur (proximal part)
+      tr: "Uyluk kemi\u011Fi (proksimal)"
+      pt: "F\xE9mur (parte proximal)"
+      la: Femur
+    sourcePages: I:8,16,34; IV:30
+    sourceKind: label
+    implementationNote: NIH proximal geometry only
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: lumbar_vertebrae
+    layer: Bones
+    selectionType: group
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Lumbar vertebrae
+      tr: "Bel omurlar\u0131"
+      pt: "V\xE9rtebras lombares"
+      la: Vertebrae lumbales
+    sourcePages: I:8,34
+    sourceKind: label
+    implementationNote: Group of available L4 and L5 only
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: l4
+    layer: Bones
+    selectionType: whole_mesh
+    laterality: midline
+    parentConcept: lumbar_vertebrae
+    name:
+      en: Fourth lumbar vertebra
+      tr: 4. bel omuru
+      pt: "Quarta v\xE9rtebra lombar"
+      la: Vertebra lumbalis IV
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: Separate ID added for NIH model
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: l5
+    layer: Bones
+    selectionType: whole_mesh
+    laterality: midline
+    parentConcept: lumbar_vertebrae
+    name:
+      en: Fifth lumbar vertebra
+      tr: 5. bel omuru
+      pt: "Quinta v\xE9rtebra lombar"
+      la: Vertebra lumbalis V
+    sourcePages: I:19,34
+    sourceKind: extension
+    implementationNote: Separate ID added for NIH model
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: sacroiliac_joint
+    layer: Joints
+    selectionType: joint_overlay
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Sacroiliac joint
+      tr: Sakroiliak eklem
+      pt: "Articula\xE7\xE3o sacroil\xEDaca"
+      la: Articulatio sacroiliaca
+    sourcePages: I:19,23; IV:25
+    sourceKind: label
+    implementationNote: Joint surface or explicit joint asset
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: f
+    assetStatus: 
+  - conceptId: pubic_symphysis
+    layer: Joints
+    selectionType: joint_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Pubic symphysis
+      tr: Pubik simfiz
+      pt: "S\xEDnfise p\xFAbica"
+      la: Symphysis pubica
+    sourcePages: I:8,19,23; IV:25
+    sourceKind: label
+    implementationNote: Do not fabricate cartilage
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: sacrococcygeal_joint
+    layer: Joints
+    selectionType: joint_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Sacrococcygeal joint
+      tr: Sakrokoksigeal eklem
+      pt: "Articula\xE7\xE3o sacrococc\xEDgea"
+      la: Articulatio sacrococcygea
+    sourcePages: I:19
+    sourceKind: label
+    implementationNote: Provisional boundary pending expert
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: lumbosacral_joint
+    layer: Joints
+    selectionType: joint_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Lumbosacral joint
+      tr: Lumbosakral eklem
+      pt: "Articula\xE7\xE3o lombossacral"
+      la: Articulatio lumbosacralis
+    sourcePages: I:19
+    sourceKind: label
+    implementationNote: L5-S1 region
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: hip_joint
+    layer: Joints
+    selectionType: joint_overlay
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Hip joint
+      tr: "Kal\xE7a eklemi"
+      pt: "Articula\xE7\xE3o coxofemoral"
+      la: Articulatio coxae
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: Visible but not individually labeled in exercise
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: f
+    assetStatus: 
+  - conceptId: acetabulum
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: hip_bone
+    name:
+      en: Acetabulum
+      tr: Asetabulum
+      pt: "Acet\xE1bulo"
+      la: Acetabulum
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: Optional contextual selection
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: femoral_head
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: femur
+    name:
+      en: Head of femur
+      tr: "Femur ba\u015F\u0131"
+      pt: "Cabe\xE7a do f\xE9mur"
+      la: Caput femoris
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: Optional contextual selection
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: femoral_neck
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: femur
+    name:
+      en: Neck of femur
+      tr: Femur boynu
+      pt: "Colo do f\xE9mur"
+      la: Collum femoris
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: Optional contextual selection
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: greater_trochanter
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: femur
+    name:
+      en: Greater trochanter
+      tr: "B\xFCy\xFCk trokanter"
+      pt: "Grande troc\xE2nter"
+      la: Trochanter major
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: Optional contextual selection
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: m
+    assetStatus: region_mask
+  - conceptId: lesser_trochanter
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: femur
+    name:
+      en: Lesser trochanter
+      tr: "K\xFC\xE7\xFCk trokanter"
+      pt: "Pequeno troc\xE2nter"
+      la: Trochanter minor
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: Optional if visible in proximal model
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: m
+    assetStatus: region_mask
+  - conceptId: pelvic_inlet
+    layer: Spaces
+    selectionType: plane_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Pelvic inlet
+      tr: "Pelvis giri\u015Fi"
+      pt: Pelve de entrada / Estreito superior
+      la: Apertura pelvis superior
+    sourcePages: I:16,23,30
+    sourceKind: label
+    implementationNote: Plane / outline not bone
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: midpelvis
+    layer: Spaces
+    selectionType: plane_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Midpelvis
+      tr: Orta pelvis
+      pt: "Pelve m\xE9dia"
+      la: Planum pelvis medium (descriptive)
+    sourcePages: I:16,31
+    sourceKind: label
+    implementationNote: Latin descriptive; expert review
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: pelvic_outlet
+    layer: Spaces
+    selectionType: plane_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Pelvic outlet
+      tr: "Pelvis \xE7\u0131k\u0131\u015F\u0131"
+      pt: "Pelve de sa\xEDda / Estreito inferior"
+      la: Apertura pelvis inferior
+    sourcePages: I:16,23,32
+    sourceKind: label
+    implementationNote: Plane / outline not bone
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: levator_ani
+    layer: Muscles
+    selectionType: group
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Levator ani
+      tr: "An\xFCs\xFC kald\u0131ran kas"
+      pt: "Elevador do \xE2nus"
+      la: Musculus levator ani
+    sourcePages: I:8-14; IV:31-35
+    sourceKind: label
+    implementationNote: Group of three component muscles
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: pubococcygeus
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: levator_ani
+    name:
+      en: Pubococcygeus
+      tr: "Pubokoksigeus kas\u0131"
+      pt: "Pubococc\xEDgeo"
+      la: Musculus pubococcygeus
+    sourcePages: I:8,11,13; IV:31-35
+    sourceKind: label
+    implementationNote: Inspect attachment and separate geometry
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: puborectalis
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: bilateral_or_sling
+    parentConcept: levator_ani
+    name:
+      en: Puborectalis
+      tr: "Puborektalis kas\u0131"
+      pt: Puborretal
+      la: Musculus puborectalis
+    sourcePages: I:8,11,14; IV:31-35
+    sourceKind: label
+    implementationNote: Preserve sling continuity
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: iliococcygeus
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: levator_ani
+    name:
+      en: Iliococcygeus
+      tr: "\u0130liokoksigeus kas\u0131"
+      pt: "Iliococc\xEDgeo"
+      la: Musculus iliococcygeus
+    sourcePages: I:8,11,12; IV:31-34
+    sourceKind: label
+    implementationNote: Independent muscle
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: coccygeus
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Coccygeus / Ischiococcygeus
+      tr: "Koksigeus kas\u0131"
+      pt: "Cocc\xEDgeo / Isquiococc\xEDgeo"
+      la: Musculus coccygeus
+    sourcePages: I:8-11; IV:31-34
+    sourceKind: label
+    implementationNote: Independent of levator group
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: piriformis
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Piriformis
+      tr: "Piriformis kas\u0131"
+      pt: Piriforme
+      la: Musculus piriformis
+    sourcePages: I:8-9; IV:32
+    sourceKind: label
+    implementationNote: Pelvic wall context
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: obturator_internus
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Obturator internus
+      tr: "\u0130\xE7 obturator kas"
+      pt: Obturador interno
+      la: Musculus obturatorius internus
+    sourcePages: IV:31-32
+    sourceKind: label
+    implementationNote: Pelvic wall context
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: deep_transverse_perineal
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Deep transverse perineal muscle
+      tr: "Derin transvers perine kas\u0131"
+      pt: "Transverso profundo do per\xEDneo"
+      la: Musculus transversus profundus perinei
+    sourcePages: IV:32-36
+    sourceKind: label
+    implementationNote: Layer 2 in course
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: superficial_transverse_perineal
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Superficial transverse perineal muscle
+      tr: "Y\xFCzeysel transvers perine kas\u0131"
+      pt: "Transverso superficial do per\xEDneo"
+      la: Musculus transversus superficialis perinei
+    sourcePages: IV:32-33
+    sourceKind: label
+    implementationNote: Superficial layer
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: bulbospongiosus
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Bulbospongiosus
+      tr: "Bulbospongiozus kas\u0131"
+      pt: Bulboesponjoso / Bulbocavernoso
+      la: Musculus bulbospongiosus
+    sourcePages: IV:32-34,37
+    sourceKind: label
+    implementationNote: Layer 3 in course; aliases
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: ischiocavernosus
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Ischiocavernosus
+      tr: "\u0130skiokavernoz kas"
+      pt: Isquiocavernoso
+      la: Musculus ischiocavernosus
+    sourcePages: IV:32-33
+    sourceKind: label
+    implementationNote: Superficial perineum
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: external_anal_sphincter
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: External anal sphincter
+      tr: "D\u0131\u015F anal sfinkter"
+      pt: "Esf\xEDncter externo do \xE2nus"
+      la: Musculus sphincter ani externus
+    sourcePages: IV:32-33,37
+    sourceKind: label
+    implementationNote: Ring structure
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: internal_anal_sphincter
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Internal anal sphincter
+      tr: "\u0130\xE7 anal sfinkter"
+      pt: "Esf\xEDncter anal interno"
+      la: Musculus sphincter ani internus
+    sourcePages: IV:32
+    sourceKind: label
+    implementationNote: Context
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: external_urethral_sphincter
+    layer: Muscles
+    selectionType: soft_tissue_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: External urethral sphincter
+      tr: "D\u0131\u015F \xFCretral sfinkter"
+      pt: "Esf\xEDncter uretral externo"
+      la: Musculus sphincter urethrae externus
+    sourcePages: IV:32
+    sourceKind: label
+    implementationNote: Context
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: sacrospinous_ligament
+    layer: Ligaments
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Sacrospinous ligament
+      tr: "Sakrospin\xF6z ba\u011F"
+      pt: Ligamento sacroespinhoso
+      la: Ligamentum sacrospinale
+    sourcePages: I:8,10
+    sourceKind: label
+    implementationNote: Separate from sacrotuberous
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: sacrotuberous_ligament
+    layer: Ligaments
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Sacrotuberous ligament
+      tr: "Sakrot\xFCber\xF6z ba\u011F"
+      pt: Ligamento sacrotuberal
+      la: Ligamentum sacrotuberale
+    sourcePages: I:10; IV:33
+    sourceKind: label
+    implementationNote: Separate ligament
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: anterior_sacroiliac_ligament
+    layer: Ligaments
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Anterior sacroiliac ligament
+      tr: "\xD6n sakroiliak ba\u011F"
+      pt: "Ligamento sacroil\xEDaco anterior"
+      la: Ligamentum sacroiliacum anterius
+    sourcePages: I:8
+    sourceKind: label
+    implementationNote: Not identical to joint
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: iliolumbar_ligament
+    layer: Ligaments
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Iliolumbar ligament
+      tr: "\u0130liolumbar ba\u011F"
+      pt: Ligamento iliolombar
+      la: Ligamentum iliolumbale
+    sourcePages: I:8
+    sourceKind: label
+    implementationNote: Context
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: anococcygeal_body
+    layer: Ligaments
+    selectionType: soft_tissue_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Anococcygeal body / ligament
+      tr: "Anokoksigeal cisim / ba\u011F"
+      pt: "Corpo / ligamento anococc\xEDgeo"
+      la: Corpus anococcygeum
+    sourcePages: I:12-14; IV:33
+    sourceKind: label
+    implementationNote: Terminology variant; review tissue boundaries
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: arcuate_pubic_ligament
+    layer: Ligaments
+    selectionType: soft_tissue_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Inferior (arcuate) pubic ligament
+      tr: "Alt pubik ba\u011F"
+      pt: Ligamento arqueado
+      la: Ligamentum pubicum inferius
+    sourcePages: I:25
+    sourceKind: text
+    implementationNote: Context under symphysis
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: uterosacral_ligament
+    layer: Ligaments
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Uterosacral ligament
+      tr: "Uterosakral ba\u011F"
+      pt: "Ligamento \xFAtero-sagrado / uterossacro"
+      la: Ligamentum uterosacrale
+    sourcePages: I:5-6; IV:29,52
+    sourceKind: label
+    implementationNote: Expert review terminology and attachments
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: cardinal_ligament
+    layer: Ligaments
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Cardinal ligament
+      tr: "Kardinal ba\u011F"
+      pt: Ligamento cardinal
+      la: Ligamentum transversum cervicis
+    sourcePages: I:6-7; IV:52
+    sourceKind: label
+    implementationNote: Cervical support
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: round_uterine_ligament
+    layer: Ligaments
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Round ligament of uterus
+      tr: "Uterusun yuvarlak ba\u011F\u0131"
+      pt: "Ligamento redondo do \xFAtero"
+      la: Ligamentum teres uteri
+    sourcePages: I:5,7
+    sourceKind: label
+    implementationNote: Bilateral
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: broad_uterine_ligament
+    layer: Ligaments
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Broad ligament of uterus
+      tr: "Uterusun geni\u015F ba\u011F\u0131"
+      pt: Ligamento largo
+      la: Ligamentum latum uteri
+    sourcePages: I:5
+    sourceKind: label
+    implementationNote: Peritoneal fold
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: obturator_fascia
+    layer: SoftTissue
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Obturator fascia
+      tr: Obturator fasya
+      pt: "F\xE1scia obturat\xF3ria"
+      la: Fascia obturatoria
+    sourcePages: I:8-9,13-14; IV:33
+    sourceKind: label
+    implementationNote: Fascia not membrane
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: levator_tendinous_arch
+    layer: SoftTissue
+    selectionType: curve_or_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Tendinous arch of levator ani
+      tr: "Levator ani tendin\xF6z ark\u0131"
+      pt: "Arco tendinoso do elevador do \xE2nus"
+      la: Arcus tendineus musculi levatoris ani
+    sourcePages: I:12-13; IV:31,33
+    sourceKind: label
+    implementationNote: Attachment curve
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: endopelvic_fascia
+    layer: SoftTissue
+    selectionType: soft_tissue_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Endopelvic fascia
+      tr: Endopelvik fasya
+      pt: "F\xE1scia endop\xE9lvica"
+      la: Fascia endopelvica (descriptive)
+    sourcePages: I:6
+    sourceKind: text
+    implementationNote: Terminology review
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: pelvic_fascia_arch
+    layer: SoftTissue
+    selectionType: curve_or_mesh
+    laterality: bilateral
+    parentConcept: 
+    name:
+      en: Tendinous arch of pelvic fascia
+      tr: "Pelvik fasyan\u0131n tendin\xF6z ark\u0131"
+      pt: "Arco tend\xEDneo da f\xE1scia p\xE9lvica"
+      la: Arcus tendineus fasciae pelvis
+    sourcePages: I:6
+    sourceKind: text
+    implementationNote: Distinguish from levator arch
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: perineal_body
+    layer: SoftTissue
+    selectionType: soft_tissue_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Perineal body
+      tr: Perineal cisim
+      pt: Corpo perineal
+      la: Corpus perineale
+    sourcePages: I:6; IV:33
+    sourceKind: label
+    implementationNote: Central attachment region
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: perineal_membrane
+    layer: SoftTissue
+    selectionType: soft_tissue_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Perineal membrane
+      tr: Perineal membran
+      pt: "Membrana do per\xEDneo"
+      la: Membrana perinei
+    sourcePages: IV:33
+    sourceKind: label
+    implementationNote: Not obturator membrane
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: urethral_hiatus
+    layer: Spaces
+    selectionType: opening_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Urethral hiatus
+      tr: "\xDCretral a\xE7\u0131kl\u0131k"
+      pt: Hiato uretral
+      la: 
+    sourcePages: I:11
+    sourceKind: label
+    implementationNote: Latin pending review
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: rectal_hiatus
+    layer: Spaces
+    selectionType: opening_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Rectal hiatus
+      tr: "Rektal a\xE7\u0131kl\u0131k"
+      pt: Hiato retal
+      la: 
+    sourcePages: I:11
+    sourceKind: label
+    implementationNote: Latin pending review
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: anal_hiatus
+    layer: Spaces
+    selectionType: opening_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Anal hiatus
+      tr: "Anal a\xE7\u0131kl\u0131k"
+      pt: Hiato anal
+      la: 
+    sourcePages: I:14
+    sourceKind: label
+    implementationNote: Latin pending review; assess relation to rectal hiatus
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: urogenital_hiatus
+    layer: Spaces
+    selectionType: opening_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Urogenital hiatus
+      tr: "\xDCrogenital a\xE7\u0131kl\u0131k"
+      pt: Hiato urogenital
+      la: Hiatus urogenitalis
+    sourcePages: I:14
+    sourceKind: label
+    implementationNote: Opening, not solid mesh
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: uterus
+    layer: Organs
+    selectionType: whole_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Uterus
+      tr: Rahim
+      pt: "\xDAtero"
+      la: Uterus
+    sourcePages: I:3-7
+    sourceKind: label
+    implementationNote: Whole organ
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: cervix
+    layer: Organs
+    selectionType: surface_region
+    laterality: midline
+    parentConcept: uterus
+    name:
+      en: Cervix of uterus
+      tr: "Rahim a\u011Fz\u0131"
+      pt: "Colo do \xFAtero"
+      la: Cervix uteri
+    sourcePages: I:4; IV:21-24
+    sourceKind: label
+    implementationNote: Subregion
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: uterine_isthmus
+    layer: Organs
+    selectionType: surface_region
+    laterality: midline
+    parentConcept: uterus
+    name:
+      en: Uterine isthmus
+      tr: Uterus istmusu
+      pt: "Istmo do \xFAtero"
+      la: Isthmus uteri
+    sourcePages: I:4
+    sourceKind: label
+    implementationNote: Subregion
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: uterine_body
+    layer: Organs
+    selectionType: surface_region
+    laterality: midline
+    parentConcept: uterus
+    name:
+      en: Body of uterus
+      tr: "Rahim g\xF6vdesi"
+      pt: "Corpo do \xFAtero"
+      la: Corpus uteri
+    sourcePages: I:4
+    sourceKind: label
+    implementationNote: Subregion
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: uterine_fundus
+    layer: Organs
+    selectionType: surface_region
+    laterality: midline
+    parentConcept: uterus
+    name:
+      en: Fundus of uterus
+      tr: Rahim fundusu
+      pt: "Fundo do \xFAtero"
+      la: Fundus uteri
+    sourcePages: I:4-5,7
+    sourceKind: label
+    implementationNote: Subregion
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: cervical_canal
+    layer: Organs
+    selectionType: opening_overlay
+    laterality: midline
+    parentConcept: cervix
+    name:
+      en: Cervical canal
+      tr: Servikal kanal
+      pt: Canal cervical
+      la: Canalis cervicis uteri
+    sourcePages: I:4
+    sourceKind: text
+    implementationNote: Requires section view
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: internal_cervical_os
+    layer: Organs
+    selectionType: opening_overlay
+    laterality: midline
+    parentConcept: cervix
+    name:
+      en: Internal cervical os
+      tr: "\u0130\xE7 servikal a\xE7\u0131kl\u0131k"
+      pt: "Orif\xEDcio interno"
+      la: Ostium internum uteri
+    sourcePages: I:4
+    sourceKind: text
+    implementationNote: Verify terminology
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: external_cervical_os
+    layer: Organs
+    selectionType: opening_overlay
+    laterality: midline
+    parentConcept: cervix
+    name:
+      en: External cervical os
+      tr: "D\u0131\u015F servikal a\xE7\u0131kl\u0131k"
+      pt: "Orif\xEDcio externo"
+      la: Ostium uteri
+    sourcePages: I:4
+    sourceKind: text
+    implementationNote: Verify terminology
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: endometrium
+    layer: Organs
+    selectionType: section_layer
+    laterality: midline
+    parentConcept: uterus
+    name:
+      en: Endometrium
+      tr: Endometriyum
+      pt: "Endom\xE9trio"
+      la: Endometrium
+    sourcePages: I:7
+    sourceKind: text
+    implementationNote: Section view
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: myometrium
+    layer: Organs
+    selectionType: section_layer
+    laterality: midline
+    parentConcept: uterus
+    name:
+      en: Myometrium
+      tr: Miyometriyum
+      pt: "Miom\xE9trio"
+      la: Myometrium
+    sourcePages: I:7
+    sourceKind: text
+    implementationNote: Section view
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: perimetrium
+    layer: Organs
+    selectionType: section_layer
+    laterality: midline
+    parentConcept: uterus
+    name:
+      en: Perimetrium / serosa
+      tr: Perimetriyum / seroza
+      pt: "Serosa / Perim\xE9trio"
+      la: Perimetrium
+    sourcePages: I:4,7
+    sourceKind: text
+    implementationNote: Section view
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: vagina
+    layer: Organs
+    selectionType: whole_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Vagina
+      tr: Vajina
+      pt: Vagina
+      la: Vagina
+    sourcePages: I:3-6,8,11
+    sourceKind: label
+    implementationNote: Independent organ
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: bladder
+    layer: Organs
+    selectionType: whole_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Urinary bladder
+      tr: Mesane
+      pt: Bexiga
+      la: Vesica urinaria
+    sourcePages: I:3; IV:32
+    sourceKind: label
+    implementationNote: Independent organ
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: urethra
+    layer: Organs
+    selectionType: whole_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Urethra
+      tr: "\xDCretra"
+      pt: Uretra
+      la: Urethra
+    sourcePages: I:8; IV:31
+    sourceKind: label
+    implementationNote: Separate
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: rectum
+    layer: Organs
+    selectionType: whole_mesh
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Rectum
+      tr: Rektum
+      pt: Reto / Recto
+      la: Rectum
+    sourcePages: IV:31-32
+    sourceKind: label
+    implementationNote: Separate
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: anus
+    layer: Organs
+    selectionType: opening_overlay
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Anus
+      tr: "An\xFCs"
+      pt: "\xC2nus"
+      la: Anus
+    sourcePages: I:8
+    sourceKind: label
+    implementationNote: Opening
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: vulva
+    layer: Organs
+    selectionType: group
+    laterality: midline
+    parentConcept: 
+    name:
+      en: Vulva
+      tr: Vulva
+      pt: Vulva
+      la: Vulva
+    sourcePages: I:2
+    sourceKind: text
+    implementationNote: Scope extension, inspect assets
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: 
+  - conceptId: sacral_base
+    layer: Bones
+    selectionType: surface_region
+    laterality: midline
+    parentConcept: sacrum
+    name:
+      en: Base of sacrum
+      tr: "Sakrum taban\u0131"
+      pt: Base do sacro
+      la: Basis ossis sacri
+    sourcePages: I:18
+    sourceKind: extension
+    implementationNote: Superior surface of S1 incl. alae (proposed)
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: vertebral_body
+    layer: Bones
+    selectionType: surface_region
+    laterality: midline
+    parentConcept: l4|l5
+    name:
+      en: Vertebral body
+      tr: "Omur g\xF6vdesi"
+      pt: Corpo vertebral
+      la: Corpus vertebrae
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: Anterior to vertebral foramen
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: vertebral_arch
+    layer: Bones
+    selectionType: surface_region
+    laterality: midline
+    parentConcept: l4|l5
+    name:
+      en: Vertebral arch
+      tr: Omur kemeri
+      pt: Arco vertebral
+      la: Arcus vertebrae
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: All non-body geometry
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: spinous_process
+    layer: Bones
+    selectionType: surface_region
+    laterality: midline
+    parentConcept: vertebral_arch
+    name:
+      en: Spinous process
+      tr: "Dikensi \xE7\u0131k\u0131nt\u0131"
+      pt: Processo espinhoso
+      la: Processus spinosus
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: 
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: transverse_process
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral
+    parentConcept: vertebral_arch
+    name:
+      en: Transverse process
+      tr: "Enine \xE7\u0131k\u0131nt\u0131"
+      pt: Processo transverso
+      la: Processus transversus
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: 
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: m
+    assetStatus: region_mask
+  - conceptId: superior_articular_process
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral_pair
+    parentConcept: vertebral_arch
+    name:
+      en: Superior articular processes
+      tr: "\xDCst eklem \xE7\u0131k\u0131nt\u0131lar\u0131"
+      pt: Processos articulares superiores
+      la: Processus articulares superiores
+    sourcePages: I:19,34
+    sourceKind: extension
+    implementationNote: Left+right combined in v1
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: inferior_articular_process
+    layer: Bones
+    selectionType: surface_region
+    laterality: bilateral_pair
+    parentConcept: vertebral_arch
+    name:
+      en: Inferior articular processes
+      tr: "Alt eklem \xE7\u0131k\u0131nt\u0131lar\u0131"
+      pt: Processos articulares inferiores
+      la: Processus articulares inferiores
+    sourcePages: I:19,34
+    sourceKind: extension
+    implementationNote: Left+right combined in v1
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: vertebral_foramen
+    layer: Bones
+    selectionType: opening_overlay
+    laterality: midline
+    parentConcept: vertebral_arch
+    name:
+      en: Vertebral foramen
+      tr: "Omur deli\u011Fi"
+      pt: Forame vertebral
+      la: Foramen vertebrale
+    sourcePages: I:34
+    sourceKind: extension
+    implementationNote: Rim mask of opening
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: sacroiliac_joint_surface
+    layer: Joints
+    selectionType: contact_region_mask
+    laterality: bilateral
+    parentConcept: sacroiliac_joint
+    name:
+      en: Sacroiliac joint surface (contact region)
+      tr: "Sakroiliak eklem y\xFCzeyi"
+      pt: "Superf\xEDcie articular sacroil\xEDaca"
+      la: Facies auricularis
+    sourcePages: I:19
+    sourceKind: extension
+    implementationNote: Bone contact region <=3.5 mm; no cartilage geometry
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: f
+    assetStatus: region_mask
+  - conceptId: pubic_symphysis_surface
+    layer: Joints
+    selectionType: contact_region_mask
+    laterality: bilateral
+    parentConcept: pubic_symphysis
+    name:
+      en: Symphyseal surface of pubis
+      tr: "Pubisin simfiz y\xFCz\xFC"
+      pt: "Face sinfis\xE1ria do p\xFAbis"
+      la: Facies symphysialis
+    sourcePages: I:19
+    sourceKind: extension
+    implementationNote: Bone contact region; disc not modelled
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: f
+    assetStatus: region_mask
+  - conceptId: sacrococcygeal_joint_band
+    layer: Joints
+    selectionType: schematic_band
+    laterality: midline
+    parentConcept: sacrococcygeal_joint
+    name:
+      en: Sacrococcygeal joint (schematic band)
+      tr: "Sakrokoksigeal eklem (\u015Fematik)"
+      pt: "Articula\xE7\xE3o sacrococc\xEDgea (esquem\xE1tica)"
+      la: 
+    sourcePages: I:19
+    sourceKind: extension
+    implementationNote: "\xB12 mm band at proposed S5/Co1 plane; fused mesh"
+    reviewStatus: pending_expert_review
+    genderPt: m
+    genderLa: n
+    assetStatus: region_mask
+  - conceptId: l5s1_intervertebral_disc
+    layer: Joints
+    selectionType: missing_geometry
+    laterality: midline
+    parentConcept: lumbosacral_joint
+    name:
+      en: "L5\u2013S1 intervertebral disc"
+      tr: "L5\u2013S1 intervertebral disk"
+      pt: "Disco intervertebral L5\u2013S1"
+      la: Discus intervertebralis
+    sourcePages: I:19
+    sourceKind: extension
+    implementationNote: 'No disc mesh: schematic marker only'
+    reviewStatus: missing_geometry
+    genderPt: m
+    genderLa: n
+    assetStatus: missing_geometry
+  - conceptId: l5s1_facet_joint
+    layer: Joints
+    selectionType: contact_region_mask
+    laterality: bilateral
+    parentConcept: lumbosacral_joint
+    name:
+      en: "L5\u2013S1 facet joint"
+      tr: "L5\u2013S1 faset eklemi"
+      pt: "Articula\xE7\xE3o zigapofis\xE1ria L5\u2013S1"
+      la: Articulatio zygapophysialis
+    sourcePages: I:19
+    sourceKind: extension
+    implementationNote: Shown in course (posterior view)
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: f
+    assetStatus: region_mask
+  - conceptId: l4l5_intervertebral_disc
+    layer: Joints
+    selectionType: missing_geometry
+    laterality: midline
+    parentConcept: l4l5_articulation
+    name:
+      en: "L4\u2013L5 intervertebral disc"
+      tr: "L4\u2013L5 intervertebral disk"
+      pt: "Disco intervertebral L4\u2013L5"
+      la: Discus intervertebralis
+    sourcePages: 
+    sourceKind: extension
+    implementationNote: No disc mesh
+    reviewStatus: missing_geometry
+    genderPt: m
+    genderLa: n
+    assetStatus: missing_geometry
+  - conceptId: l4l5_facet_joint
+    layer: Joints
+    selectionType: contact_region_mask
+    laterality: bilateral
+    parentConcept: l4l5_articulation
+    name:
+      en: "L4\u2013L5 facet joint"
+      tr: "L4\u2013L5 faset eklemi"
+      pt: "Articula\xE7\xE3o zigapofis\xE1ria L4\u2013L5"
+      la: Articulatio zygapophysialis
+    sourcePages: 
+    sourceKind: extension
+    implementationNote: 
+    reviewStatus: pending_expert_review
+    genderPt: f
+    genderLa: f
+    assetStatus: region_mask
+  - conceptId: l4l5_articulation
+    layer: Joints
+    selectionType: group
+    laterality: midline
+    parentConcept: 
+    name:
+      en: "L4\u2013L5 articulation"
+      tr: "L4\u2013L5 eklemi"
+      pt: "Articula\xE7\xE3o L4\u2013L5"
+      la: 
+    sourcePages: 
+    sourceKind: extension
+    implementationNote: 'Group: disc + facets'
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: group
+  - conceptId: lm_pubic_symphysis_superior
+    layer: Landmarks
+    selectionType: landmark
+    laterality: midline
+    parentConcept: pubic_symphysis
+    name:
+      en: Superior point of pubic symphysis
+      tr: "Pubik simfizin \xFCst noktas\u0131"
+      pt: "Bordo superior da s\xEDnfise p\xFAbica"
+      la: 
+    sourcePages: I:23
+    sourceKind: extension
+    implementationNote: 
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: landmark/measurement
+  - conceptId: lm_pubic_symphysis_inferior
+    layer: Landmarks
+    selectionType: landmark
+    laterality: midline
+    parentConcept: pubic_symphysis
+    name:
+      en: Inferior point of pubic symphysis
+      tr: "Pubik simfizin alt noktas\u0131"
+      pt: "Bordo inferior da s\xEDnfise p\xFAbica"
+      la: 
+    sourcePages: I:23
+    sourceKind: extension
+    implementationNote: 
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: landmark/measurement
+  - conceptId: lm_pubic_symphysis_posterior
+    layer: Landmarks
+    selectionType: landmark
+    laterality: midline
+    parentConcept: pubic_symphysis
+    name:
+      en: Posterior point of pubic symphysis
+      tr: "Pubik simfizin arka noktas\u0131"
+      pt: "Face posterior da s\xEDnfise p\xFAbica"
+      la: 
+    sourcePages: I:23
+    sourceKind: extension
+    implementationNote: Obstetric conjugate needs surface
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: landmark/measurement
+  - conceptId: lm_sacroiliac_reference
+    layer: Landmarks
+    selectionType: landmark
+    laterality: bilateral
+    parentConcept: sacroiliac_joint
+    name:
+      en: Sacroiliac joint reference point
+      tr: "Sakroiliak eklem referans noktas\u0131"
+      pt: "Ponto de refer\xEAncia da articula\xE7\xE3o sacroil\xEDaca"
+      la: 
+    sourcePages: I:23
+    sourceKind: extension
+    implementationNote: Anterior-most SI contact point
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: 
+    assetStatus: landmark/measurement
+  - conceptId: anatomical_conjugate
+    layer: Measurements
+    selectionType: diameter
+    laterality: midline
+    parentConcept: pelvic_inlet
+    name:
+      en: Anatomical (true) conjugate
+      tr: Anatomik konjugat
+      pt: "Conjugado anat\xF3mico"
+      la: 
+    sourcePages: I:23
+    sourceKind: extension
+    implementationNote: Promontory -> superior symphysis
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: landmark/measurement
+  - conceptId: obstetric_conjugate
+    layer: Measurements
+    selectionType: diameter
+    laterality: midline
+    parentConcept: pelvic_inlet
+    name:
+      en: Obstetric conjugate
+      tr: Obstetrik konjugat
+      pt: "Conjugado obst\xE9trico"
+      la: 
+    sourcePages: I:23
+    sourceKind: extension
+    implementationNote: Promontory -> closest posterior symphysis surface
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: landmark/measurement
+  - conceptId: diagonal_conjugate
+    layer: Measurements
+    selectionType: diameter
+    laterality: midline
+    parentConcept: pelvic_inlet
+    name:
+      en: Diagonal conjugate
+      tr: Diyagonal konjugat
+      pt: Conjugado diagonal
+      la: 
+    sourcePages: 
+    sourceKind: extension
+    implementationNote: Promontory -> inferior symphysis
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: landmark/measurement
+  - conceptId: transverse_inlet_diameter
+    layer: Measurements
+    selectionType: diameter
+    laterality: midline
+    parentConcept: pelvic_inlet
+    name:
+      en: Transverse diameter of pelvic inlet
+      tr: "Pelvis giri\u015Finin transvers \xE7ap\u0131"
+      pt: "Di\xE2metro transverso da entrada p\xE9lvica"
+      la: 
+    sourcePages: I:23
+    sourceKind: label
+    implementationNote: 'Widest linea terminalis distance: surface-based, not computed in v1'
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: landmark/measurement
+  - conceptId: oblique_inlet_diameter
+    layer: Measurements
+    selectionType: diameter
+    laterality: bilateral
+    parentConcept: pelvic_inlet
+    name:
+      en: Oblique diameter of pelvic inlet
+      tr: "Pelvis giri\u015Finin oblik \xE7ap\u0131"
+      pt: "Di\xE2metro obl\xEDquo da entrada p\xE9lvica"
+      la: 
+    sourcePages: I:23
+    sourceKind: label
+    implementationNote: SI reference -> contralateral iliopubic eminence
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: 
+    assetStatus: landmark/measurement
+  - conceptId: interspinous_diameter
+    layer: Measurements
+    selectionType: diameter
+    laterality: midline
+    parentConcept: midpelvis
+    name:
+      en: Interspinous diameter
+      tr: "\u0130nterspin\xF6z \xE7ap"
+      pt: "Di\xE2metro interespinhoso"
+      la: 
+    sourcePages: I:23,31
+    sourceKind: extension
+    implementationNote: Ischial spine tips
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: landmark/measurement
+  - conceptId: intertuberous_diameter
+    layer: Measurements
+    selectionType: diameter
+    laterality: midline
+    parentConcept: pelvic_outlet
+    name:
+      en: Transverse diameter of pelvic outlet (intertuberous)
+      tr: "Pelvis \xE7\u0131k\u0131\u015F\u0131n\u0131n transvers \xE7ap\u0131"
+      pt: "Di\xE2metro transverso da sa\xEDda p\xE9lvica"
+      la: 
+    sourcePages: I:23
+    sourceKind: label
+    implementationNote: Lowest tuberosity points (approximation)
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: landmark/measurement
+  - conceptId: ap_outlet_diameter
+    layer: Measurements
+    selectionType: diameter
+    laterality: midline
+    parentConcept: pelvic_outlet
+    name:
+      en: Anteroposterior diameter of pelvic outlet
+      tr: "Pelvis \xE7\u0131k\u0131\u015F\u0131n\u0131n \xF6n-arka \xE7ap\u0131"
+      pt: "Di\xE2metro \xE2ntero-posterior da sa\xEDda p\xE9lvica"
+      la: 
+    sourcePages: I:23
+    sourceKind: label
+    implementationNote: Inferior symphysis -> coccyx apex
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: landmark/measurement
+  - conceptId: subpubic_angle
+    layer: Measurements
+    selectionType: angle
+    laterality: midline
+    parentConcept: pubic_arch
+    name:
+      en: Subpubic angle
+      tr: "Subpubik a\xE7\u0131"
+      pt: "\xC2ngulo subp\xFAbico"
+      la: 
+    sourcePages: I:25
+    sourceKind: extension
+    implementationNote: Angle between ischiopubic rami at symphysis
+    reviewStatus: latin_unresolved
+    genderPt: m
+    genderLa: n
+    assetStatus: landmark/measurement
+  meshes:
+  - structureId: Femur_Proximal_L
+    meshObject: Femur_Proximal_L
+    faceCount: 58024
+    visibilityGroup: femurs
+    wholeConceptId: femur
+    wholeSide: L
+    wholeNote: 
+    wholeSourcePages: I:8,16,34; IV:30
+    wholeName:
+      en: Left femur (proximal part)
+      tr: "Sol uyluk kemi\u011Fi (proksimal)"
+      pt: "F\xE9mur (parte proximal) esquerdo"
+      la: Femur sinistrum
+    atoms:
+    - id: 1
+      part: femur
+      details: []
+      faces: 22117
+    - id: 2
+      part: femur
+      details:
+      - femoral_head
+      faces: 12663
+    - id: 3
+      part: femur
+      details:
+      - femoral_neck
+      faces: 11062
+    - id: 4
+      part: femur
+      details:
+      - greater_trochanter
+      faces: 11123
+    - id: 5
+      part: femur
+      details:
+      - lesser_trochanter
+      faces: 1059
+    selections:
+    - selectionId: Femur_Proximal_L:femoral_head.L
+      conceptId: femoral_head
+      side: L
+      sourceKey: femoral_head
+      atomicIds: 02000000i
+      faceCount: 12663
+      name:
+        en: Left head of femur
+        tr: "Sol femur ba\u015F\u0131"
+        pt: "Cabe\xE7a do f\xE9mur esquerda"
+        la: Caput femoris sinistrum
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Femur_Proximal_L:femoral_neck.L
+      conceptId: femoral_neck
+      side: L
+      sourceKey: femoral_neck
+      atomicIds: 03000000i
+      faceCount: 11062
+      name:
+        en: Left neck of femur
+        tr: Sol femur boynu
+        pt: "Colo do f\xE9mur esquerdo"
+        la: Collum femoris sinistrum
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Femur_Proximal_L:greater_trochanter.L
+      conceptId: greater_trochanter
+      side: L
+      sourceKey: greater_trochanter
+      atomicIds: 04000000i
+      faceCount: 11123
+      name:
+        en: Left greater trochanter
+        tr: "Sol b\xFCy\xFCk trokanter"
+        pt: "Grande troc\xE2nter esquerdo"
+        la: Trochanter major sinister
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Femur_Proximal_L:lesser_trochanter.L
+      conceptId: lesser_trochanter
+      side: L
+      sourceKey: lesser_trochanter
+      atomicIds: 05000000i
+      faceCount: 1059
+      name:
+        en: Left lesser trochanter
+        tr: "Sol k\xFC\xE7\xFCk trokanter"
+        pt: "Pequeno troc\xE2nter esquerdo"
+        la: Trochanter minor sinister
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+  - structureId: Femur_Proximal_R
+    meshObject: Femur_Proximal_R
+    faceCount: 52054
+    visibilityGroup: femurs
+    wholeConceptId: femur
+    wholeSide: R
+    wholeNote: 
+    wholeSourcePages: I:8,16,34; IV:30
+    wholeName:
+      en: Right femur (proximal part)
+      tr: "Sa\u011F uyluk kemi\u011Fi (proksimal)"
+      pt: "F\xE9mur (parte proximal) direito"
+      la: Femur dextrum
+    atoms:
+    - id: 1
+      part: femur
+      details: []
+      faces: 19323
+    - id: 2
+      part: femur
+      details:
+      - femoral_head
+      faces: 12604
+    - id: 3
+      part: femur
+      details:
+      - femoral_neck
+      faces: 8760
+    - id: 4
+      part: femur
+      details:
+      - greater_trochanter
+      faces: 10615
+    - id: 5
+      part: femur
+      details:
+      - lesser_trochanter
+      faces: 752
+    selections:
+    - selectionId: Femur_Proximal_R:femoral_head.R
+      conceptId: femoral_head
+      side: R
+      sourceKey: femoral_head
+      atomicIds: 02000000i
+      faceCount: 12604
+      name:
+        en: Right head of femur
+        tr: "Sa\u011F femur ba\u015F\u0131"
+        pt: "Cabe\xE7a do f\xE9mur direita"
+        la: Caput femoris dextrum
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Femur_Proximal_R:femoral_neck.R
+      conceptId: femoral_neck
+      side: R
+      sourceKey: femoral_neck
+      atomicIds: 03000000i
+      faceCount: 8760
+      name:
+        en: Right neck of femur
+        tr: "Sa\u011F femur boynu"
+        pt: "Colo do f\xE9mur direito"
+        la: Collum femoris dextrum
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Femur_Proximal_R:greater_trochanter.R
+      conceptId: greater_trochanter
+      side: R
+      sourceKey: greater_trochanter
+      atomicIds: 04000000i
+      faceCount: 10615
+      name:
+        en: Right greater trochanter
+        tr: "Sa\u011F b\xFCy\xFCk trokanter"
+        pt: "Grande troc\xE2nter direito"
+        la: Trochanter major dexter
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Femur_Proximal_R:lesser_trochanter.R
+      conceptId: lesser_trochanter
+      side: R
+      sourceKey: lesser_trochanter
+      atomicIds: 05000000i
+      faceCount: 752
+      name:
+        en: Right lesser trochanter
+        tr: "Sa\u011F k\xFC\xE7\xFCk trokanter"
+        pt: "Pequeno troc\xE2nter direito"
+        la: Trochanter minor dexter
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+  - structureId: OsCoxa_L
+    meshObject: OsCoxa_L
+    faceCount: 140364
+    visibilityGroup: pelvis
+    wholeConceptId: hip_bone
+    wholeSide: L
+    wholeNote: 
+    wholeSourcePages: I:16-17
+    wholeName:
+      en: Left hip bone
+      tr: "Sol kal\xE7a kemi\u011Fi"
+      pt: "Il\xEDaco esquerdo"
+      la: Os coxae sinistrum
+    atoms:
+    - id: 1
+      part: ilium
+      details: []
+      faces: 83971
+    - id: 2
+      part: ilium
+      details:
+      - acetabulum
+      faces: 5124
+    - id: 3
+      part: ilium
+      details:
+      - asis
+      faces: 620
+    - id: 4
+      part: ilium
+      details:
+      - iliac_crest
+      faces: 7013
+    - id: 5
+      part: ilium
+      details:
+      - iliac_crest
+      - asis
+      faces: 55
+    - id: 6
+      part: ilium
+      details:
+      - iliopubic_eminence
+      faces: 313
+    - id: 7
+      part: ilium
+      details:
+      - ischial_spine
+      faces: 5
+    - id: 8
+      part: ilium
+      details:
+      - sacroiliac_joint_surface
+      faces: 7084
+    - id: 9
+      part: ischium
+      details: []
+      faces: 9529
+    - id: 10
+      part: ischium
+      details:
+      - acetabulum
+      faces: 1461
+    - id: 11
+      part: ischium
+      details:
+      - ischial_spine
+      faces: 739
+    - id: 12
+      part: ischium
+      details:
+      - ischial_tuberosity
+      faces: 6135
+    - id: 13
+      part: ischium
+      details:
+      - ischial_tuberosity
+      - obturator_foramen
+      faces: 242
+    - id: 14
+      part: ischium
+      details:
+      - ischiopubic_ramus
+      faces: 804
+    - id: 15
+      part: ischium
+      details:
+      - ischiopubic_ramus
+      - obturator_foramen
+      faces: 1266
+    - id: 16
+      part: ischium
+      details:
+      - obturator_foramen
+      faces: 642
+    - id: 17
+      part: pubis
+      details: []
+      faces: 5598
+    - id: 18
+      part: pubis
+      details:
+      - acetabulum
+      faces: 1036
+    - id: 19
+      part: pubis
+      details:
+      - iliopubic_eminence
+      faces: 136
+    - id: 20
+      part: pubis
+      details:
+      - ischiopubic_ramus
+      faces: 536
+    - id: 21
+      part: pubis
+      details:
+      - ischiopubic_ramus
+      - obturator_foramen
+      faces: 375
+    - id: 22
+      part: pubis
+      details:
+      - obturator_foramen
+      faces: 1781
+    - id: 23
+      part: pubis
+      details:
+      - obturator_foramen
+      - acetabulum
+      faces: 4
+    - id: 24
+      part: pubis
+      details:
+      - pubis_body
+      faces: 4993
+    - id: 25
+      part: pubis
+      details:
+      - pubis_body
+      - pubic_symphysis_surface
+      faces: 902
+    selections:
+    - selectionId: OsCoxa_L:ilium.L
+      conceptId: ilium
+      side: L
+      sourceKey: ilium
+      atomicIds: 0100000002000000030000000400000005000000060000000700000008000000i
+      faceCount: 104185
+      name:
+        en: Left ilium
+        tr: Sol ilium
+        pt: "\xCDlio esquerdo"
+        la: Os ilium sinistrum
+      sourcePages: I:16-17
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:ischium.L
+      conceptId: ischium
+      side: L
+      sourceKey: ischium
+      atomicIds: 090000000a0000000b0000000c0000000d0000000e0000000f00000010000000i
+      faceCount: 20818
+      name:
+        en: Left ischium
+        tr: "Sol oturak kemi\u011Fi"
+        pt: "\xCDsquion esquerdo"
+        la: Os ischii sinistrum
+      sourcePages: I:16-17
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:pubis.L
+      conceptId: pubis
+      side: L
+      sourceKey: pubis
+      atomicIds: 110000001200000013000000140000001500000016000000170000001800000019000000i
+      faceCount: 15361
+      name:
+        en: Left pubis
+        tr: "Sol \xE7at\u0131 kemi\u011Fi"
+        pt: "P\xFAbis esquerdo"
+        la: Os pubis sinistrum
+      sourcePages: I:16-17
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:iliac_crest.L
+      conceptId: iliac_crest
+      side: L
+      sourceKey: iliac_crest
+      atomicIds: 0400000005000000i
+      faceCount: 7068
+      name:
+        en: Left iliac crest
+        tr: Sol iliak krest
+        pt: "Crista il\xEDaca esquerda"
+        la: Crista iliaca sinistra
+      sourcePages: I:17; IV:29
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:asis.L
+      conceptId: asis
+      side: L
+      sourceKey: asis
+      atomicIds: 0300000005000000i
+      faceCount: 675
+      name:
+        en: Left anterior superior iliac spine
+        tr: "Sol \xF6n \xFCst iliak diken"
+        pt: "Espinha il\xEDaca \xE2ntero-superior esquerda (EIAS)"
+        la: Spina iliaca anterior superior sinistra
+      sourcePages: IV:27
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:ischial_spine.L
+      conceptId: ischial_spine
+      side: L
+      sourceKey: ischial_spine
+      atomicIds: 070000000b000000i
+      faceCount: 744
+      name:
+        en: Left ischial spine
+        tr: Sol iskiyal diken
+        pt: "Espinha isqui\xE1tica esquerda"
+        la: Spina ischiadica sinistra
+      sourcePages: I:10,12,17,23,27
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:ischial_tuberosity.L
+      conceptId: ischial_tuberosity
+      side: L
+      sourceKey: ischial_tuberosity
+      atomicIds: 0c0000000d000000i
+      faceCount: 6377
+      name:
+        en: Left ischial tuberosity
+        tr: "Sol iskiyal t\xFCberozite"
+        pt: "Tuberosidade isqui\xE1tica esquerda"
+        la: Tuber ischiadicum sinistrum
+      sourcePages: I:23-24,32; IV:33
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:pubis_body.L
+      conceptId: pubis_body
+      side: L
+      sourceKey: pubis_body
+      atomicIds: 1800000019000000i
+      faceCount: 5895
+      name:
+        en: Left body of pubis
+        tr: "Sol pubis g\xF6vdesi"
+        pt: "Corpo do p\xFAbis esquerdo"
+        la: Corpus ossis pubis sinistrum
+      sourcePages: I:17,19
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:iliopubic_eminence.L
+      conceptId: iliopubic_eminence
+      side: L
+      sourceKey: iliopubic_eminence
+      atomicIds: 0600000013000000i
+      faceCount: 449
+      name:
+        en: Left iliopubic eminence
+        tr: "Sol iliopubik kabart\u0131"
+        pt: "Emin\xEAncia iliop\xFAbica esquerda"
+        la: Eminentia iliopubica sinistra
+      sourcePages: I:23
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:ischiopubic_ramus.L
+      conceptId: ischiopubic_ramus
+      side: L
+      sourceKey: ischiopubic_ramus
+      atomicIds: 0e0000000f0000001400000015000000i
+      faceCount: 2981
+      name:
+        en: Left ischiopubic ramus
+        tr: Sol iskiopubik dal
+        pt: "Ramo isquiop\xFAbico esquerdo"
+        la: Ramus ischiopubicus sinister
+      sourcePages: I:25; IV:33
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:obturator_foramen.L
+      conceptId: obturator_foramen
+      side: L
+      sourceKey: obturator_foramen
+      atomicIds: 0d0000000f00000010000000150000001600000017000000i
+      faceCount: 4310
+      name:
+        en: Left obturator foramen
+        tr: Sol obturator delik
+        pt: Forame obturador esquerdo
+        la: Foramen obturatum sinistrum
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:acetabulum.L
+      conceptId: acetabulum
+      side: L
+      sourceKey: acetabulum
+      atomicIds: 020000000a0000001200000017000000i
+      faceCount: 7625
+      name:
+        en: Left acetabulum
+        tr: Sol asetabulum
+        pt: "Acet\xE1bulo esquerdo"
+        la: Acetabulum sinistrum
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:sacroiliac_joint_surface.L
+      conceptId: sacroiliac_joint_surface
+      side: L
+      sourceKey: sacroiliac_joint_surface
+      atomicIds: 08000000i
+      faceCount: 7084
+      name:
+        en: Left sacroiliac joint surface (contact region)
+        tr: "Sol sakroiliak eklem y\xFCzeyi"
+        pt: "Superf\xEDcie articular sacroil\xEDaca esquerda"
+        la: Facies auricularis sinistra
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_L:pubic_symphysis_surface.L
+      conceptId: pubic_symphysis_surface
+      side: L
+      sourceKey: pubic_symphysis_surface
+      atomicIds: 19000000i
+      faceCount: 902
+      name:
+        en: Left symphyseal surface of pubis
+        tr: "Sol pubisin simfiz y\xFCz\xFC"
+        pt: "Face sinfis\xE1ria do p\xFAbis esquerda"
+        la: Facies symphysialis sinistra
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+  - structureId: OsCoxa_R
+    meshObject: OsCoxa_R
+    faceCount: 148408
+    visibilityGroup: pelvis
+    wholeConceptId: hip_bone
+    wholeSide: R
+    wholeNote: 
+    wholeSourcePages: I:16-17
+    wholeName:
+      en: Right hip bone
+      tr: "Sa\u011F kal\xE7a kemi\u011Fi"
+      pt: "Il\xEDaco direito"
+      la: Os coxae dextrum
+    atoms:
+    - id: 1
+      part: ilium
+      details: []
+      faces: 90761
+    - id: 2
+      part: ilium
+      details:
+      - acetabulum
+      faces: 5438
+    - id: 3
+      part: ilium
+      details:
+      - asis
+      faces: 592
+    - id: 4
+      part: ilium
+      details:
+      - iliac_crest
+      faces: 6547
+    - id: 5
+      part: ilium
+      details:
+      - iliac_crest
+      - asis
+      faces: 61
+    - id: 6
+      part: ilium
+      details:
+      - iliopubic_eminence
+      faces: 8
+    - id: 7
+      part: ilium
+      details:
+      - ischial_spine
+      faces: 46
+    - id: 8
+      part: ilium
+      details:
+      - sacroiliac_joint_surface
+      faces: 7827
+    - id: 9
+      part: ischium
+      details: []
+      faces: 9937
+    - id: 10
+      part: ischium
+      details:
+      - acetabulum
+      faces: 1914
+    - id: 11
+      part: ischium
+      details:
+      - ischial_spine
+      faces: 575
+    - id: 12
+      part: ischium
+      details:
+      - ischial_tuberosity
+      faces: 5753
+    - id: 13
+      part: ischium
+      details:
+      - ischial_tuberosity
+      - obturator_foramen
+      faces: 76
+    - id: 14
+      part: ischium
+      details:
+      - ischiopubic_ramus
+      faces: 1362
+    - id: 15
+      part: ischium
+      details:
+      - ischiopubic_ramus
+      - obturator_foramen
+      faces: 1550
+    - id: 16
+      part: ischium
+      details:
+      - obturator_foramen
+      faces: 687
+    - id: 17
+      part: pubis
+      details: []
+      faces: 4886
+    - id: 18
+      part: pubis
+      details:
+      - acetabulum
+      faces: 1036
+    - id: 19
+      part: pubis
+      details:
+      - iliopubic_eminence
+      faces: 452
+    - id: 20
+      part: pubis
+      details:
+      - ischiopubic_ramus
+      faces: 676
+    - id: 21
+      part: pubis
+      details:
+      - ischiopubic_ramus
+      - obturator_foramen
+      faces: 388
+    - id: 22
+      part: pubis
+      details:
+      - obturator_foramen
+      faces: 2039
+    - id: 23
+      part: pubis
+      details:
+      - pubis_body
+      faces: 4930
+    - id: 24
+      part: pubis
+      details:
+      - pubis_body
+      - pubic_symphysis_surface
+      faces: 867
+    selections:
+    - selectionId: OsCoxa_R:ilium.R
+      conceptId: ilium
+      side: R
+      sourceKey: ilium
+      atomicIds: 0100000002000000030000000400000005000000060000000700000008000000i
+      faceCount: 111280
+      name:
+        en: Right ilium
+        tr: "Sa\u011F ilium"
+        pt: "\xCDlio direito"
+        la: Os ilium dextrum
+      sourcePages: I:16-17
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:ischium.R
+      conceptId: ischium
+      side: R
+      sourceKey: ischium
+      atomicIds: 090000000a0000000b0000000c0000000d0000000e0000000f00000010000000i
+      faceCount: 21854
+      name:
+        en: Right ischium
+        tr: "Sa\u011F oturak kemi\u011Fi"
+        pt: "\xCDsquion direito"
+        la: Os ischii dextrum
+      sourcePages: I:16-17
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:pubis.R
+      conceptId: pubis
+      side: R
+      sourceKey: pubis
+      atomicIds: 1100000012000000130000001400000015000000160000001700000018000000i
+      faceCount: 15274
+      name:
+        en: Right pubis
+        tr: "Sa\u011F \xE7at\u0131 kemi\u011Fi"
+        pt: "P\xFAbis direito"
+        la: Os pubis dextrum
+      sourcePages: I:16-17
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:iliac_crest.R
+      conceptId: iliac_crest
+      side: R
+      sourceKey: iliac_crest
+      atomicIds: 0400000005000000i
+      faceCount: 6608
+      name:
+        en: Right iliac crest
+        tr: "Sa\u011F iliak krest"
+        pt: "Crista il\xEDaca direita"
+        la: Crista iliaca dextra
+      sourcePages: I:17; IV:29
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:asis.R
+      conceptId: asis
+      side: R
+      sourceKey: asis
+      atomicIds: 0300000005000000i
+      faceCount: 653
+      name:
+        en: Right anterior superior iliac spine
+        tr: "Sa\u011F \xF6n \xFCst iliak diken"
+        pt: "Espinha il\xEDaca \xE2ntero-superior direita (EIAS)"
+        la: Spina iliaca anterior superior dextra
+      sourcePages: IV:27
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:ischial_spine.R
+      conceptId: ischial_spine
+      side: R
+      sourceKey: ischial_spine
+      atomicIds: 070000000b000000i
+      faceCount: 621
+      name:
+        en: Right ischial spine
+        tr: "Sa\u011F iskiyal diken"
+        pt: "Espinha isqui\xE1tica direita"
+        la: Spina ischiadica dextra
+      sourcePages: I:10,12,17,23,27
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:ischial_tuberosity.R
+      conceptId: ischial_tuberosity
+      side: R
+      sourceKey: ischial_tuberosity
+      atomicIds: 0c0000000d000000i
+      faceCount: 5829
+      name:
+        en: Right ischial tuberosity
+        tr: "Sa\u011F iskiyal t\xFCberozite"
+        pt: "Tuberosidade isqui\xE1tica direita"
+        la: Tuber ischiadicum dextrum
+      sourcePages: I:23-24,32; IV:33
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:pubis_body.R
+      conceptId: pubis_body
+      side: R
+      sourceKey: pubis_body
+      atomicIds: 1700000018000000i
+      faceCount: 5797
+      name:
+        en: Right body of pubis
+        tr: "Sa\u011F pubis g\xF6vdesi"
+        pt: "Corpo do p\xFAbis direito"
+        la: Corpus ossis pubis dextrum
+      sourcePages: I:17,19
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:iliopubic_eminence.R
+      conceptId: iliopubic_eminence
+      side: R
+      sourceKey: iliopubic_eminence
+      atomicIds: 0600000013000000i
+      faceCount: 460
+      name:
+        en: Right iliopubic eminence
+        tr: "Sa\u011F iliopubik kabart\u0131"
+        pt: "Emin\xEAncia iliop\xFAbica direita"
+        la: Eminentia iliopubica dextra
+      sourcePages: I:23
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:ischiopubic_ramus.R
+      conceptId: ischiopubic_ramus
+      side: R
+      sourceKey: ischiopubic_ramus
+      atomicIds: 0e0000000f0000001400000015000000i
+      faceCount: 3976
+      name:
+        en: Right ischiopubic ramus
+        tr: "Sa\u011F iskiopubik dal"
+        pt: "Ramo isquiop\xFAbico direito"
+        la: Ramus ischiopubicus dexter
+      sourcePages: I:25; IV:33
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:obturator_foramen.R
+      conceptId: obturator_foramen
+      side: R
+      sourceKey: obturator_foramen
+      atomicIds: 0d0000000f000000100000001500000016000000i
+      faceCount: 4740
+      name:
+        en: Right obturator foramen
+        tr: "Sa\u011F obturator delik"
+        pt: Forame obturador direito
+        la: Foramen obturatum dextrum
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:acetabulum.R
+      conceptId: acetabulum
+      side: R
+      sourceKey: acetabulum
+      atomicIds: 020000000a00000012000000i
+      faceCount: 8388
+      name:
+        en: Right acetabulum
+        tr: "Sa\u011F asetabulum"
+        pt: "Acet\xE1bulo direito"
+        la: Acetabulum dextrum
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:sacroiliac_joint_surface.R
+      conceptId: sacroiliac_joint_surface
+      side: R
+      sourceKey: sacroiliac_joint_surface
+      atomicIds: 08000000i
+      faceCount: 7827
+      name:
+        en: Right sacroiliac joint surface (contact region)
+        tr: "Sa\u011F sakroiliak eklem y\xFCzeyi"
+        pt: "Superf\xEDcie articular sacroil\xEDaca direita"
+        la: Facies auricularis dextra
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+    - selectionId: OsCoxa_R:pubic_symphysis_surface.R
+      conceptId: pubic_symphysis_surface
+      side: R
+      sourceKey: pubic_symphysis_surface
+      atomicIds: 18000000i
+      faceCount: 867
+      name:
+        en: Right symphyseal surface of pubis
+        tr: "Sa\u011F pubisin simfiz y\xFCz\xFC"
+        pt: "Face sinfis\xE1ria do p\xFAbis direita"
+        la: Facies symphysialis dextra
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+  - structureId: Sacrum_Coccyx
+    meshObject: Sacrum_Coccyx
+    faceCount: 94368
+    visibilityGroup: pelvis
+    wholeConceptId: sacrum_coccyx
+    wholeSide: midline
+    wholeNote: composite label of two catalog concepts (sacrum + coccyx); one physical mesh
+    wholeSourcePages: I:16,18
+    wholeName:
+      en: Sacrum and coccyx
+      tr: Sakrum ve koksiks
+      pt: "Sacro e c\xF3ccix"
+      la: Os sacrum et os coccygis
+    atoms:
+    - id: 1
+      part: coccyx
+      details: []
+      faces: 4908
+    - id: 2
+      part: coccyx
+      details:
+      - coccyx_apex
+      faces: 501
+    - id: 3
+      part: coccyx
+      details:
+      - sacrococcygeal_joint_band
+      faces: 432
+    - id: 4
+      part: sacrum
+      details: []
+      faces: 58660
+    - id: 5
+      part: sacrum
+      details:
+      - l5s1_facet_surface_L
+      faces: 572
+    - id: 6
+      part: sacrum
+      details:
+      - l5s1_facet_surface_R
+      faces: 543
+    - id: 7
+      part: sacrum
+      details:
+      - sacral_base
+      faces: 4835
+    - id: 8
+      part: sacrum
+      details:
+      - sacral_base
+      - l5s1_facet_surface_L
+      faces: 449
+    - id: 9
+      part: sacrum
+      details:
+      - sacral_base
+      - l5s1_facet_surface_R
+      faces: 410
+    - id: 10
+      part: sacrum
+      details:
+      - sacral_base
+      - sacroiliac_joint_surface_L
+      faces: 107
+    - id: 11
+      part: sacrum
+      details:
+      - sacral_base
+      - sacroiliac_joint_surface_R
+      faces: 79
+    - id: 12
+      part: sacrum
+      details:
+      - sacral_pelvic_surface
+      faces: 14295
+    - id: 13
+      part: sacrum
+      details:
+      - sacral_pelvic_surface
+      - sacroiliac_joint_surface_L
+      faces: 342
+    - id: 14
+      part: sacrum
+      details:
+      - sacral_pelvic_surface
+      - sacroiliac_joint_surface_R
+      faces: 289
+    - id: 15
+      part: sacrum
+      details:
+      - sacral_promontory
+      faces: 431
+    - id: 16
+      part: sacrum
+      details:
+      - sacroiliac_joint_surface_L
+      faces: 3250
+    - id: 17
+      part: sacrum
+      details:
+      - sacroiliac_joint_surface_R
+      faces: 3459
+    - id: 18
+      part: sacrum
+      details:
+      - sacrum_apex
+      faces: 292
+    - id: 19
+      part: sacrum
+      details:
+      - sacrum_apex
+      - sacral_pelvic_surface
+      faces: 161
+    - id: 20
+      part: sacrum
+      details:
+      - sacrum_apex
+      - sacrococcygeal_joint_band
+      faces: 353
+    selections:
+    - selectionId: Sacrum_Coccyx:sacrum
+      conceptId: sacrum
+      side: midline
+      sourceKey: sacrum
+      atomicIds: 0400000005000000060000000700000008000000090000000a0000000b0000000c0000000d0000000e0000000f0000001000000011000000120000001300000014000000i
+      faceCount: 88527
+      name:
+        en: Sacrum
+        tr: Sakrum
+        pt: Sacro
+        la: Os sacrum
+      sourcePages: I:16,18
+      validationStatus: proposed_unverified
+    - selectionId: Sacrum_Coccyx:coccyx
+      conceptId: coccyx
+      side: midline
+      sourceKey: coccyx
+      atomicIds: 010000000200000003000000i
+      faceCount: 5841
+      name:
+        en: Coccyx
+        tr: "Kuyruk sokumu kemi\u011Fi"
+        pt: "C\xF3ccix"
+        la: Os coccygis
+      sourcePages: I:16,18
+      validationStatus: proposed_unverified
+    - selectionId: Sacrum_Coccyx:sacral_base
+      conceptId: sacral_base
+      side: midline
+      sourceKey: sacral_base
+      atomicIds: 0700000008000000090000000a0000000b000000i
+      faceCount: 5880
+      name:
+        en: Base of sacrum
+        tr: "Sakrum taban\u0131"
+        pt: Base do sacro
+        la: Basis ossis sacri
+      sourcePages: I:18
+      validationStatus: proposed_unverified
+    - selectionId: Sacrum_Coccyx:sacral_promontory
+      conceptId: sacral_promontory
+      side: midline
+      sourceKey: sacral_promontory
+      atomicIds: 0f000000i
+      faceCount: 431
+      name:
+        en: Sacral promontory
+        tr: Sakral promontoryum
+        pt: "Promont\xF3rio sacral"
+        la: Promontorium
+      sourcePages: I:18,23,24,27,30
+      validationStatus: proposed_unverified
+    - selectionId: Sacrum_Coccyx:sacrum_apex
+      conceptId: sacrum_apex
+      side: midline
+      sourceKey: sacrum_apex
+      atomicIds: 120000001300000014000000i
+      faceCount: 806
+      name:
+        en: Apex of sacrum
+        tr: Sakrum ucu
+        pt: "\xC1pice do sacro"
+        la: Apex ossis sacri
+      sourcePages: I:16,27
+      validationStatus: proposed_unverified
+    - selectionId: Sacrum_Coccyx:sacral_pelvic_surface
+      conceptId: sacral_pelvic_surface
+      side: midline
+      sourceKey: sacral_pelvic_surface
+      atomicIds: 0c0000000d0000000e00000013000000i
+      faceCount: 15087
+      name:
+        en: Pelvic surface of sacrum
+        tr: "Sakrumun pelvik y\xFCz\xFC"
+        pt: Concavidade do sacro
+        la: Facies pelvica ossis sacri
+      sourcePages: I:24,27
+      validationStatus: proposed_unverified
+    - selectionId: Sacrum_Coccyx:coccyx_apex
+      conceptId: coccyx_apex
+      side: midline
+      sourceKey: coccyx_apex
+      atomicIds: 02000000i
+      faceCount: 501
+      name:
+        en: Apex of coccyx
+        tr: Koksiks ucu
+        pt: "\xC1pice do c\xF3ccix"
+        la: Apex ossis coccygis
+      sourcePages: I:23,27,32
+      validationStatus: proposed_unverified
+    - selectionId: Sacrum_Coccyx:sacroiliac_joint_surface.L
+      conceptId: sacroiliac_joint_surface
+      side: L
+      sourceKey: sacroiliac_joint_surface_L
+      atomicIds: 0a0000000d00000010000000i
+      faceCount: 3699
+      name:
+        en: Left sacroiliac joint surface (contact region)
+        tr: "Sol sakroiliak eklem y\xFCzeyi"
+        pt: "Superf\xEDcie articular sacroil\xEDaca esquerda"
+        la: Facies auricularis sinistra
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+    - selectionId: Sacrum_Coccyx:sacroiliac_joint_surface.R
+      conceptId: sacroiliac_joint_surface
+      side: R
+      sourceKey: sacroiliac_joint_surface_R
+      atomicIds: 0b0000000e00000011000000i
+      faceCount: 3827
+      name:
+        en: Right sacroiliac joint surface (contact region)
+        tr: "Sa\u011F sakroiliak eklem y\xFCzeyi"
+        pt: "Superf\xEDcie articular sacroil\xEDaca direita"
+        la: Facies auricularis dextra
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+    - selectionId: Sacrum_Coccyx:l5s1_facet_joint.L
+      conceptId: l5s1_facet_joint
+      side: L
+      sourceKey: l5s1_facet_surface_L
+      atomicIds: 0500000008000000i
+      faceCount: 1021
+      name:
+        en: "Left l5\u2013S1 facet joint"
+        tr: "Sol l5\u2013S1 faset eklemi"
+        pt: "Articula\xE7\xE3o zigapofis\xE1ria L5\u2013S1 esquerda"
+        la: Articulatio zygapophysialis sinistra
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+    - selectionId: Sacrum_Coccyx:l5s1_facet_joint.R
+      conceptId: l5s1_facet_joint
+      side: R
+      sourceKey: l5s1_facet_surface_R
+      atomicIds: 0600000009000000i
+      faceCount: 953
+      name:
+        en: "Right l5\u2013S1 facet joint"
+        tr: "Sa\u011F l5\u2013S1 faset eklemi"
+        pt: "Articula\xE7\xE3o zigapofis\xE1ria L5\u2013S1 direita"
+        la: Articulatio zygapophysialis dextra
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+    - selectionId: Sacrum_Coccyx:sacrococcygeal_joint_band
+      conceptId: sacrococcygeal_joint_band
+      side: midline
+      sourceKey: sacrococcygeal_joint_band
+      atomicIds: 0300000014000000i
+      faceCount: 785
+      name:
+        en: Sacrococcygeal joint (schematic band)
+        tr: "Sakrokoksigeal eklem (\u015Fematik)"
+        pt: "Articula\xE7\xE3o sacrococc\xEDgea (esquem\xE1tica)"
+        la: (Latin unresolved)
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+  - structureId: Vertebra_L4
+    meshObject: Vertebra_L4
+    faceCount: 49776
+    visibilityGroup: vertebrae
+    wholeConceptId: l4
+    wholeSide: midline
+    wholeNote: 
+    wholeSourcePages: I:34
+    wholeName:
+      en: Fourth lumbar vertebra
+      tr: 4. bel omuru
+      pt: "Quarta v\xE9rtebra lombar"
+      la: Vertebra lumbalis IV
+    atoms:
+    - id: 1
+      part: arch
+      details: []
+      faces: 3924
+    - id: 2
+      part: arch
+      details:
+      - inferior_articular_processes
+      faces: 597
+    - id: 3
+      part: arch
+      details:
+      - inferior_articular_processes
+      - inferior_facet_contact
+      faces: 1578
+    - id: 4
+      part: arch
+      details:
+      - inferior_articular_processes
+      - vertebral_foramen
+      faces: 19
+    - id: 5
+      part: arch
+      details:
+      - spinous_process
+      faces: 2880
+    - id: 6
+      part: arch
+      details:
+      - spinous_process
+      - inferior_articular_processes
+      faces: 112
+    - id: 7
+      part: arch
+      details:
+      - superior_articular_processes
+      faces: 3915
+    - id: 8
+      part: arch
+      details:
+      - superior_articular_processes
+      - vertebral_foramen
+      faces: 279
+    - id: 9
+      part: arch
+      details:
+      - transverse_process_L
+      faces: 1329
+    - id: 10
+      part: arch
+      details:
+      - transverse_process_R
+      faces: 1700
+    - id: 11
+      part: arch
+      details:
+      - vertebral_foramen
+      faces: 1694
+    - id: 12
+      part: body
+      details: []
+      faces: 30815
+    - id: 13
+      part: body
+      details:
+      - vertebral_foramen
+      faces: 934
+    selections:
+    - selectionId: Vertebra_L4:vertebral_body
+      conceptId: vertebral_body
+      side: midline
+      sourceKey: vertebral_body
+      atomicIds: 0c0000000d000000i
+      faceCount: 31749
+      name:
+        en: Vertebral body
+        tr: "Omur g\xF6vdesi"
+        pt: Corpo vertebral
+        la: Corpus vertebrae
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L4:vertebral_arch
+      conceptId: vertebral_arch
+      side: midline
+      sourceKey: vertebral_arch
+      atomicIds: 0100000002000000030000000400000005000000060000000700000008000000090000000a0000000b000000i
+      faceCount: 18027
+      name:
+        en: Vertebral arch
+        tr: Omur kemeri
+        pt: Arco vertebral
+        la: Arcus vertebrae
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L4:spinous_process
+      conceptId: spinous_process
+      side: midline
+      sourceKey: spinous_process
+      atomicIds: 0500000006000000i
+      faceCount: 2992
+      name:
+        en: Spinous process
+        tr: "Dikensi \xE7\u0131k\u0131nt\u0131"
+        pt: Processo espinhoso
+        la: Processus spinosus
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L4:transverse_process.L
+      conceptId: transverse_process
+      side: L
+      sourceKey: transverse_process_L
+      atomicIds: 09000000i
+      faceCount: 1329
+      name:
+        en: Left transverse process
+        tr: "Sol enine \xE7\u0131k\u0131nt\u0131"
+        pt: Processo transverso esquerdo
+        la: Processus transversus sinister
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L4:transverse_process.R
+      conceptId: transverse_process
+      side: R
+      sourceKey: transverse_process_R
+      atomicIds: 0a000000i
+      faceCount: 1700
+      name:
+        en: Right transverse process
+        tr: "Sa\u011F enine \xE7\u0131k\u0131nt\u0131"
+        pt: Processo transverso direito
+        la: Processus transversus dexter
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L4:superior_articular_process
+      conceptId: superior_articular_process
+      side: midline
+      sourceKey: superior_articular_processes
+      atomicIds: 0700000008000000i
+      faceCount: 4194
+      name:
+        en: Superior articular processes
+        tr: "\xDCst eklem \xE7\u0131k\u0131nt\u0131lar\u0131"
+        pt: Processos articulares superiores
+        la: Processus articulares superiores
+      sourcePages: I:19,34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L4:inferior_articular_process
+      conceptId: inferior_articular_process
+      side: midline
+      sourceKey: inferior_articular_processes
+      atomicIds: 02000000030000000400000006000000i
+      faceCount: 2306
+      name:
+        en: Inferior articular processes
+        tr: "Alt eklem \xE7\u0131k\u0131nt\u0131lar\u0131"
+        pt: Processos articulares inferiores
+        la: Processus articulares inferiores
+      sourcePages: I:19,34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L4:vertebral_foramen
+      conceptId: vertebral_foramen
+      side: midline
+      sourceKey: vertebral_foramen
+      atomicIds: 04000000080000000b0000000d000000i
+      faceCount: 2926
+      name:
+        en: Vertebral foramen
+        tr: "Omur deli\u011Fi"
+        pt: Forame vertebral
+        la: Foramen vertebrale
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L4:l4l5_facet_joint
+      conceptId: l4l5_facet_joint
+      side: midline
+      sourceKey: inferior_facet_contact
+      atomicIds: 03000000i
+      faceCount: 1578
+      name:
+        en: "L4\u2013L5 facet joint"
+        tr: "L4\u2013L5 faset eklemi"
+        pt: "Articula\xE7\xE3o zigapofis\xE1ria L4\u2013L5"
+        la: Articulatio zygapophysialis
+      sourcePages: '-'
+      validationStatus: proposed_unverified
+  - structureId: Vertebra_L5
+    meshObject: Vertebra_L5
+    faceCount: 46926
+    visibilityGroup: vertebrae
+    wholeConceptId: l5
+    wholeSide: midline
+    wholeNote: 
+    wholeSourcePages: I:19,34
+    wholeName:
+      en: Fifth lumbar vertebra
+      tr: 5. bel omuru
+      pt: "Quinta v\xE9rtebra lombar"
+      la: Vertebra lumbalis V
+    atoms:
+    - id: 1
+      part: arch
+      details: []
+      faces: 4491
+    - id: 2
+      part: arch
+      details:
+      - inferior_articular_processes
+      faces: 278
+    - id: 3
+      part: arch
+      details:
+      - inferior_articular_processes
+      - inferior_facet_contact
+      faces: 845
+    - id: 4
+      part: arch
+      details:
+      - inferior_articular_processes
+      - vertebral_foramen
+      faces: 15
+    - id: 5
+      part: arch
+      details:
+      - spinous_process
+      faces: 1580
+    - id: 6
+      part: arch
+      details:
+      - superior_articular_processes
+      faces: 2981
+    - id: 7
+      part: arch
+      details:
+      - superior_articular_processes
+      - vertebral_foramen
+      faces: 80
+    - id: 8
+      part: arch
+      details:
+      - transverse_process_L
+      faces: 1878
+    - id: 9
+      part: arch
+      details:
+      - transverse_process_R
+      faces: 1577
+    - id: 10
+      part: arch
+      details:
+      - vertebral_foramen
+      faces: 1667
+    - id: 11
+      part: body
+      details: []
+      faces: 30209
+    - id: 12
+      part: body
+      details:
+      - vertebral_foramen
+      faces: 1325
+    selections:
+    - selectionId: Vertebra_L5:vertebral_body
+      conceptId: vertebral_body
+      side: midline
+      sourceKey: vertebral_body
+      atomicIds: 0b0000000c000000i
+      faceCount: 31534
+      name:
+        en: Vertebral body
+        tr: "Omur g\xF6vdesi"
+        pt: Corpo vertebral
+        la: Corpus vertebrae
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L5:vertebral_arch
+      conceptId: vertebral_arch
+      side: midline
+      sourceKey: vertebral_arch
+      atomicIds: 0100000002000000030000000400000005000000060000000700000008000000090000000a000000i
+      faceCount: 15392
+      name:
+        en: Vertebral arch
+        tr: Omur kemeri
+        pt: Arco vertebral
+        la: Arcus vertebrae
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L5:spinous_process
+      conceptId: spinous_process
+      side: midline
+      sourceKey: spinous_process
+      atomicIds: 05000000i
+      faceCount: 1580
+      name:
+        en: Spinous process
+        tr: "Dikensi \xE7\u0131k\u0131nt\u0131"
+        pt: Processo espinhoso
+        la: Processus spinosus
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L5:transverse_process.L
+      conceptId: transverse_process
+      side: L
+      sourceKey: transverse_process_L
+      atomicIds: 08000000i
+      faceCount: 1878
+      name:
+        en: Left transverse process
+        tr: "Sol enine \xE7\u0131k\u0131nt\u0131"
+        pt: Processo transverso esquerdo
+        la: Processus transversus sinister
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L5:transverse_process.R
+      conceptId: transverse_process
+      side: R
+      sourceKey: transverse_process_R
+      atomicIds: 09000000i
+      faceCount: 1577
+      name:
+        en: Right transverse process
+        tr: "Sa\u011F enine \xE7\u0131k\u0131nt\u0131"
+        pt: Processo transverso direito
+        la: Processus transversus dexter
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L5:superior_articular_process
+      conceptId: superior_articular_process
+      side: midline
+      sourceKey: superior_articular_processes
+      atomicIds: 0600000007000000i
+      faceCount: 3061
+      name:
+        en: Superior articular processes
+        tr: "\xDCst eklem \xE7\u0131k\u0131nt\u0131lar\u0131"
+        pt: Processos articulares superiores
+        la: Processus articulares superiores
+      sourcePages: I:19,34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L5:inferior_articular_process
+      conceptId: inferior_articular_process
+      side: midline
+      sourceKey: inferior_articular_processes
+      atomicIds: 020000000300000004000000i
+      faceCount: 1138
+      name:
+        en: Inferior articular processes
+        tr: "Alt eklem \xE7\u0131k\u0131nt\u0131lar\u0131"
+        pt: Processos articulares inferiores
+        la: Processus articulares inferiores
+      sourcePages: I:19,34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L5:vertebral_foramen
+      conceptId: vertebral_foramen
+      side: midline
+      sourceKey: vertebral_foramen
+      atomicIds: 04000000070000000a0000000c000000i
+      faceCount: 3087
+      name:
+        en: Vertebral foramen
+        tr: "Omur deli\u011Fi"
+        pt: Forame vertebral
+        la: Foramen vertebrale
+      sourcePages: I:34
+      validationStatus: proposed_unverified
+    - selectionId: Vertebra_L5:l5s1_facet_joint
+      conceptId: l5s1_facet_joint
+      side: midline
+      sourceKey: inferior_facet_contact
+      atomicIds: 03000000i
+      faceCount: 845
+      name:
+        en: "L5\u2013S1 facet joint"
+        tr: "L5\u2013S1 faset eklemi"
+        pt: "Articula\xE7\xE3o zigapofis\xE1ria L5\u2013S1"
+        la: Articulatio zygapophysialis
+      sourcePages: I:19
+      validationStatus: proposed_unverified
+  jointGroups:
+  - key: group:sacroiliac_joint.L
+    conceptId: sacroiliac_joint
+    side: L
+    wholeMesh: 0
+    members:
+    - OsCoxa_L:sacroiliac_joint_surface.L
+    - Sacrum_Coccyx:sacroiliac_joint_surface.L
+    landmarks: []
+    name:
+      en: Left sacroiliac joint
+      tr: Sol sakroiliak eklem
+      pt: "Articula\xE7\xE3o sacroil\xEDaca esquerda"
+      la: Articulatio sacroiliaca sinistra
+    sourcePages: I:19,23; IV:25
+    note: 'Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled.'
+  - key: group:sacroiliac_joint.R
+    conceptId: sacroiliac_joint
+    side: R
+    wholeMesh: 0
+    members:
+    - OsCoxa_R:sacroiliac_joint_surface.R
+    - Sacrum_Coccyx:sacroiliac_joint_surface.R
+    landmarks: []
+    name:
+      en: Right sacroiliac joint
+      tr: "Sa\u011F sakroiliak eklem"
+      pt: "Articula\xE7\xE3o sacroil\xEDaca direita"
+      la: Articulatio sacroiliaca dextra
+    sourcePages: I:19,23; IV:25
+    note: 'Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled.'
+  - key: group:pubic_symphysis
+    conceptId: pubic_symphysis
+    side: midline
+    wholeMesh: 0
+    members:
+    - OsCoxa_L:pubic_symphysis_surface.L
+    - OsCoxa_R:pubic_symphysis_surface.R
+    landmarks:
+    - lm_pubic_symphysis_superior
+    - lm_pubic_symphysis_inferior
+    - lm_pubic_symphysis_posterior
+    name:
+      en: Pubic symphysis
+      tr: Pubik simfiz
+      pt: "S\xEDnfise p\xFAbica"
+      la: Symphysis pubica
+    sourcePages: I:8,19,23; IV:25
+    note: 'Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled.'
+  - key: group:hip_joint.L
+    conceptId: hip_joint
+    side: L
+    wholeMesh: 0
+    members:
+    - OsCoxa_L:acetabulum.L
+    - Femur_Proximal_L:femoral_head.L
+    landmarks:
+    - femoral_head.L
+    name:
+      en: Left hip joint
+      tr: "Sol kal\xE7a eklemi"
+      pt: "Articula\xE7\xE3o coxofemoral esquerda"
+      la: Articulatio coxae sinistra
+    sourcePages: I:34
+    note: 'Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled.'
+  - key: group:hip_joint.R
+    conceptId: hip_joint
+    side: R
+    wholeMesh: 0
+    members:
+    - OsCoxa_R:acetabulum.R
+    - Femur_Proximal_R:femoral_head.R
+    landmarks:
+    - femoral_head.R
+    name:
+      en: Right hip joint
+      tr: "Sa\u011F kal\xE7a eklemi"
+      pt: "Articula\xE7\xE3o coxofemoral direita"
+      la: Articulatio coxae dextra
+    sourcePages: I:34
+    note: 'Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled.'
+  - key: group:lumbosacral_joint
+    conceptId: lumbosacral_joint
+    side: midline
+    wholeMesh: 0
+    members:
+    - Vertebra_L5:l5s1_facet_joint
+    - Sacrum_Coccyx:l5s1_facet_joint.L
+    - Sacrum_Coccyx:l5s1_facet_joint.R
+    landmarks:
+    - l5s1_intervertebral_disc
+    name:
+      en: Lumbosacral joint
+      tr: Lumbosakral eklem
+      pt: "Articula\xE7\xE3o lombossacral"
+      la: Articulatio lumbosacralis
+    sourcePages: I:19
+    note: 'Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled.'
+  - key: group:l4l5_articulation
+    conceptId: l4l5_articulation
+    side: midline
+    wholeMesh: 0
+    members:
+    - Vertebra_L4:l4l5_facet_joint
+    landmarks:
+    - l4l5_intervertebral_disc
+    name:
+      en: "L4\u2013L5 articulation"
+      tr: "L4\u2013L5 eklemi"
+      pt: "Articula\xE7\xE3o L4\u2013L5"
+      la: 
+    sourcePages: '-'
+    note: 'Joint concept: union of bone contact-region masks. Cartilage / disc geometry is NOT modelled.'
+  - key: group:sacrococcygeal_joint
+    conceptId: sacrococcygeal_joint
+    side: midline
+    wholeMesh: 0
+    members:
+    - Sacrum_Coccyx:sacrococcygeal_joint_band
+    landmarks: []
+    name:
+      en: Sacrococcygeal joint
+      tr: Sakrokoksigeal eklem
+      pt: "Articula\xE7\xE3o sacrococc\xEDgea"
+      la: Articulatio sacrococcygea
+    sourcePages: I:19
+    note: Schematic band on a fused mesh; not a separate joint geometry.
+  bilateral:
+  - key: bilateral:acetabulum
+    conceptId: acetabulum
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Acetabulum
+      tr: Asetabulum
+      pt: "Acet\xE1bulo"
+      la: Acetabulum
+    sourcePages: I:34
+    note: 
+  - key: bilateral:asis
+    conceptId: asis
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Anterior superior iliac spine
+      tr: "\xD6n \xFCst iliak diken"
+      pt: "Espinha il\xEDaca \xE2ntero-superior (EIAS)"
+      la: Spina iliaca anterior superior
+    sourcePages: IV:27
+    note: 
+  - key: bilateral:femoral_head
+    conceptId: femoral_head
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Head of femur
+      tr: "Femur ba\u015F\u0131"
+      pt: "Cabe\xE7a do f\xE9mur"
+      la: Caput femoris
+    sourcePages: I:34
+    note: 
+  - key: bilateral:femoral_neck
+    conceptId: femoral_neck
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Neck of femur
+      tr: Femur boynu
+      pt: "Colo do f\xE9mur"
+      la: Collum femoris
+    sourcePages: I:34
+    note: 
+  - key: bilateral:greater_trochanter
+    conceptId: greater_trochanter
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Greater trochanter
+      tr: "B\xFCy\xFCk trokanter"
+      pt: "Grande troc\xE2nter"
+      la: Trochanter major
+    sourcePages: I:34
+    note: 
+  - key: bilateral:iliac_crest
+    conceptId: iliac_crest
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Iliac crest
+      tr: "\u0130liak krest"
+      pt: "Crista il\xEDaca"
+      la: Crista iliaca
+    sourcePages: I:17; IV:29
+    note: 
+  - key: bilateral:iliopubic_eminence
+    conceptId: iliopubic_eminence
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Iliopubic eminence
+      tr: "\u0130liopubik kabart\u0131"
+      pt: "Emin\xEAncia iliop\xFAbica"
+      la: Eminentia iliopubica
+    sourcePages: I:23
+    note: 
+  - key: bilateral:ilium
+    conceptId: ilium
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Ilium
+      tr: "\u0130lium"
+      pt: "\xCDlio"
+      la: Os ilium
+    sourcePages: I:16-17
+    note: 
+  - key: bilateral:ischial_spine
+    conceptId: ischial_spine
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Ischial spine
+      tr: "\u0130skiyal diken"
+      pt: "Espinha isqui\xE1tica"
+      la: Spina ischiadica
+    sourcePages: I:10,12,17,23,27
+    note: 
+  - key: bilateral:ischial_tuberosity
+    conceptId: ischial_tuberosity
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Ischial tuberosity
+      tr: "\u0130skiyal t\xFCberozite"
+      pt: "Tuberosidade isqui\xE1tica"
+      la: Tuber ischiadicum
+    sourcePages: I:23-24,32; IV:33
+    note: 
+  - key: bilateral:ischiopubic_ramus
+    conceptId: ischiopubic_ramus
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Ischiopubic ramus
+      tr: "\u0130skiopubik dal"
+      pt: "Ramo isquiop\xFAbico"
+      la: Ramus ischiopubicus
+    sourcePages: I:25; IV:33
+    note: 
+  - key: bilateral:ischium
+    conceptId: ischium
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Ischium
+      tr: "Oturak kemi\u011Fi"
+      pt: "\xCDsquion"
+      la: Os ischii
+    sourcePages: I:16-17
+    note: 
+  - key: bilateral:l5s1_facet_joint
+    conceptId: l5s1_facet_joint
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: "L5\u2013S1 facet joint"
+      tr: "L5\u2013S1 faset eklemi"
+      pt: "Articula\xE7\xE3o zigapofis\xE1ria L5\u2013S1"
+      la: Articulatio zygapophysialis
+    sourcePages: I:19
+    note: 
+  - key: bilateral:lesser_trochanter
+    conceptId: lesser_trochanter
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Lesser trochanter
+      tr: "K\xFC\xE7\xFCk trokanter"
+      pt: "Pequeno troc\xE2nter"
+      la: Trochanter minor
+    sourcePages: I:34
+    note: 
+  - key: bilateral:obturator_foramen
+    conceptId: obturator_foramen
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Obturator foramen
+      tr: Obturator delik
+      pt: Forame obturador
+      la: Foramen obturatum
+    sourcePages: I:19
+    note: 
+  - key: bilateral:pubic_symphysis_surface
+    conceptId: pubic_symphysis_surface
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Symphyseal surface of pubis
+      tr: "Pubisin simfiz y\xFCz\xFC"
+      pt: "Face sinfis\xE1ria do p\xFAbis"
+      la: Facies symphysialis
+    sourcePages: I:19
+    note: 
+  - key: bilateral:pubis
+    conceptId: pubis
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Pubis
+      tr: "\xC7at\u0131 kemi\u011Fi"
+      pt: "P\xFAbis"
+      la: Os pubis
+    sourcePages: I:16-17
+    note: 
+  - key: bilateral:pubis_body
+    conceptId: pubis_body
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Body of pubis
+      tr: "Pubis g\xF6vdesi"
+      pt: "Corpo do p\xFAbis"
+      la: Corpus ossis pubis
+    sourcePages: I:17,19
+    note: 
+  - key: bilateral:sacroiliac_joint_surface
+    conceptId: sacroiliac_joint_surface
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Sacroiliac joint surface (contact region)
+      tr: "Sakroiliak eklem y\xFCzeyi"
+      pt: "Superf\xEDcie articular sacroil\xEDaca"
+      la: Facies auricularis
+    sourcePages: I:19
+    note: 
+  - key: bilateral:transverse_process
+    conceptId: transverse_process
+    side: both
+    wholeMesh: 0
+    members: []
+    landmarks: []
+    name:
+      en: Transverse process
+      tr: "Enine \xE7\u0131k\u0131nt\u0131"
+      pt: Processo transverso
+      la: Processus transversus
+    sourcePages: I:34
+    note: 
+  - key: bilateral:hip_bone
+    conceptId: hip_bone
+    side: both
+    wholeMesh: 1
+    members: []
+    landmarks: []
+    name:
+      en: Hip bone
+      tr: "Kal\xE7a kemi\u011Fi"
+      pt: "Il\xEDaco / Osso do quadril"
+      la: Os coxae
+    sourcePages: I:16-17
+    note: 
+  - key: bilateral:femur
+    conceptId: femur
+    side: both
+    wholeMesh: 1
+    members: []
+    landmarks: []
+    name:
+      en: Femur (proximal part)
+      tr: "Uyluk kemi\u011Fi (proksimal)"
+      pt: "F\xE9mur (parte proximal)"
+      la: Femur
+    sourcePages: I:8,16,34; IV:30
+    note: 
+  landmarks:
+  - id: asis.L
+    objectName: LM_asis_L
+    parent: OsCoxa_L
+    conceptId: asis
+    side: L
+    status: provisional
+    note: 
+    schematic: 0
+    restBlenderMm: {x: 104.29, y: -75.73, z: 22.26}
+    name:
+      en: Left anterior superior iliac spine
+      tr: "Sol \xF6n \xFCst iliak diken"
+      pt: "Espinha il\xEDaca \xE2ntero-superior esquerda (EIAS)"
+      la: Spina iliaca anterior superior sinistra
+  - id: ischial_spine.L
+    objectName: LM_ischial_spine_L
+    parent: OsCoxa_L
+    conceptId: ischial_spine
+    side: L
+    status: provisional
+    note: 
+    schematic: 0
+    restBlenderMm: {x: 57.9, y: 21, z: -38.15}
+    name:
+      en: Left ischial spine
+      tr: Sol iskiyal diken
+      pt: "Espinha isqui\xE1tica esquerda"
+      la: Spina ischiadica sinistra
+  - id: ischial_tuberosity.L
+    objectName: LM_ischial_tuberosity_L
+    parent: OsCoxa_L
+    conceptId: ischial_tuberosity
+    side: L
+    status: provisional
+    note: lowest point of tuberosity region
+    schematic: 0
+    restBlenderMm: {x: 54.05, y: -5.99, z: -91.3}
+    name:
+      en: Left ischial tuberosity
+      tr: "Sol iskiyal t\xFCberozite"
+      pt: "Tuberosidade isqui\xE1tica esquerda"
+      la: Tuber ischiadicum sinistrum
+  - id: iliopubic_eminence.L
+    objectName: LM_iliopubic_eminence_L
+    parent: OsCoxa_L
+    conceptId: iliopubic_eminence
+    side: L
+    status: provisional
+    note: 
+    schematic: 0
+    restBlenderMm: {x: 64.2, y: -49.97, z: -29.22}
+    name:
+      en: Left iliopubic eminence
+      tr: "Sol iliopubik kabart\u0131"
+      pt: "Emin\xEAncia iliop\xFAbica esquerda"
+      la: Eminentia iliopubica sinistra
+  - id: lm_sacroiliac_reference.L
+    objectName: LM_sacroiliac_reference_L
+    parent: OsCoxa_L
+    conceptId: lm_sacroiliac_reference
+    side: L
+    status: provisional
+    note: 
+    schematic: 0
+    restBlenderMm: {x: 57.55, y: -2.17, z: 45.1}
+    name:
+      en: Left sacroiliac joint reference point
+      tr: "Sol sakroiliak eklem referans noktas\u0131"
+      pt: "Ponto de refer\xEAncia da articula\xE7\xE3o sacroil\xEDaca esquerdo"
+      la: 
+  - id: asis.R
+    objectName: LM_asis_R
+    parent: OsCoxa_R
+    conceptId: asis
+    side: R
+    status: provisional
+    note: 
+    schematic: 0
+    restBlenderMm: {x: -102.99, y: -76.56, z: 20.51}
+    name:
+      en: Right anterior superior iliac spine
+      tr: "Sa\u011F \xF6n \xFCst iliak diken"
+      pt: "Espinha il\xEDaca \xE2ntero-superior direita (EIAS)"
+      la: Spina iliaca anterior superior dextra
+  - id: ischial_spine.R
+    objectName: LM_ischial_spine_R
+    parent: OsCoxa_R
+    conceptId: ischial_spine
+    side: R
+    status: provisional
+    note: 
+    schematic: 0
+    restBlenderMm: {x: -54.81, y: 18.54, z: -37.68}
+    name:
+      en: Right ischial spine
+      tr: "Sa\u011F iskiyal diken"
+      pt: "Espinha isqui\xE1tica direita"
+      la: Spina ischiadica dextra
+  - id: ischial_tuberosity.R
+    objectName: LM_ischial_tuberosity_R
+    parent: OsCoxa_R
+    conceptId: ischial_tuberosity
+    side: R
+    status: provisional
+    note: lowest point of tuberosity region
+    schematic: 0
+    restBlenderMm: {x: -53.77, y: -9, z: -96.1}
+    name:
+      en: Right ischial tuberosity
+      tr: "Sa\u011F iskiyal t\xFCberozite"
+      pt: "Tuberosidade isqui\xE1tica direita"
+      la: Tuber ischiadicum dextrum
+  - id: iliopubic_eminence.R
+    objectName: LM_iliopubic_eminence_R
+    parent: OsCoxa_R
+    conceptId: iliopubic_eminence
+    side: R
+    status: provisional
+    note: 
+    schematic: 0
+    restBlenderMm: {x: -36.42, y: -53.23, z: -36.82}
+    name:
+      en: Right iliopubic eminence
+      tr: "Sa\u011F iliopubik kabart\u0131"
+      pt: "Emin\xEAncia iliop\xFAbica direita"
+      la: Eminentia iliopubica dextra
+  - id: lm_sacroiliac_reference.R
+    objectName: LM_sacroiliac_reference_R
+    parent: OsCoxa_R
+    conceptId: lm_sacroiliac_reference
+    side: R
+    status: provisional
+    note: 
+    schematic: 0
+    restBlenderMm: {x: -55.7, y: -4.06, z: 44.82}
+    name:
+      en: Right sacroiliac joint reference point
+      tr: "Sa\u011F sakroiliak eklem referans noktas\u0131"
+      pt: "Ponto de refer\xEAncia da articula\xE7\xE3o sacroil\xEDaca direito"
+      la: 
+  - id: lm_pubic_symphysis_superior
+    objectName: LM_pubic_symphysis_superior
+    parent: OsCoxa_L
+    conceptId: lm_pubic_symphysis_superior
+    side: midline
+    status: provisional
+    note: midline point taken from left symphyseal contact region; parent OsCoxa_L (provisional)
+    schematic: 0
+    restBlenderMm: {x: 4.83, y: -61.04, z: -49.64}
+    name:
+      en: Superior point of pubic symphysis
+      tr: "Pubik simfizin \xFCst noktas\u0131"
+      pt: "Bordo superior da s\xEDnfise p\xFAbica"
+      la: 
+  - id: lm_pubic_symphysis_inferior
+    objectName: LM_pubic_symphysis_inferior
+    parent: OsCoxa_L
+    conceptId: lm_pubic_symphysis_inferior
+    side: midline
+    status: provisional
+    note: midline point taken from left symphyseal contact region; parent OsCoxa_L (provisional)
+    schematic: 0
+    restBlenderMm: {x: 3.9, y: -41.2, z: -69.77}
+    name:
+      en: Inferior point of pubic symphysis
+      tr: "Pubik simfizin alt noktas\u0131"
+      pt: "Bordo inferior da s\xEDnfise p\xFAbica"
+      la: 
+  - id: lm_pubic_symphysis_posterior
+    objectName: LM_pubic_symphysis_posterior
+    parent: OsCoxa_L
+    conceptId: lm_pubic_symphysis_posterior
+    side: midline
+    status: provisional
+    note: midline point taken from left symphyseal contact region; parent OsCoxa_L (provisional)
+    schematic: 0
+    restBlenderMm: {x: 3.65, y: -36.51, z: -66.52}
+    name:
+      en: Posterior point of pubic symphysis
+      tr: "Pubik simfizin arka noktas\u0131"
+      pt: "Face posterior da s\xEDnfise p\xFAbica"
+      la: 
+  - id: sacral_promontory
+    objectName: LM_sacral_promontory
+    parent: Sacrum_Coccyx
+    conceptId: sacral_promontory
+    side: midline
+    status: provisional
+    note: 
+    schematic: 0
+    restBlenderMm: {x: -3.78, y: -16.78, z: 51.64}
+    name:
+      en: Sacral promontory
+      tr: Sakral promontoryum
+      pt: "Promont\xF3rio sacral"
+      la: Promontorium
+  - id: sacrum_apex
+    objectName: LM_sacrum_apex
+    parent: Sacrum_Coccyx
+    conceptId: sacrum_apex
+    side: midline
+    status: provisional
+    note: centre of proposed S5/Co1 plane section
+    schematic: 0
+    restBlenderMm: {x: -0.54, y: 63.69, z: -10.44}
+    name:
+      en: Apex of sacrum
+      tr: Sakrum ucu
+      pt: "\xC1pice do sacro"
+      la: Apex ossis sacri
+  - id: coccyx_apex
+    objectName: LM_coccyx_apex
+    parent: Sacrum_Coccyx
+    conceptId: coccyx_apex
+    side: midline
+    status: provisional
+    note: lowest vertex; fused mesh
+    schematic: 0
+    restBlenderMm: {x: -4.81, y: 41.81, z: -42.97}
+    name:
+      en: Apex of coccyx
+      tr: Koksiks ucu
+      pt: "\xC1pice do c\xF3ccix"
+      la: Apex ossis coccygis
+  - id: femoral_head.L
+    objectName: LM_femoral_head_center_L
+    parent: Femur_Proximal_L
+    conceptId: femoral_head
+    side: L
+    status: provisional
+    note: sphere-fit centre
+    schematic: 0
+    restBlenderMm: {x: 83.98, y: -26.67, z: -34.53}
+    name:
+      en: Left head of femur
+      tr: "Sol femur ba\u015F\u0131"
+      pt: "Cabe\xE7a do f\xE9mur esquerda"
+      la: Caput femoris sinistrum
+  - id: femoral_head.R
+    objectName: LM_femoral_head_center_R
+    parent: Femur_Proximal_R
+    conceptId: femoral_head
+    side: R
+    status: provisional
+    note: sphere-fit centre
+    schematic: 0
+    restBlenderMm: {x: -81.63, y: -30.24, z: -36.94}
+    name:
+      en: Right head of femur
+      tr: "Sa\u011F femur ba\u015F\u0131"
+      pt: "Cabe\xE7a do f\xE9mur direita"
+      la: Caput femoris dextrum
+  - id: l5s1_intervertebral_disc
+    objectName: JM_L5S1_disc_schematic
+    parent: Pivot_L5S1
+    conceptId: l5s1_intervertebral_disc
+    side: midline
+    status: provisional
+    note: SCHEMATIC marker - no disc geometry
+    schematic: 1
+    restBlenderMm: {x: 3.37, y: -15.96, z: 60.27}
+    name:
+      en: "L5\u2013S1 intervertebral disc"
+      tr: "L5\u2013S1 intervertebral disk"
+      pt: "Disco intervertebral L5\u2013S1"
+      la: Discus intervertebralis
+  - id: l4l5_intervertebral_disc
+    objectName: JM_L4L5_disc_schematic
+    parent: Pivot_L4L5
+    conceptId: l4l5_intervertebral_disc
+    side: midline
+    status: provisional
+    note: SCHEMATIC marker - no disc geometry
+    schematic: 1
+    restBlenderMm: {x: 9.55, y: -25.53, z: 94.88}
+    name:
+      en: "L4\u2013L5 intervertebral disc"
+      tr: "L4\u2013L5 intervertebral disk"
+      pt: "Disco intervertebral L4\u2013L5"
+      la: Discus intervertebralis
+  measurements:
+  - id: anatomical_conjugate
+    isAngle: 0
+    points:
+    - sacral_promontory
+    - lm_pubic_symphysis_superior
+    hasModelValue: 1
+    modelValue: 110.9
+    requiresSurface: 0
+    status: provisional_model_measurement
+    textbookReference: ~11 cm (I:23, conjugado)
+    note: 
+    name:
+      en: Anatomical (true) conjugate
+      tr: Anatomik konjugat
+      pt: "Conjugado anat\xF3mico"
+      la: 
+  - id: obstetric_conjugate
+    isAngle: 0
+    points:
+    - sacral_promontory
+    - surface:pubis_body(L,R)
+    hasModelValue: 1
+    modelValue: 106.4
+    requiresSurface: 1
+    status: provisional_model_measurement
+    textbookReference: 
+    note: 
+    name:
+      en: Obstetric conjugate
+      tr: Obstetrik konjugat
+      pt: "Conjugado obst\xE9trico"
+      la: 
+  - id: diagonal_conjugate
+    isAngle: 0
+    points:
+    - sacral_promontory
+    - lm_pubic_symphysis_inferior
+    hasModelValue: 1
+    modelValue: 124.1
+    requiresSurface: 0
+    status: provisional_model_measurement
+    textbookReference: 
+    note: clinically measured with soft tissue; bony proxy only
+    name:
+      en: Diagonal conjugate
+      tr: Diyagonal konjugat
+      pt: Conjugado diagonal
+      la: 
+  - id: transverse_inlet_diameter
+    isAngle: 0
+    points:
+    - surface:linea_terminalis_L
+    - surface:linea_terminalis_R
+    hasModelValue: 0
+    modelValue: 0
+    requiresSurface: 1
+    status: not_computed_v1
+    textbookReference: ~13 cm (I:23)
+    note: 
+    name:
+      en: Transverse diameter of pelvic inlet
+      tr: "Pelvis giri\u015Finin transvers \xE7ap\u0131"
+      pt: "Di\xE2metro transverso da entrada p\xE9lvica"
+      la: 
+  - id: oblique_inlet_diameter.R
+    isAngle: 0
+    points:
+    - lm_sacroiliac_reference.R
+    - iliopubic_eminence.L
+    hasModelValue: 1
+    modelValue: 148.2
+    requiresSurface: 0
+    status: provisional_model_measurement
+    textbookReference: ~12.5 cm (I:23)
+    note: 
+    name:
+      en: Right oblique diameter of pelvic inlet
+      tr: "Sa\u011F pelvis giri\u015Finin oblik \xE7ap\u0131"
+      pt: "Di\xE2metro obl\xEDquo da entrada p\xE9lvica direito"
+      la: 
+  - id: oblique_inlet_diameter.L
+    isAngle: 0
+    points:
+    - lm_sacroiliac_reference.L
+    - iliopubic_eminence.R
+    hasModelValue: 1
+    modelValue: 134.7
+    requiresSurface: 0
+    status: provisional_model_measurement
+    textbookReference: ~12.5 cm (I:23)
+    note: 
+    name:
+      en: Left oblique diameter of pelvic inlet
+      tr: "Sol pelvis giri\u015Finin oblik \xE7ap\u0131"
+      pt: "Di\xE2metro obl\xEDquo da entrada p\xE9lvica esquerdo"
+      la: 
+  - id: interspinous_diameter
+    isAngle: 0
+    points:
+    - ischial_spine.L
+    - ischial_spine.R
+    hasModelValue: 1
+    modelValue: 112.7
+    requiresSurface: 0
+    status: provisional_model_measurement
+    textbookReference: 
+    note: 
+    name:
+      en: Interspinous diameter
+      tr: "\u0130nterspin\xF6z \xE7ap"
+      pt: "Di\xE2metro interespinhoso"
+      la: 
+  - id: intertuberous_diameter
+    isAngle: 0
+    points:
+    - ischial_tuberosity.L
+    - ischial_tuberosity.R
+    hasModelValue: 1
+    modelValue: 108
+    requiresSurface: 0
+    status: provisional_model_measurement
+    textbookReference: ~11 cm (I:23)
+    note: lowest points; textbook uses inner tuberosity surfaces
+    name:
+      en: Transverse diameter of pelvic outlet (intertuberous)
+      tr: "Pelvis \xE7\u0131k\u0131\u015F\u0131n\u0131n transvers \xE7ap\u0131"
+      pt: "Di\xE2metro transverso da sa\xEDda p\xE9lvica"
+      la: 
+  - id: ap_outlet_diameter
+    isAngle: 0
+    points:
+    - lm_pubic_symphysis_inferior
+    - coccyx_apex
+    hasModelValue: 1
+    modelValue: 87.7
+    requiresSurface: 0
+    status: provisional_model_measurement
+    textbookReference: "9.5\u201311.5 cm (I:23, varies with coccyx mobility)"
+    note: 
+    name:
+      en: Anteroposterior diameter of pelvic outlet
+      tr: "Pelvis \xE7\u0131k\u0131\u015F\u0131n\u0131n \xF6n-arka \xE7ap\u0131"
+      pt: "Di\xE2metro \xE2ntero-posterior da sa\xEDda p\xE9lvica"
+      la: 
+  - id: subpubic_angle
+    isAngle: 1
+    points:
+    - lm_pubic_symphysis_inferior
+    - centroid:ischiopubic_ramus.L
+    - centroid:ischiopubic_ramus.R
+    hasModelValue: 1
+    modelValue: 121.7
+    requiresSurface: 0
+    status: provisional_model_measurement
+    textbookReference: 
+    note: ramus-centroid approximation
+    name:
+      en: Subpubic angle
+      tr: "Subpubik a\xE7\u0131"
+      pt: "\xC2ngulo subp\xFAbico"
+      la: 
+  uiStrings:
+  - key: app_title
+    text:
+      en: "PelVR \u2014 Bone Anatomy Explorer"
+      tr: "PelVR \u2014 Kemik Anatomisi Gezgini"
+      pt: "PelVR \u2014 Explorador de Anatomia \xD3ssea"
+      la: "PelVR \u2014 Bone Anatomy Explorer"
+  - key: level_whole
+    text:
+      en: Whole bone
+      tr: "T\xFCm kemik"
+      pt: Osso inteiro
+      la: Whole bone
+  - key: level_region
+    text:
+      en: Region
+      tr: "B\xF6lge"
+      pt: "Regi\xE3o"
+      la: Region
+  - key: level_detail
+    text:
+      en: Detail
+      tr: "Ayr\u0131nt\u0131"
+      pt: Detalhe
+      la: Detail
+  - key: reset
+    text:
+      en: Reset
+      tr: "S\u0131f\u0131rla"
+      pt: Repor
+      la: Reset
+  - key: search
+    text:
+      en: "Search structures\u2026"
+      tr: "Yap\u0131 ara\u2026"
+      pt: "Procurar estruturas\u2026"
+      la: "Search structures\u2026"
+  - key: tab_info
+    text:
+      en: Info
+      tr: Bilgi
+      pt: "Informa\xE7\xE3o"
+      la: Info
+  - key: tab_visibility
+    text:
+      en: Visibility
+      tr: "G\xF6r\xFCn\xFCrl\xFCk"
+      pt: Visibilidade
+      la: Visibility
+  - key: tab_measure
+    text:
+      en: Measurements
+      tr: "\xD6l\xE7\xFCmler"
+      pt: "Medi\xE7\xF5es"
+      la: Measurements
+  - key: nothing_selected
+    text:
+      en: Click a bone or choose a structure from the list.
+      tr: "Bir kemi\u011Fe t\u0131klay\u0131n veya listeden bir yap\u0131 se\xE7in."
+      pt: Clique num osso ou escolha uma estrutura da lista.
+      la: Click a bone or choose a structure from the list.
+  - key: status_unverified
+    text:
+      en: "PROPOSED / UNVERIFIED \u2014 boundaries are not expert-validated"
+      tr: "\xD6NER\u0130LEN / DO\u011ERULANMAMI\u015E \u2014 s\u0131n\u0131rlar uzman onayl\u0131 de\u011Fil"
+      pt: "PROPOSTO / N\xC3O VALIDADO \u2014 limites n\xE3o validados por especialista"
+      la: "PROPOSED / UNVERIFIED \u2014 boundaries are not expert-validated"
+  - key: no_description
+    text:
+      en: No approved educational description is available yet.
+      tr: "Hen\xFCz onayl\u0131 bir e\u011Fitim a\xE7\u0131klamas\u0131 yok."
+      pt: "Ainda n\xE3o existe uma descri\xE7\xE3o educativa aprovada."
+      la: No approved educational description is available yet.
+  - key: latin
+    text:
+      en: Latin
+      tr: Latince
+      pt: Latim
+      la: Latin
+  - key: side
+    text:
+      en: Side
+      tr: Taraf
+      pt: Lado
+      la: Side
+  - key: structure
+    text:
+      en: Structure
+      tr: "Yap\u0131"
+      pt: Estrutura
+      la: Structure
+  - key: type
+    text:
+      en: Type
+      tr: "T\xFCr"
+      pt: Tipo
+      la: Type
+  - key: source
+    text:
+      en: Course pages
+      tr: "Ders sayfalar\u0131"
+      pt: "P\xE1ginas do curso"
+      la: Course pages
+  - key: part_of
+    text:
+      en: Part of
+      tr: "\u015Eunun par\xE7as\u0131"
+      pt: Parte de
+      la: Part of
+  - key: contains
+    text:
+      en: Contains
+      tr: "\u0130\xE7erdikleri"
+      pt: "Cont\xE9m"
+      la: Contains
+  - key: at_point
+    text:
+      en: At the clicked point
+      tr: "T\u0131klanan noktada"
+      pt: No ponto clicado
+      la: At the clicked point
+  - key: type_whole
+    text:
+      en: Whole physical bone
+      tr: "Fiziksel kemi\u011Fin tamam\u0131"
+      pt: "Osso f\xEDsico inteiro"
+      la: Whole physical bone
+  - key: type_region
+    text:
+      en: Anatomical region (surface mask on the bone)
+      tr: "Anatomik b\xF6lge (kemik \xFCzerinde y\xFCzey maskesi)"
+      pt: "Regi\xE3o anat\xF3mica (m\xE1scara de superf\xEDcie no osso)"
+      la: Anatomical region (surface mask on the bone)
+  - key: type_contact
+    text:
+      en: Contact-region mask (bone surface; no cartilage geometry)
+      tr: "Temas b\xF6lgesi maskesi (kemik y\xFCzeyi; k\u0131k\u0131rdak geometrisi yok)"
+      pt: "M\xE1scara de regi\xE3o de contacto (superf\xEDcie \xF3ssea; sem geometria de cartilagem)"
+      la: Contact-region mask (bone surface; no cartilage geometry)
+  - key: type_schematic
+    text:
+      en: Schematic overlay (not real geometry)
+      tr: "\u015Eematik g\xF6sterim (ger\xE7ek geometri de\u011Fil)"
+      pt: "Sobreposi\xE7\xE3o esquem\xE1tica (n\xE3o \xE9 geometria real)"
+      la: Schematic overlay (not real geometry)
+  - key: type_joint
+    text:
+      en: "Joint concept \u2014 union of contact masks; cartilage/disc not modelled"
+      tr: "Eklem kavram\u0131 \u2014 temas maskelerinin birle\u015Fimi; k\u0131k\u0131rdak/disk modellenmedi"
+      pt: "Conceito articular \u2014 uni\xE3o de m\xE1scaras de contacto; cartilagem/disco n\xE3o modelados"
+      la: "Joint concept \u2014 union of contact masks; cartilage/disc not modelled"
+  - key: type_bilateral
+    text:
+      en: Bilateral concept (left + right)
+      tr: "Bilateral kavram (sol + sa\u011F)"
+      pt: Conceito bilateral (esquerdo + direito)
+      la: Bilateral concept (left + right)
+  - key: type_landmark
+    text:
+      en: Provisional landmark
+      tr: "Ge\xE7ici landmark"
+      pt: "Ponto de refer\xEAncia provis\xF3rio"
+      la: Provisional landmark
+  - key: type_schematic_marker
+    text:
+      en: "Schematic marker \u2014 no disc geometry exists"
+      tr: "\u015Eematik i\u015Faret \u2014 disk geometrisi yok"
+      pt: "Marcador esquem\xE1tico \u2014 n\xE3o existe geometria de disco"
+      la: "Schematic marker \u2014 no disc geometry exists"
+  - key: left
+    text:
+      en: Left
+      tr: Sol
+      pt: Esquerdo
+      la: Left
+  - key: right
+    text:
+      en: Right
+      tr: "Sa\u011F"
+      pt: Direito
+      la: Right
+  - key: midline
+    text:
+      en: Midline
+      tr: Orta hat
+      pt: "Linha m\xE9dia"
+      la: Midline
+  - key: both
+    text:
+      en: Both sides
+      tr: "\u0130ki taraf"
+      pt: Ambos os lados
+      la: Both sides
+  - key: group_bones
+    text:
+      en: Bones
+      tr: Kemikler
+      pt: Ossos
+      la: Bones
+  - key: group_bilateral
+    text:
+      en: Bilateral
+      tr: Bilateral
+      pt: Bilateral
+      la: Bilateral
+  - key: group_joints
+    text:
+      en: Joints
+      tr: Eklemler
+      pt: "Articula\xE7\xF5es"
+      la: Joints
+  - key: group_landmarks
+    text:
+      en: Landmarks
+      tr: "Landmark noktalar\u0131"
+      pt: "Pontos de refer\xEAncia"
+      la: Landmarks
+  - key: show_all
+    text:
+      en: Show all
+      tr: "T\xFCm\xFCn\xFC g\xF6ster"
+      pt: Mostrar tudo
+      la: Show all
+  - key: isolate
+    text:
+      en: Isolate selection
+      tr: "Se\xE7imi izole et"
+      pt: "Isolar sele\xE7\xE3o"
+      la: Isolate selection
+  - key: hide_others
+    text:
+      en: Hide non-selected
+      tr: "Se\xE7ilmeyenleri gizle"
+      pt: "Ocultar n\xE3o selecionados"
+      la: Hide non-selected
+  - key: ghost
+    text:
+      en: Ghost mode
+      tr: Hayalet mod
+      pt: Modo fantasma
+      la: Ghost mode
+  - key: vertebrae
+    text:
+      en: Context vertebrae (L4, L5)
+      tr: "Ba\u011Flam omurlar\u0131 (L4, L5)"
+      pt: "V\xE9rtebras de contexto (L4, L5)"
+      la: Context vertebrae (L4, L5)
+  - key: femurs
+    text:
+      en: Proximal femurs
+      tr: Proksimal femurlar
+      pt: "F\xE9mures proximais"
+      la: Proximal femurs
+  - key: layers
+    text:
+      en: Layers
+      tr: Katmanlar
+      pt: Camadas
+      la: Layers
+  - key: layer_available
+    text:
+      en: available
+      tr: mevcut
+      pt: "dispon\xEDvel"
+      la: available
+  - key: layer_unavailable
+    text:
+      en: "not available yet \u2014 no geometry"
+      tr: "hen\xFCz yok \u2014 geometri yok"
+      pt: "ainda n\xE3o dispon\xEDvel \u2014 sem geometria"
+      la: "not available yet \u2014 no geometry"
+  - key: layer_joints_note
+    text:
+      en: contact masks and schematic markers only
+      tr: "yaln\u0131zca temas maskeleri ve \u015Fematik i\u015Faretler"
+      pt: "apenas m\xE1scaras de contacto e marcadores esquem\xE1ticos"
+      la: contact masks and schematic markers only
+  - key: landmarks_toggle
+    text:
+      en: Show landmarks
+      tr: "Landmark noktalar\u0131n\u0131 g\xF6ster"
+      pt: "Mostrar pontos de refer\xEAncia"
+      la: Show landmarks
+  - key: model_value
+    text:
+      en: model, provisional
+      tr: "model, ge\xE7ici"
+      pt: "modelo, provis\xF3rio"
+      la: model, provisional
+  - key: textbook
+    text:
+      en: textbook
+      tr: "ders kitab\u0131"
+      pt: manual
+      la: textbook
+  - key: not_computed
+    text:
+      en: not computed in v1
+      tr: "v1'de hesaplanmad\u0131"
+      pt: "n\xE3o calculado na v1"
+      la: not computed in v1
+  - key: measure_note
+    text:
+      en: Model values are measured on one NIH model at rest pose and are NOT validated. Textbook values are separate references.
+      tr: "Model de\u011Ferleri tek bir NIH modelinde dinlenme pozunda \xF6l\xE7\xFClm\xFC\u015Ft\xFCr ve DO\u011ERULANMAMI\u015ETIR. Ders kitab\u0131 de\u011Ferleri ayr\u0131 referanslard\u0131r."
+      pt: "Os valores do modelo foram medidos num \xFAnico modelo NIH em repouso e N\xC3O est\xE3o validados. Os valores de manual s\xE3o refer\xEAncias separadas."
+      la: Model values are measured on one NIH model at rest pose and are NOT validated. Textbook values are separate references.
+  - key: view_anterior
+    text:
+      en: Anterior
+      tr: "\xD6n"
+      pt: Anterior
+      la: Anterior
+  - key: view_posterior
+    text:
+      en: Posterior
+      tr: Arka
+      pt: Posterior
+      la: Posterior
+  - key: view_left
+    text:
+      en: Left lateral
+      tr: Sol lateral
+      pt: Lateral esquerda
+      la: Left lateral
+  - key: view_right
+    text:
+      en: Right lateral
+      tr: "Sa\u011F lateral"
+      pt: Lateral direita
+      la: Right lateral
+  - key: view_superior
+    text:
+      en: Superior
+      tr: "\xDCst"
+      pt: Superior
+      la: Superior
+  - key: view_inferior
+    text:
+      en: Inferior
+      tr: Alt
+      pt: Inferior
+      la: Inferior
+  - key: view_reset
+    text:
+      en: Reset view
+      tr: "G\xF6r\xFCn\xFCm\xFC s\u0131f\u0131rla"
+      pt: Repor vista
+      la: Reset view
+  - key: focus
+    text:
+      en: Focus
+      tr: Odakla
+      pt: Focar
+      la: Focus
+  - key: clear
+    text:
+      en: Clear
+      tr: Temizle
+      pt: Limpar
+      la: Clear
+  - key: hint
+    text:
+      en: "Left click: select \xB7 Left drag: rotate \xB7 Right/middle drag: pan \xB7 Wheel: zoom \xB7 F: focus \xB7 Esc: clear \xB7 R: reset"
+      tr: "Sol t\u0131k: se\xE7 \xB7 Sol s\xFCr\xFCkle: d\xF6nd\xFCr \xB7 Sa\u011F/orta s\xFCr\xFCkle: kayd\u0131r \xB7 Tekerlek: yak\u0131nla\u015Ft\u0131r \xB7 F: odakla \xB7 Esc: temizle \xB7 R: s\u0131f\u0131rla"
+      pt: "Clique esquerdo: selecionar \xB7 Arrastar esquerdo: rodar \xB7 Arrastar direito/meio: deslocar \xB7 Roda: zoom \xB7 F: focar \xB7 Esc: limpar \xB7 R: repor"
+      la: "Left click: select \xB7 Left drag: rotate \xB7 Right/middle drag: pan \xB7 Wheel: zoom \xB7 F: focus \xB7 Esc: clear \xB7 R: reset"
+  - key: visible
+    text:
+      en: visible
+      tr: "g\xF6r\xFCn\xFCr"
+      pt: "vis\xEDvel"
+      la: visible
+  - key: hidden
+    text:
+      en: hidden
+      tr: gizli
+      pt: oculto
+      la: hidden
+  - key: language
+    text:
+      en: Language
+      tr: Dil
+      pt: Idioma
+      la: Language
+  - key: level
+    text:
+      en: Selection level
+      tr: "Se\xE7im d\xFCzeyi"
+      pt: "N\xEDvel de sele\xE7\xE3o"
+      la: Selection level
