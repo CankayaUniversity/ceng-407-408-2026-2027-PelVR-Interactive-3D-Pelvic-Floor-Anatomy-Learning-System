@@ -24,12 +24,13 @@ namespace PelVR.EditorTools
         const string MaterialFolder = "Assets/PelVR/Materials/Greybox";
         const string TextureFolder = "Assets/PelVR/Materials/Textures";
         const string XrOriginPrefabName = "XR Origin (XR Rig)";
-        const float TileSize = 0.6f;
+        const float BedZ = 2.2f;
 
         static readonly Color PanelColor = new Color(0.07f, 0.12f, 0.19f, 0.94f);
         static readonly Color ButtonColor = new Color(0.16f, 0.45f, 0.72f, 1f);
         static readonly Color KeyColor = new Color(0.22f, 0.29f, 0.38f, 1f);
         static readonly Color TextDark = new Color(0.1f, 0.12f, 0.15f, 1f);
+        const float DoorHalfWidth = 0.545f;
         static readonly Color AccentColor = new Color(0.34f, 0.26f, 0.52f);
 
         static Material deskMat, wallMat, stripeMat, skirtingMat, woodMat, metalMat, fabricMat, scrubsMat, pantsMat,
@@ -60,12 +61,7 @@ namespace PelVR.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
-            EnsureFolder(SceneFolder);
-            EnsureFolder(MaterialFolder);
-            EnsureFolder(TextureFolder);
-            LoadTextures();
-            LoadMaterials();
-            roundedSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            PrepareAssets();
 
             BuildMainMenu();
             BuildLobby();
@@ -82,6 +78,56 @@ namespace PelVR.EditorTools
                 message += "\n\nWARNING: the XR Origin (XR Rig) prefab was not found, so each scene got a plain camera. " +
                            "Import XR Interaction Toolkit > Samples > Starter Assets and run the builder again.";
             EditorUtility.DisplayDialog("PelVR", message, "OK");
+        }
+
+        [MenuItem("PelVR/Rebuild Treatment Room Only", priority = 1)]
+        public static void RebuildTreatmentRoomFromMenu()
+        {
+            if (!EditorUtility.DisplayDialog("PelVR", "The TreatmentRoom scene will be built again and its lighting baked. Continue?", "Rebuild", "Cancel"))
+                return;
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                RebuildTreatmentRoom();
+        }
+
+        public static void RebuildTreatmentRoom()
+        {
+            PrepareAssets();
+            BuildTreatmentRoom();
+            PelVR.UI.Editor.HospitalRoomsBuilder.BuildTreatmentRoomUI();
+            HospitalLightingBaker.BakeScene(SceneNames.TreatmentRoom);
+        }
+
+        [MenuItem("PelVR/Rebuild All Rooms With UI And Lighting", priority = 2)]
+        public static void RebuildEverythingFromMenu()
+        {
+            if (!EditorUtility.DisplayDialog("PelVR", "Main menu, lobby, treatment room, anatomy lab and exam room will be built again and their lighting baked. This takes a few minutes. Continue?", "Rebuild", "Cancel"))
+                return;
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                RebuildEverything();
+        }
+
+        public static void RebuildEverything()
+        {
+            PrepareAssets();
+            BuildMainMenu();
+            BuildLobby();
+            BuildTreatmentRoom();
+            BuildAnatomyLab();
+            BuildTestRoom();
+            PelVR.UI.Editor.HospitalRoomsBuilder.BuildAll();
+            foreach (var room in SceneNames.All)
+                HospitalLightingBaker.BakeScene(room);
+        }
+
+        static void PrepareAssets()
+        {
+            EnsureFolder(SceneFolder);
+            EnsureFolder(MaterialFolder);
+            EnsureFolder(TextureFolder);
+            LoadTextures();
+            LoadMaterials();
+            HospitalAssets.Prepare();
+            roundedSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
         }
 
         [MenuItem("PelVR/Open Main Menu Scene", priority = 20)]
@@ -104,14 +150,20 @@ namespace PelVR.EditorTools
         {
             var scene = NewScene();
             var env = Group("Environment", null);
-            RoomShell(env, 8f, 8f, 3.2f);
-            AccentPanel(env, new Vector3(0f, 1.95f, 3.99f), 0f, new Vector2(5.2f, 2.1f));
-            Sign("HospitalSign", env, "PelVR Teaching Hospital", new Vector3(0f, 2.6f, 3.96f), 0f, 4f, Color.white, new Vector2(7f, 0.6f));
-            Plant(env, new Vector3(-3.4f, 0f, 3.4f));
-            Plant(env, new Vector3(3.4f, 0f, 3.4f));
-            WallArt(env, "ArtLeft", new Vector3(-3.99f, 1.6f, 0.5f), 90f, new Vector2(1.2f, 0.8f), artBlueMat, artSandMat);
-            WallArt(env, "ArtRight", new Vector3(3.99f, 1.6f, 0.5f), -90f, new Vector2(1.2f, 0.8f), artGreenMat, artCoralMat);
-            Door(env, "EntranceDoor", new Vector3(0f, 0f, -3.98f), 0f);
+            HospitalShell(env, 8f, 8f, 3.2f, 2, 2, new Vector2(4f, 4f), ('B', 0f, 2.4f), ('F', 0f, DoorHalfWidth));
+            FeatureWall(env, 4f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(0f, 0f, -4f)));
+            HospitalAssets.Place("LightSwitch", env, new Vector3(-0.8f, 1.05f, -4f));
+            HospitalAssets.Place("Window", env, new Vector3(-4f, 0.85f, 1.9f), 90f);
+            HospitalAssets.Place("FramedPicture", env, new Vector3(-4f, 1.25f, -0.4f), 90f);
+            HospitalAssets.Place("FramedPicture", env, new Vector3(4f, 1.25f, 1.6f), -90f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("WaitingBench", env, new Vector3(-3.56f, 0f, -0.4f), 90f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("Armchair", env, new Vector3(3.45f, 0f, 2.45f), -100f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("SideTable", env, new Vector3(3.55f, 0f, 1.6f), -90f));
+            HospitalAssets.Place("VaseFlowers", env, new Vector3(3.6f, 0.7f, 1.6f), -60f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("Armchair", env, new Vector3(3.45f, 0f, 0.75f), -80f));
+            HospitalAssets.Place("PottedPlant", env, new Vector3(-3.3f, 0f, 3.4f), 20f);
+            HospitalAssets.Place("PottedPlant", env, new Vector3(3.3f, 0f, 3.5f), 110f);
 
             var canvas = WorldCanvas("MainMenuUI", null, new Vector3(0f, 1.5f, 1.2f), 0f, new Vector2(900f, 640f));
             var panel = Panel("Panel", canvas.transform);
@@ -142,56 +194,54 @@ namespace PelVR.EditorTools
         {
             var scene = NewScene();
             var env = Group("Environment", null);
-            RoomShell(env, 10f, 10f, 3.2f);
+            HospitalShell(env, 10f, 10f, 3.2f, 3, 3, new Vector2(3.2f, 3.2f), ('B', 0f, 2.4f), ('F', 2.5f, DoorHalfWidth),
+                ('R', -2.5f, DoorHalfWidth), ('R', 0f, DoorHalfWidth), ('R', 2.5f, DoorHalfWidth));
+            FeatureWall(env, 5f);
 
             var reception = Group("Reception", env);
-            Box("DeskBase", reception, new Vector3(0f, 0.5f, 2.35f), new Vector3(2.6f, 1.0f, 0.7f), woodMat);
-            Box("DeskFront", reception, new Vector3(0f, 0.55f, 1.99f), new Vector3(2.5f, 0.7f, 0.02f), accentMat);
-            Box("DeskTop", reception, new Vector3(0f, 1.02f, 2.35f), new Vector3(2.7f, 0.04f, 0.8f), whiteMat);
-            Box("CounterSupport", reception, new Vector3(0f, 1.12f, 2.0f), new Vector3(2.7f, 0.18f, 0.04f), woodMat);
-            Box("CounterTop", reception, new Vector3(0f, 1.22f, 1.95f), new Vector3(2.8f, 0.04f, 0.32f), whiteMat);
-            Box("MonitorScreen", reception, new Vector3(0.75f, 1.42f, 2.45f), new Vector3(0.55f, 0.34f, 0.03f), darkMat);
-            Box("MonitorDisplay", reception, new Vector3(0.75f, 1.42f, 2.465f), new Vector3(0.5f, 0.29f, 0.01f), screenMat);
-            Box("MonitorStand", reception, new Vector3(0.75f, 1.15f, 2.47f), new Vector3(0.05f, 0.22f, 0.05f), metalMat);
-            Box("MonitorFoot", reception, new Vector3(0.75f, 1.045f, 2.47f), new Vector3(0.22f, 0.01f, 0.16f), metalMat);
-            Box("Keyboard", reception, new Vector3(0.75f, 1.05f, 2.7f), new Vector3(0.42f, 0.02f, 0.14f), darkMat);
-            Box("Phone", reception, new Vector3(-0.8f, 1.07f, 2.55f), new Vector3(0.18f, 0.06f, 0.2f), darkMat);
-            Primitive(PrimitiveType.Cylinder, "PenHolder", reception, new Vector3(-0.45f, 1.1f, 2.5f), new Vector3(0.07f, 0.06f, 0.07f), metalMat, false);
-            Sign("ReceptionSign", reception, "Reception", new Vector3(0f, 0.72f, 1.975f), 0f, 2.5f, Color.white, new Vector2(2.4f, 0.4f));
-
-            AccentPanel(env, new Vector3(0f, 1.95f, 4.99f), 0f, new Vector2(4.8f, 2.1f));
-            Sign("HospitalSign", env, "PelVR Teaching Hospital", new Vector3(0.3f, 2.55f, 4.96f), 0f, 3.5f, Color.white, new Vector2(8f, 0.6f));
-            MedicalCross(env, new Vector3(-2.0f, 2.55f, 4.97f), 0.4f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("ReceptionDesk", reception, new Vector3(0f, 0f, 2.4f), 180f));
+            HospitalAssets.Place("Monitor", reception, new Vector3(0.8f, 0.75f, 2.42f), 15f);
+            HospitalAssets.Place("KeyboardMouse", reception, new Vector3(0.78f, 0.75f, 2.67f), 10f);
+            HospitalAssets.Place("DeskPhone", reception, new Vector3(-0.62f, 0.75f, 2.55f), -8f);
+            HospitalAssets.Place("PenHolder", reception, new Vector3(-0.28f, 0.75f, 2.38f), 160f);
+            HospitalAssets.Place("PaperTray", reception, new Vector3(1.28f, 0.75f, 2.55f));
+            Sign("ReceptionSign", reception, "Reception", new Vector3(-0.42f, 0.6f, 1.945f), 0f, 1.7f, Color.white, new Vector2(1.6f, 0.3f));
 
             var waiting = Group("WaitingArea", env);
-            Box("Rug", waiting, new Vector3(-3.2f, 0.005f, -3.0f), new Vector3(3.2f, 0.01f, 3.4f), rugMat);
-            for (int i = 0; i < 4; i++)
-                Chair(waiting, new Vector3(-4.3f, 0f, -2.2f + i * 0.65f), 90f);
-            for (int i = 0; i < 3; i++)
-                Chair(waiting, new Vector3(-2.2f + i * 0.65f, 0f, -4.3f), 0f);
-            Box("CoffeeTable", waiting, new Vector3(-3.0f, 0.4f, -3.0f), new Vector3(0.9f, 0.04f, 0.6f), woodMat);
-            foreach (var x in new[] { -0.4f, 0.4f })
-                foreach (var z in new[] { -0.25f, 0.25f })
-                    Box("TableLeg", waiting, new Vector3(-3.0f + x, 0.19f, -3.0f + z), new Vector3(0.04f, 0.38f, 0.04f), metalMat);
-            Box("Magazine1", waiting, new Vector3(-3.15f, 0.43f, -3.05f), new Vector3(0.22f, 0.01f, 0.3f), artCoralMat);
-            Box("Magazine2", waiting, new Vector3(-2.85f, 0.43f, -2.95f), new Vector3(0.22f, 0.01f, 0.3f), artBlueMat);
-            Plant(waiting, new Vector3(-4.4f, 0f, 4.4f));
-            Plant(waiting, new Vector3(4.4f, 0f, 4.4f));
-            Plant(waiting, new Vector3(-4.4f, 0f, -4.4f));
-            Sign("WaitingSign", waiting, "Waiting Room", new Vector3(-4.97f, 2.4f, -2.2f), -90f, 3f, TextDark, new Vector2(3f, 0.5f));
-            WallArt(waiting, "ArtWaiting1", new Vector3(-4.99f, 1.55f, -1.4f), 90f, new Vector2(1.0f, 0.7f), artBlueMat, artSandMat);
-            WallArt(waiting, "ArtWaiting2", new Vector3(-4.99f, 1.55f, -3.0f), 90f, new Vector2(1.0f, 0.7f), artGreenMat, artCoralMat);
-            WallClock(env, new Vector3(-4.98f, 2.4f, 1.5f), 90f);
+            foreach (var z in new[] { -1.35f, -3.35f })
+            {
+                HospitalAssets.AddCollider(HospitalAssets.Place("WaitingBench", waiting, new Vector3(-4.56f, 0f, z), 90f));
+                HospitalAssets.Place("FramedPicture", waiting, new Vector3(-5f, 1.25f, z), 90f);
+            }
+            HospitalAssets.AddCollider(HospitalAssets.Place("LowTable", waiting, new Vector3(-3.1f, 0f, -2.35f), 90f));
+            HospitalAssets.Place("Magazines", waiting, new Vector3(-3.1f, 0.42f, -2.35f), 90f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("Armchair", waiting, new Vector3(-2.9f, 0f, -4.4f), 12f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("SideTable", waiting, new Vector3(-2.05f, 0f, -4.55f)));
+            HospitalAssets.Place("VaseFlowers", waiting, new Vector3(-2.05f, 0.7f, -4.6f), 30f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("Armchair", waiting, new Vector3(-1.2f, 0f, -4.4f), -12f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("LeafletStand", waiting, new Vector3(-4.7f, 0f, 0.35f), 90f));
+            HospitalAssets.Place("PottedPlant", waiting, new Vector3(-4.3f, 0f, 4.3f), 20f);
+            HospitalAssets.Place("PottedPlant", waiting, new Vector3(4.3f, 0f, 4.3f), 110f);
+            HospitalAssets.Place("PottedPlant", waiting, new Vector3(-4.4f, 0f, -4.4f), 200f);
+            Sign("WaitingSign", waiting, "Waiting Room", new Vector3(-4.985f, 2.35f, -2.35f), -90f, 2f, TextDark, new Vector2(3f, 0.5f));
+            HospitalAssets.Place("WallClock", env, new Vector3(-5f, 2.05f, 1.35f), 90f);
+            HospitalAssets.Place("Window", env, new Vector3(-5f, 0.85f, 2.9f), 90f);
+            HospitalAssets.Place("Window", env, new Vector3(-2.05f, 0.85f, -5f));
 
             var doors = Group("Doors", env);
             string[] doorNames = { "Treatment Room", "Anatomy Lab", "Exam Room" };
             for (int i = 0; i < doorNames.Length; i++)
             {
                 float z = -2.5f + i * 2.5f;
-                Door(doors, "Door_" + doorNames[i], new Vector3(4.98f, 0f, z), -90f);
-                Sign("DoorSign_" + doorNames[i], doors, doorNames[i], new Vector3(4.92f, 2.45f, z), 90f, 2f, TextDark, new Vector2(1.6f, 0.35f));
+                var door = HospitalAssets.Place("Door", doors, new Vector3(5f, 0f, z), -90f);
+                door.name = "Door_" + doorNames[i];
+                HospitalAssets.AddCollider(door);
+                HospitalAssets.Place("RoomSignPlate", doors, new Vector3(5f, 2.27f, z), -90f);
+                Sign("DoorSign_" + doorNames[i], doors, doorNames[i], new Vector3(4.978f, 2.37f, z - 0.03f), 90f, 0.8f, TextDark, new Vector2(0.74f, 0.18f));
             }
-            Door(env, "EntranceDoor", new Vector3(2.5f, 0f, -4.98f), 0f);
+            HospitalAssets.Place("HandSanitiser", env, new Vector3(5f, 1.2f, -1.25f), -90f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(2.5f, 0f, -5f)));
+            HospitalAssets.Place("LightSwitch", env, new Vector3(1.7f, 1.05f, -5f));
 
             var receptionist = BuildReceptionist(new Vector3(0f, 0f, 3.0f), out var bubble, out var bubbleText);
 
@@ -259,46 +309,9 @@ namespace PelVR.EditorTools
             var root = new GameObject("Receptionist");
             root.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 180f, 0f));
 
-            var body = new GameObject("Body").transform;
-            body.SetParent(root.transform, false);
-
-            foreach (var x in new[] { -0.09f, 0.09f })
-            {
-                Primitive(PrimitiveType.Capsule, "Leg", body, new Vector3(x, 0.45f, 0f), new Vector3(0.14f, 0.45f, 0.14f), pantsMat, false);
-                Box("Shoe", body, new Vector3(x, 0.04f, 0.04f), new Vector3(0.11f, 0.08f, 0.24f), whiteMat).GetComponent<Collider>().enabled = false;
-            }
-
-            Primitive(PrimitiveType.Capsule, "Torso", body, new Vector3(0f, 1.2f, 0f), new Vector3(0.4f, 0.36f, 0.25f), scrubsMat, false);
-            Primitive(PrimitiveType.Cylinder, "Neck", body, new Vector3(0f, 1.6f, 0f), new Vector3(0.085f, 0.05f, 0.085f), skinMat, false);
-            var vNeck = Primitive(PrimitiveType.Cube, "NeckOpening", body, new Vector3(0f, 1.49f, 0.105f), new Vector3(0.09f, 0.09f, 0.02f), skinMat, false);
-            vNeck.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            Box("Badge", body, new Vector3(0.1f, 1.4f, 0.125f), new Vector3(0.06f, 0.04f, 0.005f), whiteMat).GetComponent<Collider>().enabled = false;
-            Box("BadgeStripe", body, new Vector3(0.1f, 1.413f, 0.128f), new Vector3(0.06f, 0.012f, 0.003f), accentMat).GetComponent<Collider>().enabled = false;
-
-            foreach (var side in new[] { -1f, 1f })
-            {
-                var sleeve = Primitive(PrimitiveType.Capsule, "UpperArm", body, new Vector3(0.235f * side, 1.36f, 0.02f), new Vector3(0.11f, 0.13f, 0.11f), scrubsMat, false);
-                sleeve.transform.localRotation = Quaternion.Euler(0f, 0f, 12f * side);
-                var upper = Primitive(PrimitiveType.Capsule, "Arm", body, new Vector3(0.25f * side, 1.24f, 0.04f), new Vector3(0.075f, 0.11f, 0.075f), skinMat, false);
-                upper.transform.localRotation = Quaternion.Euler(-20f, 0f, 8f * side);
-                var forearm = Primitive(PrimitiveType.Capsule, "Forearm", body, new Vector3(0.22f * side, 1.12f, 0.17f), new Vector3(0.07f, 0.13f, 0.07f), skinMat, false);
-                forearm.transform.localRotation = Quaternion.Euler(80f, 0f, 0f);
-                Primitive(PrimitiveType.Sphere, "Hand", body, new Vector3(0.2f * side, 1.1f, 0.31f), new Vector3(0.08f, 0.05f, 0.1f), skinMat, false);
-            }
-
-            Primitive(PrimitiveType.Sphere, "Head", body, new Vector3(0f, 1.76f, 0f), new Vector3(0.21f, 0.25f, 0.22f), skinMat, false);
-            Primitive(PrimitiveType.Sphere, "Hair", body, new Vector3(0f, 1.81f, -0.035f), new Vector3(0.225f, 0.21f, 0.21f), hairMat, false);
-            Primitive(PrimitiveType.Sphere, "HairBun", body, new Vector3(0f, 1.8f, -0.14f), new Vector3(0.11f, 0.11f, 0.1f), hairMat, false);
-            Primitive(PrimitiveType.Sphere, "Nose", body, new Vector3(0f, 1.75f, 0.105f), new Vector3(0.03f, 0.045f, 0.03f), skinMat, false);
-            Box("Mouth", body, new Vector3(0f, 1.705f, 0.097f), new Vector3(0.045f, 0.01f, 0.012f), lipsMat).GetComponent<Collider>().enabled = false;
-
-            foreach (var x in new[] { -0.045f, 0.045f })
-            {
-                Primitive(PrimitiveType.Sphere, "EyeWhite", body, new Vector3(x, 1.78f, 0.094f), Vector3.one * 0.04f, eyeWhiteMat, false);
-                Primitive(PrimitiveType.Sphere, "Pupil", body, new Vector3(x, 1.78f, 0.111f), Vector3.one * 0.02f, darkMat, false);
-                Box("Eyebrow", body, new Vector3(x, 1.812f, 0.1f), new Vector3(0.042f, 0.008f, 0.012f), hairMat).GetComponent<Collider>().enabled = false;
-                Primitive(PrimitiveType.Sphere, "Ear", body, new Vector3(x > 0 ? 0.105f : -0.105f, 1.76f, 0f), new Vector3(0.025f, 0.05f, 0.04f), skinMat, false);
-            }
+            var body = Group("Body", root.transform);
+            HospitalAssets.Place("Receptionist", body, Vector3.zero);
+            root.AddComponent<CharacterIdle>();
 
             var canvas = WorldCanvas("SpeechBubble", root.transform, new Vector3(0f, 2.15f, 0f), 180f, new Vector2(1400f, 420f), addRaycaster: false);
             bubble = canvas.gameObject;
@@ -321,121 +334,89 @@ namespace PelVR.EditorTools
         {
             var scene = NewScene();
             var env = Group("Environment", null);
-            RoomShell(env, 7f, 7f, 3f);
+            TreatmentRoomShell(env);
             var props = Group("TreatmentRoomProps", env);
 
-            var stretcher = Group("Stretcher", props);
-            stretcher.localPosition = new Vector3(0f, 0f, 1f);
-            Box("Frame", stretcher, new Vector3(0f, 0.72f, 0f), new Vector3(2.0f, 0.08f, 0.75f), metalMat);
-            Box("Mattress", stretcher, new Vector3(0f, 0.83f, 0f), new Vector3(1.95f, 0.14f, 0.7f), mattressMat);
-            Box("Pillow", stretcher, new Vector3(-0.75f, 0.95f, 0f), new Vector3(0.35f, 0.1f, 0.55f), whiteMat);
-            Box("Sheet", stretcher, new Vector3(0.3f, 0.905f, 0f), new Vector3(1.2f, 0.015f, 0.72f), curtainMat);
-            foreach (var x in new[] { -0.9f, 0.9f })
-                foreach (var z in new[] { -0.3f, 0.3f })
-                {
-                    Primitive(PrimitiveType.Cylinder, "Leg", stretcher, new Vector3(x, 0.36f, z), new Vector3(0.05f, 0.32f, 0.05f), metalMat, false);
-                    var wheel = Primitive(PrimitiveType.Cylinder, "Wheel", stretcher, new Vector3(x, 0.05f, z), new Vector3(0.09f, 0.02f, 0.09f), darkMat, false);
-                    wheel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                }
+            var bed = HospitalAssets.Place("HospitalBed", props, new Vector3(0f, 0f, BedZ), 180f);
+            HospitalAssets.AddCollider(bed);
+            foreach (var part in bed.GetComponentsInChildren<MeshRenderer>())
+                if (part.name.Contains("Blanket")) part.gameObject.SetActive(false);
 
-            Box("SideTable", props, new Vector3(1.6f, 0.4f, 1f), new Vector3(0.6f, 0.8f, 0.5f), woodMat);
-            Box("SideTableTop", props, new Vector3(1.6f, 0.81f, 1f), new Vector3(0.62f, 0.03f, 0.52f), whiteMat);
-            var trolley = Group("InstrumentTrolley", props);
-            trolley.localPosition = new Vector3(-1.6f, 0f, 1f);
-            Box("TopShelf", trolley, new Vector3(0f, 0.85f, 0f), new Vector3(0.7f, 0.03f, 0.45f), metalMat);
-            Box("BottomShelf", trolley, new Vector3(0f, 0.3f, 0f), new Vector3(0.7f, 0.03f, 0.45f), metalMat);
-            Box("Tray", trolley, new Vector3(0f, 0.88f, 0f), new Vector3(0.4f, 0.03f, 0.3f), whiteMat);
-            foreach (var x in new[] { -0.33f, 0.33f })
-                foreach (var z in new[] { -0.2f, 0.2f })
-                    Primitive(PrimitiveType.Cylinder, "Post", trolley, new Vector3(x, 0.44f, z), new Vector3(0.025f, 0.43f, 0.025f), metalMat, false);
+            HospitalAssets.Place("Headwall", props, new Vector3(0f, 1.65f, 3.474f), 180f);
+            HospitalAssets.Place("ExamLamp", props, new Vector3(0.35f, 3f, 2.45f), 180f);
 
-            var iv = Group("IVStand", props);
-            iv.localPosition = new Vector3(-1.1f, 0f, 1.75f);
-            Primitive(PrimitiveType.Cylinder, "Base", iv, new Vector3(0f, 0.02f, 0f), new Vector3(0.45f, 0.02f, 0.45f), metalMat, false);
-            Primitive(PrimitiveType.Cylinder, "Pole", iv, new Vector3(0f, 0.95f, 0f), new Vector3(0.025f, 0.95f, 0.025f), metalMat, false);
-            Box("Hook", iv, new Vector3(0f, 1.88f, 0f), new Vector3(0.3f, 0.015f, 0.015f), metalMat).GetComponent<Collider>().enabled = false;
-            Box("Bag", iv, new Vector3(0.12f, 1.72f, 0f), new Vector3(0.12f, 0.22f, 0.04f), ivBagMat).GetComponent<Collider>().enabled = false;
+            HospitalAssets.AddCollider(HospitalAssets.Place("BedsideCabinet", props, new Vector3(-1.3f, 0f, 3.13f), 180f));
+            HospitalAssets.Place("VaseFlowers", props, new Vector3(-1.42f, 0.826f, 3.18f), 150f);
+            HospitalAssets.Place("WaterGlass", props, new Vector3(-1.12f, 0.826f, 3.02f));
+            HospitalAssets.Place("IVPole", props, new Vector3(-0.88f, 0f, 2.35f), 165f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("OverbedTable", props, new Vector3(-1.35f, 0f, 1.3f), 25f));
+            HospitalAssets.Place("RollingStool", props, new Vector3(1f, 0f, 1.75f), 200f);
 
-            var counter = Group("Counter", props);
-            Box("LowerCabinet", counter, new Vector3(0f, 0.45f, 3.22f), new Vector3(2.2f, 0.9f, 0.55f), whiteMat);
-            Box("CounterTop", counter, new Vector3(0f, 0.92f, 3.2f), new Vector3(2.3f, 0.04f, 0.6f), woodMat);
-            Box("Sink", counter, new Vector3(0.55f, 0.93f, 3.18f), new Vector3(0.5f, 0.02f, 0.38f), metalMat);
-            Primitive(PrimitiveType.Cylinder, "Tap", counter, new Vector3(0.55f, 1.05f, 3.42f), new Vector3(0.03f, 0.1f, 0.03f), metalMat, false);
-            Box("UpperCabinet", counter, new Vector3(0f, 1.95f, 3.32f), new Vector3(2.2f, 0.7f, 0.35f), whiteMat);
-            for (int i = 0; i < 4; i++)
-            {
-                float x = -0.825f + i * 0.55f;
-                Box("DoorLine", counter, new Vector3(x + 0.275f, 1.95f, 3.143f), new Vector3(0.01f, 0.66f, 0.005f), frameMat).GetComponent<Collider>().enabled = false;
-                Box("Handle", counter, new Vector3(x + 0.2f, 1.7f, 3.135f), new Vector3(0.02f, 0.12f, 0.02f), metalMat).GetComponent<Collider>().enabled = false;
-                Box("LowerHandle", counter, new Vector3(x + 0.2f, 0.78f, 2.935f), new Vector3(0.12f, 0.02f, 0.02f), metalMat).GetComponent<Collider>().enabled = false;
-            }
+            HospitalAssets.AddCollider(HospitalAssets.Place("SideTable", props, new Vector3(3.1f, 0f, -0.55f), -90f));
+            HospitalAssets.Place("VaseFlowers", props, new Vector3(3.16f, 0.7f, -0.45f), -60f);
+            HospitalAssets.Place("WaterGlass", props, new Vector3(2.98f, 0.7f, -0.72f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("Armchair", props, new Vector3(3f, 0f, 0.35f), -100f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("Armchair", props, new Vector3(2.95f, 0f, -1.45f), -72f));
+            HospitalAssets.Place("Wastebasket", props, new Vector3(3.24f, 0f, -2.15f));
+            HospitalAssets.Place("PottedPlant", props, new Vector3(2.95f, 0f, 2.95f), 35f);
 
-            var curtain = Group("PrivacyCurtain", props);
-            var rail = Primitive(PrimitiveType.Cylinder, "Rail", curtain, new Vector3(2.4f, 2.75f, 0.8f), new Vector3(0.03f, 1.6f, 0.03f), metalMat, false);
-            rail.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            for (int i = 0; i < 7; i++)
-            {
-                var fold = Box("Fold", curtain, new Vector3(2.4f + (i % 2 == 0 ? 0.04f : -0.04f), 1.65f, 1.9f + i * 0.12f), new Vector3(0.03f, 2.1f, 0.14f), curtainMat);
-                fold.transform.localRotation = Quaternion.Euler(0f, i % 2 == 0 ? 25f : -25f, 0f);
-                fold.GetComponent<Collider>().enabled = false;
-            }
-
-            var monitor = Group("VitalsMonitor", props);
-            Box("Arm", monitor, new Vector3(-3.35f, 1.75f, 0.2f), new Vector3(0.3f, 0.04f, 0.04f), metalMat);
-            Box("Body", monitor, new Vector3(-3.2f, 1.75f, 0.2f), new Vector3(0.08f, 0.36f, 0.5f), darkMat);
-            Box("Display", monitor, new Vector3(-3.155f, 1.75f, 0.2f), new Vector3(0.01f, 0.3f, 0.44f), screenMat).GetComponent<Collider>().enabled = false;
-
-            WallClock(env, new Vector3(3.48f, 2.2f, -1.2f), -90f);
-            WallArt(env, "Poster", new Vector3(-3.49f, 1.6f, -1.6f), 90f, new Vector2(0.8f, 1.0f), artSandMat, artBlueMat);
-            Door(env, "ExitDoor", new Vector3(2.2f, 0f, -3.48f), 0f);
-            Sign("RoomSign", env, "Treatment Room", new Vector3(0f, 2.6f, 3.47f), 0f, 3.5f, TextDark, new Vector2(5f, 0.5f));
+            HospitalAssets.Place("HandSanitiser", env, new Vector3(1.2f, 1.2f, -3.5f));
+            HospitalAssets.Place("GloveBoxHolder", env, new Vector3(-3.5f, 1.35f, 2.4f), 90f);
+            HospitalAssets.Place("WallClock", env, new Vector3(-3.5f, 2.05f, 0.6f), 90f);
+            Sign("RoomSign", env, "Treatment Room", new Vector3(2.2f, 2.45f, -3.485f), 180f, 1.6f, TextDark, new Vector2(2.4f, 0.3f));
 
             var patientBody = BuildPatient(props, out var patientBubble, out var patientSpeech);
             var ctg = BuildCtgMonitor(props);
+            BuildBedsideMonitor(props, ctg);
             BuildCasePanel(ctg, patientBody, patientBubble, patientSpeech);
             AddPlayer(new Vector3(0f, 0f, -2f), 0f);
             Save(scene, SceneNames.TreatmentRoom);
         }
 
+        static void TreatmentRoomShell(Transform parent)
+        {
+            const float half = 3.5f, height = 3f, doorX = 2.2f, panelWidth = 0.7f;
+            const int panels = 7;
+            float oakHalf = panels * panelWidth / 2f;
+            var shell = HospitalShell(parent, 7f, 7f, height, 2, 2, new Vector2(2.8f, 3.5f), ('B', 0f, oakHalf + 0.022f), ('F', doorX, DoorHalfWidth));
+
+            var oak = Group("OakWall", shell);
+            for (int i = 0; i < panels; i++)
+                HospitalAssets.Place(i % 2 == 0 ? "OakPanel_A" : "OakPanel_B", oak, new Vector3((i - (panels - 1) / 2f) * panelWidth, 0f, half), 180f);
+            foreach (var side in new[] { -1f, 1f })
+                HospitalAssets.Place("OakPanel_EndTrim", oak, new Vector3(side * (oakHalf + 0.011f), 0f, half), 180f);
+
+            HospitalAssets.AddCollider(HospitalAssets.Place("Door", shell, new Vector3(doorX, 0f, -half)));
+            HospitalAssets.Place("LightSwitch", shell, new Vector3(1.5f, 1.05f, -half));
+            HospitalAssets.Place("Window", shell, new Vector3(half, 0.85f, 1.75f), -90f);
+            HospitalAssets.Place("FramedPicture", shell, new Vector3(half, 1.25f, -0.55f), -90f);
+            HospitalAssets.Place("Socket", shell, new Vector3(half, 0.32f, 0.85f), -90f);
+            HospitalAssets.Place("Socket", shell, new Vector3(-half, 0.32f, 0.4f), 90f);
+        }
+
         static Transform BuildPatient(Transform parent, out GameObject bubble, out TMP_Text speech)
         {
             var root = Group("Patient", parent);
-            root.localPosition = new Vector3(0f, 1.02f, 1f);
-            var body = Group("Body", root);
+            root.localPosition = new Vector3(0f, 0.77f, BedZ + 0.21f);
+            root.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            var hips = new Vector3(0.08f, -0.12f, 0f);
+            var backrest = Group("Backrest", root);
+            backrest.localRotation = Quaternion.Euler(0f, 0f, -30f);
+            backrest.localPosition = hips - backrest.localRotation * hips;
+            var body = Group("Body", backrest);
 
-            Primitive(PrimitiveType.Sphere, "Head", body, new Vector3(-0.72f, 0.05f, 0f), new Vector3(0.24f, 0.21f, 0.21f), skinMat, false);
-            Primitive(PrimitiveType.Sphere, "Hair", body, new Vector3(-0.77f, 0.02f, 0f), new Vector3(0.24f, 0.2f, 0.235f), hairMat, false);
-            Primitive(PrimitiveType.Sphere, "HairTail", body, new Vector3(-0.88f, -0.02f, 0f), new Vector3(0.14f, 0.09f, 0.12f), hairMat, false);
-            Primitive(PrimitiveType.Sphere, "Nose", body, new Vector3(-0.71f, 0.155f, 0f), new Vector3(0.045f, 0.03f, 0.03f), skinMat, false);
-            Decor("Mouth", body, new Vector3(-0.665f, 0.146f, 0f), new Vector3(0.012f, 0.012f, 0.045f), lipsMat);
-            foreach (var z in new[] { -0.045f, 0.045f })
+            foreach (var blanket in new[] { false, true })
             {
-                Primitive(PrimitiveType.Sphere, "EyeWhite", body, new Vector3(-0.75f, 0.14f, z), Vector3.one * 0.04f, eyeWhiteMat, false);
-                Primitive(PrimitiveType.Sphere, "Pupil", body, new Vector3(-0.75f, 0.158f, z), Vector3.one * 0.02f, darkMat, false);
-                Decor("Eyebrow", body, new Vector3(-0.78f, 0.146f, z), new Vector3(0.008f, 0.012f, 0.042f), hairMat);
-                Primitive(PrimitiveType.Sphere, "Ear", body, new Vector3(-0.73f, 0.05f, z > 0 ? 0.105f : -0.105f), new Vector3(0.05f, 0.04f, 0.025f), skinMat, false);
+                var model = HospitalAssets.Place("Patient", parent, new Vector3(0f, 0f, BedZ), 180f);
+                model.name = blanket ? "Blanket" : "Model";
+                if (blanket) model.transform.localScale = new Vector3(1.02f, 1.03f, 1f);
+                model.transform.SetParent(blanket ? root : body, true);
+                foreach (var part in model.GetComponentsInChildren<Renderer>())
+                    part.gameObject.SetActive(!part.name.EndsWith("IVLine") && part.name.EndsWith("Blanket") == blanket);
             }
+            root.gameObject.AddComponent<CharacterIdle>();
 
-            var neck = Primitive(PrimitiveType.Cylinder, "Neck", body, new Vector3(-0.59f, 0.01f, 0f), new Vector3(0.085f, 0.05f, 0.085f), skinMat, false);
-            neck.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            var torso = Primitive(PrimitiveType.Capsule, "Torso", body, new Vector3(-0.3f, -0.01f, 0f), new Vector3(0.22f, 0.26f, 0.38f), gownMat, false);
-            torso.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            Primitive(PrimitiveType.Sphere, "Belly", body, new Vector3(-0.02f, 0.06f, 0f), new Vector3(0.4f, 0.3f, 0.38f), gownMat, false);
-
-            foreach (var side in new[] { -1f, 1f })
-            {
-                var upper = Primitive(PrimitiveType.Capsule, "UpperArm", body, new Vector3(-0.38f, 0f, 0.23f * side), new Vector3(0.09f, 0.13f, 0.09f), gownMat, false);
-                upper.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                var forearm = Primitive(PrimitiveType.Capsule, "Forearm", body, new Vector3(-0.14f, 0.03f, 0.21f * side), new Vector3(0.07f, 0.13f, 0.07f), skinMat, false);
-                forearm.transform.localRotation = Quaternion.Euler(0f, 0f, 80f);
-                Primitive(PrimitiveType.Sphere, "Hand", body, new Vector3(0.02f, 0.06f, 0.18f * side), new Vector3(0.09f, 0.05f, 0.07f), skinMat, false);
-            }
-
-            Decor("Blanket", body, new Vector3(0.48f, -0.04f, 0f), new Vector3(0.9f, 0.15f, 0.5f), curtainMat);
-            foreach (var z in new[] { -0.09f, 0.09f })
-                Primitive(PrimitiveType.Sphere, "Foot", body, new Vector3(0.88f, 0.05f, z), new Vector3(0.1f, 0.17f, 0.11f), curtainMat, false);
-
-            var canvas = WorldCanvas("SpeechBubble", root, new Vector3(-0.35f, 0.78f, 0.1f), 0f, new Vector2(1250f, 260f), addRaycaster: false);
+            var canvas = WorldCanvas("SpeechBubble", root, new Vector3(0f, 0.95f, -0.75f), -90f, new Vector2(1250f, 260f), addRaycaster: false);
             bubble = canvas.gameObject;
             var background = Panel("Background", canvas.transform, new Color(1f, 1f, 1f, 0.97f));
             Stretch(background, 0f);
@@ -451,7 +432,7 @@ namespace PelVR.EditorTools
 
         static ContractionMonitor BuildCtgMonitor(Transform props)
         {
-            var position = new Vector3(1.55f, 1.21f, 0.95f);
+            var position = new Vector3(1.7f, 1.42f, 0.95f);
             const float yaw = 28f;
             var rotation = Quaternion.Euler(0f, yaw, 0f);
             var forward = rotation * Vector3.forward;
@@ -459,10 +440,18 @@ namespace PelVR.EditorTools
             var device = Group("CtgMonitor", props);
             var frame = Box("Frame", device, position + forward * 0.035f, new Vector3(1.0f, 0.68f, 0.05f), darkMat);
             frame.transform.localRotation = rotation;
-            var stand = Box("Stand", device, new Vector3(position.x, 0.85f, position.z) + forward * 0.05f, new Vector3(0.08f, 0.05f, 0.08f), metalMat);
-            stand.transform.localRotation = rotation;
-            var foot = Box("Foot", device, new Vector3(position.x, 0.832f, position.z) + forward * 0.05f, new Vector3(0.32f, 0.014f, 0.2f), metalMat);
-            foot.transform.localRotation = rotation;
+            var metal = HospitalAssets.Get("MetalSatin");
+            var back = Box("BackCover", device, position + forward * 0.075f, new Vector3(0.5f, 0.34f, 0.04f), HospitalAssets.Get("PlasticWhite"));
+            back.transform.localRotation = rotation;
+            var ground = new Vector3(position.x, 0f, position.z) + forward * 0.12f;
+            Primitive(PrimitiveType.Cylinder, "Post", device, ground + Vector3.up * 0.76f, new Vector3(0.05f, 0.74f, 0.05f), metal, false);
+            foreach (var turn in new[] { 0f, 90f })
+            {
+                var leg = Box("Leg", device, ground + Vector3.up * 0.045f, new Vector3(0.66f, 0.03f, 0.06f), metal);
+                leg.transform.localRotation = Quaternion.Euler(0f, yaw + 45f + turn, 0f);
+                foreach (var end in new[] { -0.3f, 0.3f })
+                    Primitive(PrimitiveType.Cylinder, "Castor", device, ground + leg.transform.localRotation * new Vector3(end, 0f, 0f) + Vector3.up * 0.016f, new Vector3(0.05f, 0.015f, 0.05f), darkMat, false);
+            }
 
             var canvas = WorldCanvas("CtgMonitorUI", null, position, yaw, new Vector2(950f, 630f), addRaycaster: false);
             var panel = Panel("Screen", canvas.transform, new Color(0.02f, 0.07f, 0.06f, 1f));
@@ -486,6 +475,35 @@ namespace PelVR.EditorTools
             SetRef(monitor, "statsText", stats);
             SetRef(monitor, "vitalsText", vitals);
             return monitor;
+        }
+
+        static void BuildBedsideMonitor(Transform props, ContractionMonitor source)
+        {
+            const float width = 1100f, height = 619f;
+            var device = HospitalAssets.Place("PatientMonitor", props, new Vector3(1.05f, 0f, 2.85f), 196f);
+            HospitalAssets.AddCollider(device);
+            var canvas = WorldCanvas("BedsideMonitorUI", device.transform, new Vector3(0f, 1.455f, 0.08f), 180f, new Vector2(width, height), addRaycaster: false);
+            canvas.transform.localScale = Vector3.one * (0.5f / width);
+            var panel = Panel("Screen", canvas.transform, new Color(0.02f, 0.07f, 0.06f, 1f));
+            Stretch(panel, 0f);
+
+            var graph = new GameObject("Graph", typeof(RectTransform), typeof(RawImage));
+            graph.transform.SetParent(panel.transform, false);
+            graph.GetComponent<RawImage>().raycastTarget = false;
+            Stretch(graph, 24f, top: 24f, height: 430f);
+            var stats = UIText("Stats", panel.transform, "", 34f, Color.white);
+            Stretch(stats.gameObject, 24f, top: 464f, height: 60f);
+            var vitals = UIText("Vitals", panel.transform, "", 34f, new Color(0.6f, 0.85f, 1f));
+            Stretch(vitals.gameObject, 24f, top: 532f, height: 60f);
+
+            var mirror = canvas.gameObject.AddComponent<MonitorMirror>();
+            var sourceFields = new SerializedObject(source);
+            SetRef(mirror, "sourceGraph", sourceFields.FindProperty("graph").objectReferenceValue);
+            SetRef(mirror, "sourceStats", sourceFields.FindProperty("statsText").objectReferenceValue);
+            SetRef(mirror, "sourceVitals", sourceFields.FindProperty("vitalsText").objectReferenceValue);
+            SetRef(mirror, "graph", graph.GetComponent<RawImage>());
+            SetRef(mirror, "stats", stats);
+            SetRef(mirror, "vitals", vitals);
         }
 
         static void BuildCasePanel(ContractionMonitor monitor, Transform patientBody, GameObject bubble, TMP_Text speech)
@@ -536,6 +554,7 @@ namespace PelVR.EditorTools
             SetRef(room, "backToLobbyButton", back);
 
             var flow = new GameObject("PatientCase").AddComponent<PatientCase>();
+            SetFloat(flow, "lateralAngle", 45f);
             SetRef(flow, "titleText", title);
             SetRef(flow, "narrativeText", narrative);
             SetRef(flow, "questionText", question);
@@ -552,33 +571,33 @@ namespace PelVR.EditorTools
         {
             var scene = NewScene();
             var env = Group("Environment", null);
-            RoomShell(env, 8f, 8f, 3f);
+            HospitalShell(env, 8f, 8f, 3f, 2, 2, new Vector2(4f, 4f), ('L', 1.44f, 1.31f), ('F', 2.5f, DoorHalfWidth));
             var props = Group("AnatomyLabProps", env);
 
-            var table = Group("LabTable", props);
-            table.localPosition = new Vector3(0f, 0f, 1.2f);
-            Box("Top", table, new Vector3(0f, 0.88f, 0f), new Vector3(2.2f, 0.05f, 1f), whiteMat);
-            Box("Apron", table, new Vector3(0f, 0.8f, 0f), new Vector3(2.0f, 0.12f, 0.85f), accentMat);
-            foreach (var x in new[] { -1.0f, 1.0f })
-                foreach (var z in new[] { -0.42f, 0.42f })
-                    Box("Leg", table, new Vector3(x, 0.43f, z), new Vector3(0.06f, 0.86f, 0.06f), metalMat);
+            HospitalAssets.AddCollider(HospitalAssets.Place("LabTable", props, new Vector3(0f, 0f, 1.2f)));
+            HospitalAssets.Place("LabStool", props, new Vector3(-0.65f, 0f, 2.1f), 20f);
+            HospitalAssets.Place("LabStool", props, new Vector3(0.7f, 0f, 2.15f), 65f);
+            HospitalAssets.Place("LabStool", props, new Vector3(-1.5f, 0f, 1.35f), 100f);
 
             Primitive(PrimitiveType.Cylinder, "Pedestal", props, new Vector3(0f, 1.05f, 1.2f), new Vector3(0.3f, 0.15f, 0.3f), metalMat, true);
             Primitive(PrimitiveType.Sphere, "PelvisModelPlaceholder", props, new Vector3(0f, 1.38f, 1.2f), new Vector3(0.5f, 0.35f, 0.35f), boneMat, true);
             Sign("ModelLabel", props, "3D pelvis model goes here", new Vector3(0f, 0.8f, 0.765f), 0f, 1.2f, Color.white, new Vector2(2f, 0.12f));
 
-            Box("WhiteboardFrame", props, new Vector3(0f, 1.6f, 3.985f), new Vector3(3.3f, 1.5f, 0.03f), metalMat);
-            Box("Whiteboard", props, new Vector3(0f, 1.6f, 3.965f), new Vector3(3.2f, 1.4f, 0.02f), whiteMat);
-            Box("MarkerTray", props, new Vector3(0f, 0.87f, 3.93f), new Vector3(1.2f, 0.03f, 0.08f), metalMat);
-            Sign("WhiteboardText", props, "Pelvis & pelvic floor\n<size=60%>bones, ligaments, muscles</size>", new Vector3(0f, 1.98f, 3.95f), 0f, 3f, TextDark, new Vector2(3f, 0.6f));
+            HospitalAssets.Place("LabWhiteboard", props, new Vector3(0f, 0.904f, 4f), 180f);
+            Sign("WhiteboardText", props, "Pelvis & pelvic floor\n<size=60%>bones, ligaments, muscles</size>", new Vector3(0f, 1.98f, 3.98f), 0f, 3f, TextDark, new Vector2(3f, 0.6f));
 
-            Bookshelf(props, new Vector3(-3.75f, 0f, 0f), 90f, 2.5f);
-            WallArt(props, "AnatomyPoster1", new Vector3(3.99f, 1.6f, 1.6f), -90f, new Vector2(0.9f, 1.2f), artSandMat, artCoralMat);
-            WallArt(props, "AnatomyPoster2", new Vector3(3.99f, 1.6f, 0.2f), -90f, new Vector2(0.9f, 1.2f), artBlueMat, artSandMat);
-            Plant(props, new Vector3(3.4f, 0f, 3.4f));
-            WallClock(env, new Vector3(3.98f, 2.3f, -1.4f), -90f);
-            Door(env, "ExitDoor", new Vector3(2.5f, 0f, -3.98f), 0f);
-            Sign("RoomSign", env, "Anatomy Lab", new Vector3(0f, 2.65f, 3.96f), 0f, 3.5f, TextDark, new Vector2(5f, 0.5f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("LabCabinet", props, new Vector3(-4f, 0f, 0.63f), 90f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("Bookcase", props, new Vector3(-4f, 0f, 1.95f), 90f));
+            HospitalAssets.Place("Window", env, new Vector3(4f, 0.85f, 1.8f), -90f);
+            HospitalAssets.Place("FramedPicture", props, new Vector3(4f, 1.25f, -0.2f), -90f);
+            HospitalAssets.Place("PottedPlant", props, new Vector3(3.35f, 0f, 3.35f), 35f);
+            HospitalAssets.Place("Wastebasket", props, new Vector3(3.7f, 0f, -0.9f));
+            HospitalAssets.Place("GloveBoxHolder", env, new Vector3(-4f, 1.35f, -0.35f), 90f);
+            HospitalAssets.Place("WallClock", env, new Vector3(4f, 2.05f, 0.45f), -90f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(2.5f, 0f, -4f)));
+            HospitalAssets.Place("LightSwitch", env, new Vector3(1.8f, 1.05f, -4f));
+            HospitalAssets.Place("HandSanitiser", env, new Vector3(1.5f, 1.2f, -4f));
+            Sign("RoomSign", env, "Anatomy Lab", new Vector3(2.5f, 2.45f, -3.985f), 180f, 1.6f, TextDark, new Vector2(2.4f, 0.3f));
 
             RoomPanel("Anatomy Lab", new Vector3(1.5f, 1.45f, -0.4f), 38f,
                 "Interactive pelvis and pelvic floor models will go on the table.");
@@ -590,26 +609,27 @@ namespace PelVR.EditorTools
         {
             var scene = NewScene();
             var env = Group("Environment", null);
-            RoomShell(env, 7f, 7f, 3f);
+            HospitalShell(env, 7f, 7f, 3f, 2, 2, new Vector2(2.8f, 3.5f), ('L', 1.5f, 0.8f), ('F', 2.2f, DoorHalfWidth));
             var props = Group("TestRoomProps", env);
 
-            Desk(props, "Desk", new Vector3(0f, 0f, -1.3f));
-            Chair(props, new Vector3(0f, 0f, -1.9f), 0f);
-            for (int i = 0; i < 3; i++)
+            foreach (var place in new[] { new Vector3(0f, 0f, -1.3f), new Vector3(-1.8f, 0f, 0.6f), new Vector3(0f, 0f, 0.6f), new Vector3(1.8f, 0f, 0.6f) })
             {
-                Desk(props, "BackDesk" + i, new Vector3(-1.8f + i * 1.8f, 0f, 0.6f));
-                Chair(props, new Vector3(-1.8f + i * 1.8f, 0f, 0f), 0f);
+                HospitalAssets.AddCollider(HospitalAssets.Place("StudentDesk", props, place));
+                HospitalAssets.Place("StudentChair", props, place + new Vector3(0f, 0f, place.z < 0f ? -0.6f : -0.55f));
             }
-            Box("BoardFrame", props, new Vector3(0f, 1.7f, 3.485f), new Vector3(3.5f, 1.6f, 0.03f), woodMat);
-            Box("Board", props, new Vector3(0f, 1.7f, 3.465f), new Vector3(3.4f, 1.5f, 0.02f), boardMat);
-            Sign("BoardText", props, "Exam\n<size=55%>Questions will appear here</size>", new Vector3(0f, 1.7f, 3.45f), 0f, 3.5f, Color.white, new Vector2(3.2f, 1.3f));
-            Sign("RoomSign", env, "Exam Room", new Vector3(0f, 2.72f, 3.47f), 0f, 3f, TextDark, new Vector2(5f, 0.4f));
+            HospitalAssets.Place("WallScreen", props, new Vector3(0f, 0.956f, 3.5f), 180f);
+            Sign("BoardText", props, "Exam\n<size=55%>Questions will appear here</size>", new Vector3(0f, 1.72f, 3.43f), 0f, 3.5f, Color.white, new Vector2(3.2f, 1.3f));
 
-            Bookshelf(props, new Vector3(-3.27f, 0f, 1.5f), 90f, 1.6f);
-            WallClock(env, new Vector3(3.48f, 2.2f, 0.5f), -90f);
-            WallArt(env, "Poster", new Vector3(3.49f, 1.55f, 2.0f), -90f, new Vector2(0.8f, 1.0f), artGreenMat, artSandMat);
-            Plant(props, new Vector3(-2.9f, 0f, -2.9f));
-            Door(env, "ExitDoor", new Vector3(2.2f, 0f, -3.48f), 0f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("Bookcase", props, new Vector3(-3.5f, 0f, 1.5f), 90f));
+            HospitalAssets.Place("PinBoard", props, new Vector3(3.5f, 1.15f, 2f), -90f);
+            HospitalAssets.Place("Window", env, new Vector3(3.5f, 0.85f, -0.7f), -90f);
+            HospitalAssets.Place("WallClock", env, new Vector3(3.5f, 2.05f, 0.75f), -90f);
+            HospitalAssets.Place("PottedPlant", props, new Vector3(-3f, 0f, 3f), 35f);
+            HospitalAssets.Place("FramedPicture", props, new Vector3(-3.5f, 1.25f, -0.8f), 90f);
+            HospitalAssets.Place("Wastebasket", props, new Vector3(3.24f, 0f, -2.6f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(2.2f, 0f, -3.5f)));
+            HospitalAssets.Place("LightSwitch", env, new Vector3(1.5f, 1.05f, -3.5f));
+            Sign("RoomSign", env, "Exam Room", new Vector3(2.2f, 2.45f, -3.485f), 180f, 1.6f, TextDark, new Vector2(2.4f, 0.3f));
 
             RoomPanel("Exam Room", new Vector3(1.4f, 1.45f, -0.6f), 40f,
                 "The quiz (multiple choice, labelling) will run here.");
@@ -736,194 +756,71 @@ namespace PelVR.EditorTools
 
         static void NoShadows(GameObject go) => go.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
 
-        static void RoomShell(Transform parent, float width, float depth, float height)
+        static Transform HospitalShell(Transform parent, float width, float depth, float height, int lightsX, int lightsZ, Vector2 lightStep,
+            params (char wall, float centre, float halfWidth)[] openings)
         {
             var shell = Group("RoomShell", parent);
-            var tiling = new Vector2(width / TileSize, depth / TileSize);
-            var floor = Box("Floor", shell, new Vector3(0f, -0.05f, 0f), new Vector3(width, 0.1f, depth),
-                Mat($"Floor_{width}x{depth}", new Color(0.88f, 0.87f, 0.84f), 0.45f, 0f, floorTex, tiling));
+            const float t = 0.2f;
+            var floor = Box("Floor", shell, new Vector3(0f, -0.05f, 0f), new Vector3(width, 0.1f, depth), HospitalAssets.Tiled("VinylFloor", width / 2f, depth / 2f));
             MakeTeleportable(floor);
+            NoShadows(Decor("Ceiling", shell, new Vector3(0f, height + 0.05f, 0f), new Vector3(width, 0.1f, depth),
+                HospitalAssets.Tiled("CeilingTile", Mathf.Round(width / 1.4f), Mathf.Round(depth / 1.4f))));
+            var longWall = HospitalAssets.Tiled("PaintedWall", Mathf.Round(width), 3f);
+            var sideWall = HospitalAssets.Tiled("PaintedWall", Mathf.Round(depth), 3f);
+            NoShadows(Box("Wall_Back", shell, new Vector3(0f, height / 2f, depth / 2f + t / 2f), new Vector3(width + 2 * t, height, t), longWall));
+            NoShadows(Box("Wall_Front", shell, new Vector3(0f, height / 2f, -depth / 2f - t / 2f), new Vector3(width + 2 * t, height, t), longWall));
+            NoShadows(Box("Wall_Left", shell, new Vector3(-width / 2f - t / 2f, height / 2f, 0f), new Vector3(t, height, depth), sideWall));
+            NoShadows(Box("Wall_Right", shell, new Vector3(width / 2f + t / 2f, height / 2f, 0f), new Vector3(t, height, depth), sideWall));
 
-            var ceiling = Decor("Ceiling", shell, new Vector3(0f, height + 0.05f, 0f), new Vector3(width, 0.1f, depth),
-                Mat($"Ceiling_{width}x{depth}", Color.white, 0.1f, 0f, ceilingTex, tiling));
-            NoShadows(ceiling);
-
-            float t = 0.2f;
-            NoShadows(Box("Wall_Back", shell, new Vector3(0f, height / 2f, depth / 2f + t / 2f), new Vector3(width + 2 * t, height, t), wallMat));
-            NoShadows(Box("Wall_Front", shell, new Vector3(0f, height / 2f, -depth / 2f - t / 2f), new Vector3(width + 2 * t, height, t), wallMat));
-            NoShadows(Box("Wall_Left", shell, new Vector3(-width / 2f - t / 2f, height / 2f, 0f), new Vector3(t, height, depth), wallMat));
-            NoShadows(Box("Wall_Right", shell, new Vector3(width / 2f + t / 2f, height / 2f, 0f), new Vector3(t, height, depth), wallMat));
-
-            const float stripeY = 1.0f, stripeH = 0.12f, s = 0.02f;
-            Decor("Stripe_Back", shell, new Vector3(0f, stripeY, depth / 2f - s / 2f), new Vector3(width, stripeH, s), stripeMat);
-            Decor("Stripe_Front", shell, new Vector3(0f, stripeY, -depth / 2f + s / 2f), new Vector3(width, stripeH, s), stripeMat);
-            Decor("Stripe_Left", shell, new Vector3(-width / 2f + s / 2f, stripeY, 0f), new Vector3(s, stripeH, depth), stripeMat);
-            Decor("Stripe_Right", shell, new Vector3(width / 2f - s / 2f, stripeY, 0f), new Vector3(s, stripeH, depth), stripeMat);
-
-            const float skirtH = 0.12f, k = 0.025f;
-            Decor("Skirting_Back", shell, new Vector3(0f, skirtH / 2f, depth / 2f - k / 2f), new Vector3(width, skirtH, k), skirtingMat);
-            Decor("Skirting_Front", shell, new Vector3(0f, skirtH / 2f, -depth / 2f + k / 2f), new Vector3(width, skirtH, k), skirtingMat);
-            Decor("Skirting_Left", shell, new Vector3(-width / 2f + k / 2f, skirtH / 2f, 0f), new Vector3(k, skirtH, depth), skirtingMat);
-            Decor("Skirting_Right", shell, new Vector3(width / 2f - k / 2f, skirtH / 2f, 0f), new Vector3(k, skirtH, depth), skirtingMat);
-
-            CeilingLights(shell, width, depth, height);
-        }
-
-        static void CeilingLights(Transform parent, float width, float depth, float height)
-        {
-            var lights = Group("CeilingLights", parent);
-            int nx = width >= 9f ? 3 : 2;
-            int nz = depth >= 9f ? 3 : 2;
-            for (int ix = 0; ix < nx; ix++)
-                for (int iz = 0; iz < nz; iz++)
-                {
-                    float x = (ix + 0.5f) / nx * width - width / 2f;
-                    float z = (iz + 0.5f) / nz * depth - depth / 2f;
-                    NoShadows(Decor("LightFrame", lights, new Vector3(x, height - 0.01f, z), new Vector3(1.28f, 0.02f, 0.68f), whiteMat));
-                    NoShadows(Decor("LightPanel", lights, new Vector3(x, height - 0.02f, z), new Vector3(1.2f, 0.02f, 0.6f), lightPanelMat));
-                }
-
-            float range = Mathf.Max(width, depth) * 0.8f;
-            foreach (var fx in new[] { -0.25f, 0.25f })
-                foreach (var fz in new[] { -0.25f, 0.25f })
-                {
-                    var go = new GameObject("CeilingLight");
-                    go.transform.SetParent(lights, false);
-                    go.transform.localPosition = new Vector3(fx * width, height - 0.35f, fz * depth);
-                    var light = go.AddComponent<Light>();
-                    light.type = LightType.Point;
-                    light.range = range;
-                    light.intensity = 1.1f;
-                    light.color = new Color(1f, 0.96f, 0.9f);
-                    light.shadows = LightShadows.None;
-                }
-        }
-
-        static void AccentPanel(Transform parent, Vector3 position, float yaw, Vector2 size)
-        {
-            var panel = Decor("AccentPanel", parent, position, new Vector3(size.x, size.y, 0.02f), accentMat);
-            panel.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            NoShadows(panel);
-        }
-
-        static void MedicalCross(Transform parent, Vector3 position, float size)
-        {
-            var cross = Group("MedicalCross", parent);
-            cross.localPosition = position;
-            Decor("Vertical", cross, Vector3.zero, new Vector3(size * 0.32f, size, 0.02f), whiteMat);
-            Decor("Horizontal", cross, Vector3.zero, new Vector3(size, size * 0.32f, 0.02f), whiteMat);
-        }
-
-        static void Door(Transform parent, string name, Vector3 position, float yaw)
-        {
-            var door = Group(name, parent);
-            door.localPosition = position;
-            door.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            Box("Leaf", door, new Vector3(0f, 1.05f, 0f), new Vector3(1.0f, 2.1f, 0.05f), woodMat);
-            Decor("FrameLeft", door, new Vector3(-0.56f, 1.1f, 0f), new Vector3(0.1f, 2.2f, 0.08f), frameMat);
-            Decor("FrameRight", door, new Vector3(0.56f, 1.1f, 0f), new Vector3(0.1f, 2.2f, 0.08f), frameMat);
-            Decor("FrameTop", door, new Vector3(0f, 2.15f, 0f), new Vector3(1.22f, 0.1f, 0.08f), frameMat);
-            Decor("KickPlate", door, new Vector3(0f, 0.13f, 0.03f), new Vector3(0.9f, 0.2f, 0.01f), metalMat);
-            Decor("Window", door, new Vector3(0f, 1.55f, 0.03f), new Vector3(0.22f, 0.6f, 0.01f), screenMat);
-            Decor("HandleBase", door, new Vector3(0.38f, 1.0f, 0.035f), new Vector3(0.04f, 0.14f, 0.02f), metalMat);
-            Decor("Handle", door, new Vector3(0.33f, 1.03f, 0.06f), new Vector3(0.13f, 0.025f, 0.025f), metalMat);
-        }
-
-        static void WallArt(Transform parent, string name, Vector3 position, float yaw, Vector2 size, Material background, Material shape)
-        {
-            var art = Group(name, parent);
-            art.localPosition = position;
-            art.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            Decor("Frame", art, Vector3.zero, new Vector3(size.x + 0.08f, size.y + 0.08f, 0.03f), frameMat);
-            Decor("Canvas", art, new Vector3(0f, 0f, 0.012f), new Vector3(size.x, size.y, 0.01f), background);
-            Decor("ShapeA", art, new Vector3(-size.x * 0.15f, size.y * 0.1f, 0.018f), new Vector3(size.x * 0.45f, size.y * 0.5f, 0.005f), shape);
-            Decor("ShapeB", art, new Vector3(size.x * 0.22f, -size.y * 0.2f, 0.02f), new Vector3(size.x * 0.25f, size.y * 0.25f, 0.005f), accentMat);
-        }
-
-        static void WallClock(Transform parent, Vector3 position, float yaw)
-        {
-            var clock = Group("WallClock", parent);
-            clock.localPosition = position;
-            clock.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            Primitive(PrimitiveType.Cylinder, "Rim", clock, Vector3.zero, new Vector3(0.38f, 0.02f, 0.38f), darkMat, false)
-                .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            Primitive(PrimitiveType.Cylinder, "Face", clock, new Vector3(0f, 0f, 0.012f), new Vector3(0.34f, 0.01f, 0.34f), clockFaceMat, false)
-                .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            var hour = Decor("HourHand", clock, new Vector3(0.03f, 0.03f, 0.03f), new Vector3(0.015f, 0.1f, 0.005f), darkMat);
-            hour.transform.localRotation = Quaternion.Euler(0f, 0f, -45f);
-            var minute = Decor("MinuteHand", clock, new Vector3(0f, 0.06f, 0.032f), new Vector3(0.01f, 0.13f, 0.005f), darkMat);
-            minute.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
-        }
-
-        static void Bookshelf(Transform parent, Vector3 position, float yaw, float width)
-        {
-            var shelf = Group("Bookshelf", parent);
-            shelf.localPosition = position;
-            shelf.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            const float height = 2f, depthSize = 0.4f;
-            Box("Back", shelf, new Vector3(0f, height / 2f, -depthSize / 2f + 0.01f), new Vector3(width, height, 0.02f), woodMat);
-            Box("SideL", shelf, new Vector3(-width / 2f + 0.02f, height / 2f, 0f), new Vector3(0.04f, height, depthSize), woodMat);
-            Box("SideR", shelf, new Vector3(width / 2f - 0.02f, height / 2f, 0f), new Vector3(0.04f, height, depthSize), woodMat);
-            var books = new[] { bookRedMat, bookBlueMat, bookGreenMat, bookYellowMat, whiteMat, bookBlueMat, bookRedMat };
-            for (int level = 0; level < 5; level++)
+            var skirting = Group("Skirting", shell);
+            foreach (var wall in "BFLR")
             {
-                float y = 0.05f + level * 0.48f;
-                Box("Shelf", shelf, new Vector3(0f, y, 0f), new Vector3(width - 0.08f, 0.03f, depthSize), woodMat);
-                if (level == 4)
-                    continue;
-                float x = -width / 2f + 0.1f;
-                int i = level * 3;
-                while (x < width / 2f - 0.3f)
+                bool alongX = wall == 'B' || wall == 'F';
+                float end = (alongX ? width : depth) / 2f, from = -end;
+                var stops = openings.Where(o => o.wall == wall).OrderBy(o => o.centre).Select(o => (start: o.centre - o.halfWidth, stop: o.centre + o.halfWidth)).ToList();
+                stops.Add((end, end));
+                foreach (var (start, stop) in stops)
                 {
-                    float w = 0.04f + Hash(i, level) * 0.04f;
-                    float h = 0.24f + Hash(level, i) * 0.12f;
-                    if (Hash(i * 7, level * 3) < 0.12f)
-                    {
-                        x += 0.15f;
-                        i++;
-                        continue;
-                    }
-                    Decor("Book", shelf, new Vector3(x + w / 2f, y + 0.015f + h / 2f, 0.02f), new Vector3(w, h, 0.26f), books[i % books.Length]);
-                    x += w + 0.005f;
-                    i++;
+                    float length = start - from, middle = (start + from) / 2f;
+                    from = stop;
+                    if (length < 0.02f) continue;
+                    var position = alongX
+                        ? new Vector3(middle, 0f, wall == 'B' ? depth / 2f : -depth / 2f)
+                        : new Vector3(wall == 'R' ? width / 2f : -width / 2f, 0f, middle);
+                    HospitalAssets.Place("Skirting", skirting, position, wall == 'B' ? 180f : wall == 'L' ? 90f : wall == 'R' ? -90f : 0f, length);
                 }
             }
+
+            var lights = Group("CeilingLights", shell);
+            for (int ix = 0; ix < lightsX; ix++)
+                for (int iz = 0; iz < lightsZ; iz++)
+                {
+                    float x = (ix - (lightsX - 1) / 2f) * lightStep.x, z = (iz - (lightsZ - 1) / 2f) * lightStep.y;
+                    HospitalAssets.WithoutShadows(HospitalAssets.Place("CeilingLight", lights, new Vector3(x, height, z)));
+                    AddCeilingLight(lights, new Vector3(x, height - 0.35f, z));
+                }
+            HospitalAssets.WithoutShadows(HospitalAssets.Place("CeilingVent", lights, new Vector3(-0.35f, height, lightsZ % 2 == 0 ? 0.35f : 1.5f)));
+            return shell;
         }
 
-        static void Desk(Transform parent, string name, Vector3 position)
+        static void FeatureWall(Transform parent, float wallZ)
         {
-            var desk = Group(name, parent);
-            desk.localPosition = position;
-            Box("Top", desk, new Vector3(0f, 0.74f, 0f), new Vector3(1.2f, 0.04f, 0.6f), deskMat);
-            Box("ModestyPanel", desk, new Vector3(0f, 0.5f, 0.27f), new Vector3(1.1f, 0.4f, 0.02f), whiteMat);
-            foreach (var x in new[] { -0.56f, 0.56f })
-                foreach (var z in new[] { -0.26f, 0.26f })
-                    Box("Leg", desk, new Vector3(x, 0.36f, z), new Vector3(0.04f, 0.72f, 0.04f), metalMat);
+            HospitalAssets.Place("FeatureWall", parent, new Vector3(0f, 0f, wallZ), 180f);
+            HospitalAssets.Place("HospitalCross", parent, new Vector3(-1.27f, 2.36f, wallZ - 0.044f), 180f);
+            Sign("HospitalSign", parent, "PelVR Teaching Hospital", new Vector3(0.22f, 2.55f, wallZ - 0.056f), 0f, 2f, Color.white, new Vector2(4f, 0.6f));
         }
 
-        static void Chair(Transform parent, Vector3 position, float yaw)
+        static void AddCeilingLight(Transform parent, Vector3 position)
         {
-            var chair = Group("Chair", parent);
-            chair.localPosition = position;
-            chair.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            foreach (var x in new[] { -0.21f, 0.21f })
-                foreach (var z in new[] { -0.21f, 0.21f })
-                    Box("Leg", chair, new Vector3(x, 0.21f, z), new Vector3(0.035f, 0.42f, 0.035f), metalMat);
-            Box("Seat", chair, new Vector3(0f, 0.45f, 0f), new Vector3(0.5f, 0.07f, 0.5f), fabricMat);
-            Box("BackPost", chair, new Vector3(0f, 0.6f, -0.23f), new Vector3(0.04f, 0.26f, 0.03f), metalMat);
-            Box("Back", chair, new Vector3(0f, 0.78f, -0.23f), new Vector3(0.48f, 0.32f, 0.06f), fabricMat);
-        }
-
-        static void Plant(Transform parent, Vector3 position)
-        {
-            var plant = Group("Plant", parent);
-            plant.localPosition = position;
-            Primitive(PrimitiveType.Cylinder, "Pot", plant, new Vector3(0f, 0.22f, 0f), new Vector3(0.42f, 0.22f, 0.42f), potMat, true);
-            Primitive(PrimitiveType.Cylinder, "Soil", plant, new Vector3(0f, 0.44f, 0f), new Vector3(0.38f, 0.005f, 0.38f), soilMat, false);
-            Primitive(PrimitiveType.Sphere, "Leaves", plant, new Vector3(0f, 0.85f, 0f), new Vector3(0.55f, 0.7f, 0.55f), plantMat, false);
-            Primitive(PrimitiveType.Sphere, "LeavesA", plant, new Vector3(0.12f, 1.1f, 0.05f), new Vector3(0.4f, 0.5f, 0.4f), plantDarkMat, false);
-            Primitive(PrimitiveType.Sphere, "LeavesB", plant, new Vector3(-0.12f, 1.0f, -0.08f), new Vector3(0.42f, 0.5f, 0.42f), plantMat, false);
-            Primitive(PrimitiveType.Sphere, "LeavesC", plant, new Vector3(0.02f, 1.28f, -0.02f), new Vector3(0.3f, 0.35f, 0.3f), plantDarkMat, false);
+            var go = new GameObject("CeilingLight");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 5.6f;
+            light.intensity = 1.6f;
+            light.color = new Color(1f, 0.98f, 0.95f);
+            light.shadows = LightShadows.None;
         }
 
         static void Sign(string name, Transform parent, string text, Vector3 position, float yaw, float fontSize, Color color, Vector2 size)
@@ -1228,6 +1125,13 @@ namespace PelVR.EditorTools
                 return;
             }
             prop.objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetFloat(Object target, string property, float value)
+        {
+            var so = new SerializedObject(target);
+            so.FindProperty(property).floatValue = value;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

@@ -81,16 +81,21 @@ namespace PelVR.UI.Editor
                 RemoveAssistant(scene);
             });
 
+            BuildTreatmentRoomUI();
+
+            L.UpdateBuildScenes();
+            AssetDatabase.SaveAssets();
+            Debug.Log("PelVR UI added to the hospital rooms: Lobby, AnatomyLab, TestRoom, TreatmentRoom.");
+        }
+
+        public static void BuildTreatmentRoomUI()
+        {
             EditScene(SceneNames.TreatmentRoom, scene =>
             {
                 SharedUI(scene, withNavBar: true);
                 SwitchOff(scene, "RoomUI");
                 RemoveAssistant(scene);
             });
-
-            L.UpdateBuildScenes();
-            AssetDatabase.SaveAssets();
-            Debug.Log("PelVR UI added to the hospital rooms: Lobby, AnatomyLab, TestRoom, TreatmentRoom.");
         }
 
         /// <summary>Opens the scene additively (open scenes and their unsaved edits are left alone), edits it and saves it.</summary>

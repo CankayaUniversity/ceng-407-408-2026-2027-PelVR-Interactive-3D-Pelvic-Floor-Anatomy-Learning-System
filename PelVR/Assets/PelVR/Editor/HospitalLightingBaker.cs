@@ -16,6 +16,8 @@ namespace PelVR.EditorTools
 
         static readonly string[] DynamicNames = { "Patient", "Receptionist", "XR Origin (XR Rig)" };
 
+        static readonly string[] LightmappedModels = { "OakPanel_A", "OakPanel_B", "Door", "FramedPicture", "Skirting", "FeatureWall", "WallScreen", "LabWhiteboard" };
+
         [MenuItem("PelVR/Bake Hospital Lighting", priority = 2)]
         public static void BakeFromMenu()
         {
@@ -37,7 +39,10 @@ namespace PelVR.EditorTools
             var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
             Lightmapping.lightingSettings = settings;
             Prepare(scene);
+            var panels = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Canvas>()).Where(c => c.enabled).ToList();
+            panels.ForEach(c => c.enabled = false);
             Lightmapping.Bake();
+            panels.ForEach(c => c.enabled = true);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
@@ -57,17 +62,24 @@ namespace PelVR.EditorTools
             settings.lightmapResolution = 14f;
             settings.lightmapPadding = 2;
             settings.lightmapMaxSize = 1024;
-            settings.lightmapCompression = LightmapCompression.NormalQuality;
+            settings.lightmapCompression = LightmapCompression.None;
             settings.directionalityMode = LightmapsMode.NonDirectional;
             settings.ao = true;
             settings.aoMaxDistance = 0.6f;
             settings.aoExponentIndirect = 1.2f;
             settings.aoExponentDirect = 0.4f;
             settings.maxBounces = 3;
-            settings.directSampleCount = 32;
-            settings.indirectSampleCount = 256;
+            settings.directSampleCount = 128;
+            settings.indirectSampleCount = 2048;
             settings.environmentSampleCount = 128;
-            settings.filteringMode = LightingSettings.FilterMode.Auto;
+            settings.filteringMode = LightingSettings.FilterMode.Advanced;
+            settings.denoiserTypeDirect = LightingSettings.DenoiserType.OpenImage;
+            settings.denoiserTypeIndirect = LightingSettings.DenoiserType.OpenImage;
+            settings.denoiserTypeAO = LightingSettings.DenoiserType.OpenImage;
+            settings.filterTypeDirect = LightingSettings.FilterType.None;
+            settings.filterTypeIndirect = LightingSettings.FilterType.Gaussian;
+            settings.filteringGaussianRadiusIndirect = 2;
+            settings.filterTypeAO = LightingSettings.FilterType.None;
             settings.indirectScale = 0.6f;
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();
@@ -83,10 +95,11 @@ namespace PelVR.EditorTools
             foreach (var renderer in environment.GetComponentsInChildren<MeshRenderer>(true))
             {
                 bool dynamic = IsDynamic(renderer.transform, environment.transform);
-                var flags = dynamic ? 0 : StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic;
+                var flags = dynamic ? 0 : StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic;
                 GameObjectUtility.SetStaticEditorFlags(renderer.gameObject, flags);
                 if (dynamic) continue;
-                renderer.receiveGI = ReceiveGI.Lightmaps;
+                bool probeLit = HospitalAssets.IsHospitalModel(renderer) && !LightmappedModels.Any(n => renderer.name.Contains(n));
+                renderer.receiveGI = probeLit ? ReceiveGI.LightProbes : ReceiveGI.Lightmaps;
             }
 
             foreach (var light in roots.SelectMany(r => r.GetComponentsInChildren<Light>(true)))
@@ -155,6 +168,8 @@ namespace PelVR.EditorTools
             probe.center = new Vector3(0f, 0.1f, 0f);
             probe.resolution = 128;
             probe.hdr = false;
+            probe.clearFlags = ReflectionProbeClearFlags.SolidColor;
+            probe.backgroundColor = new Color(0.8f, 0.79f, 0.76f);
         }
     }
 }
