@@ -16,7 +16,9 @@ namespace PelVR.EditorTools
 
         static readonly string[] DynamicNames = { "Patient", "Receptionist", "XR Origin (XR Rig)" };
 
-        static readonly string[] LightmappedModels = { "OakPanel_A", "OakPanel_B", "Door", "FramedPicture", "Skirting", "FeatureWall", "WallScreen", "LabWhiteboard" };
+        static readonly string[] LightmappedModels = { "OakPanel_A", "OakPanel_B", "Door", "FramedPicture", "Skirting", "FeatureWall", "WallScreen", "LabWhiteboard", "ModernCeiling", "ModernFloor", "StonePanel", "WoodPanel", "Column", "TallWindow", "ModernReceptionDesk", "_Ceiling", "_Floor", "StoneWall", "WoodWall", "AccentPanel", "RoomWindow" };
+
+        static readonly string[] FineLightModels = { "StonePanel", "WoodPanel", "StoneWall", "WoodWall", "Column", "ModernReceptionDesk" };
 
         [MenuItem("PelVR/Bake Hospital Lighting", priority = 2)]
         public static void BakeFromMenu()
@@ -42,6 +44,12 @@ namespace PelVR.EditorTools
             var panels = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Canvas>()).Where(c => c.enabled).ToList();
             panels.ForEach(c => c.enabled = false);
             Lightmapping.Bake();
+            var room = Object.FindObjectsByType<ReflectionProbe>(FindObjectsInactive.Exclude).FirstOrDefault(p => p.bakedTexture != null);
+            if (room != null)
+            {
+                RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+                RenderSettings.customReflectionTexture = room.bakedTexture;
+            }
             panels.ForEach(c => c.enabled = true);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -60,7 +68,7 @@ namespace PelVR.EditorTools
             settings.mixedBakeMode = MixedLightingMode.IndirectOnly;
             settings.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
             settings.lightmapResolution = 14f;
-            settings.lightmapPadding = 2;
+            settings.lightmapPadding = 4;
             settings.lightmapMaxSize = 1024;
             settings.lightmapCompression = LightmapCompression.None;
             settings.directionalityMode = LightmapsMode.NonDirectional;
@@ -80,7 +88,7 @@ namespace PelVR.EditorTools
             settings.filterTypeIndirect = LightingSettings.FilterType.Gaussian;
             settings.filteringGaussianRadiusIndirect = 2;
             settings.filterTypeAO = LightingSettings.FilterType.None;
-            settings.indirectScale = 0.6f;
+            settings.indirectScale = 1.5f;
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();
             return settings;
@@ -95,10 +103,12 @@ namespace PelVR.EditorTools
             foreach (var renderer in environment.GetComponentsInChildren<MeshRenderer>(true))
             {
                 bool dynamic = IsDynamic(renderer.transform, environment.transform);
-                var flags = dynamic ? 0 : StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic;
+                bool probeLit = HospitalAssets.IsHospitalModel(renderer) && !LightmappedModels.Any(n => renderer.name.Contains(n));
+                var flags = dynamic ? 0 : StaticEditorFlags.ContributeGI | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic;
+                if (!dynamic && !probeLit) flags |= StaticEditorFlags.BatchingStatic;
                 GameObjectUtility.SetStaticEditorFlags(renderer.gameObject, flags);
                 if (dynamic) continue;
-                bool probeLit = HospitalAssets.IsHospitalModel(renderer) && !LightmappedModels.Any(n => renderer.name.Contains(n));
+                renderer.scaleInLightmap = FineLightModels.Any(n => renderer.name.Contains(n)) ? 2.5f : 1f;
                 renderer.receiveGI = probeLit ? ReceiveGI.LightProbes : ReceiveGI.Lightmaps;
             }
 
@@ -114,7 +124,7 @@ namespace PelVR.EditorTools
                 {
                     light.lightmapBakeType = LightmapBakeType.Baked;
                     light.shadows = LightShadows.Soft;
-                    light.shapeRadius = 0.4f;
+                    if (light.type == LightType.Point) light.shapeRadius = 0.4f;
                 }
             }
 

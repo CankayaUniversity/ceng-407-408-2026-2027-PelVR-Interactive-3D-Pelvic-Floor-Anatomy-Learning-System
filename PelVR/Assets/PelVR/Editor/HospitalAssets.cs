@@ -125,7 +125,7 @@ namespace PelVR.EditorTools
                 if (importer == null) continue;
                 bool normal = path.Contains("_Normal");
                 bool mask = path.Contains("_MetallicSmoothness");
-                bool label = path.Contains("Medical_BaseColor") || path.Contains("Atlas_BaseColor") || path.Contains("ExamLab_BaseColor") || path.Contains("BedDetails");
+                bool label = path.Contains("Medical_BaseColor") || path.Contains("Atlas_BaseColor") || path.Contains("ExamLab_BaseColor") || path.Contains("BedDetails") || path.Contains("ModernPictures");
                 importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
                 importer.sRGBTexture = !normal && !mask;
                 importer.alphaSource = mask ? TextureImporterAlphaSource.FromInput : importer.alphaSource;
@@ -133,7 +133,7 @@ namespace PelVR.EditorTools
                 importer.filterMode = FilterMode.Trilinear;
                 importer.anisoLevel = 4;
                 importer.maxTextureSize = 1024;
-                importer.wrapMode = path.Contains("Medical_") || path.Contains("RoomAtlas_") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+                importer.wrapMode = path.Contains("Medical_") || path.Contains("RoomAtlas_") || path.Contains("ModernPictures") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
                 var android = importer.GetPlatformTextureSettings("Android");
                 android.overridden = true;
                 android.maxTextureSize = 1024;
@@ -161,10 +161,12 @@ namespace PelVR.EditorTools
                 importer.importCameras = false;
                 importer.importLights = false;
                 importer.isReadable = false;
+                importer.generateMeshLods = true;
                 foreach (var material in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Renderer>().SelectMany(r => r.sharedMaterials))
                 {
                     if (material == null || !material.name.StartsWith(Prefix)) continue;
                     var materialName = material.name.Substring(Prefix.Length);
+                    if (materialName == "Oak") materialName = "LightOak";
                     if (matte && materialName.StartsWith("RoomAtlas")) materialName = "RoomAtlasMatte";
                     if (materials.TryGetValue(materialName, out var replacement))
                         importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), material.name), replacement);
@@ -193,7 +195,7 @@ namespace PelVR.EditorTools
             Textured("PaintedWall", "PaintedWall", ".jpg", smoothness: 0.28f, normal: 0.6f).mainTextureScale = new Vector2(7f, 3f);
             Textured("VinylFloor", "VinylFloor", ".jpg", mask: true, normal: 1f).mainTextureScale = new Vector2(3.5f, 3.5f);
 
-            Textured("WoodOak", "Wood", ".png", mask: true, normal: 1f);
+            WithTexture(Textured("WoodOak", "Wood", ".png", smoothness: 0.45f, normal: 1f), "LightWood_BaseColor.jpg");
             Textured("WoodDark", "Wood", ".png", tint: "6A5A55", mask: true, normal: 1f);
             Textured("FabricLavender", "Fabric", ".png", smoothness: 0.12f, normal: 1f);
             Textured("FabricMauve", "Fabric", ".png", tint: "AAA3AE", smoothness: 0.12f, normal: 1f);
@@ -208,7 +210,7 @@ namespace PelVR.EditorTools
 
             SetNormal(Plain("WarmWhitePlastic", "F1EDE5", 0f, 0.55f), "MouldedGrain_Normal.png", 0.5f);
             Plain("SatinGreyMetal", "C9CBCD", 0.6f, 0.58f);
-            Textured("OakWood", "OakWood", ".png", smoothness: 0.42f, normal: 1f);
+            WithTexture(Textured("OakWood", "OakWood", ".png", smoothness: 0.45f, normal: 1f), "LightWood_BaseColor.jpg");
             Plain("DarkRubber", "34363A", 0f, 0.28f);
             Textured("BedDetails", "BedDetails", ".png", smoothness: 0.45f);
             Textured("WhiteLinen", "WhiteLinen", ".png", smoothness: 0.14f, normal: 1f);
@@ -221,13 +223,25 @@ namespace PelVR.EditorTools
 
             Textured("LobbyAtlas", "LobbyAtlas", ".png", smoothness: 0.5f);
             SetNormal(Plain("PlumPanel", "5A4880", 0f, 0.32f), "PaintedWall_Normal.png", 0.6f);
-            Emissive(Plain("LavenderGlow", "A884FF", 0f, 0.5f), null, Hex("A884FF") * 1.6f);
+            Emissive(Plain("LavenderGlow", "A884FF", 0f, 0.5f), null, Hex("A884FF") * 0.95f);
             Textured("ExamLabAtlas", "ExamLab", ".png", smoothness: 0.4f);
             Plain("PlasticLavender", "A79AC6", 0f, 0.48f);
             Plain("WhiteboardSurface", "F6F6F3", 0f, 0.8f);
             Plain("ScreenSurface", "221D35", 0f, 0.72f);
             Transparent(Plain("CabinetGlass", "E4F0F2", 0f, 0.95f), 0.1f);
             Textured("RoomAtlasMatte", "RoomAtlas", ".jpg", smoothness: 0.4f);
+
+            Textured("WarmStone", "WarmStone", ".jpg", smoothness: 0.62f);
+            SetNormal(Textured("LightOak", "LightOak", ".jpg", smoothness: 0.42f), "Oak_Normal.png", 1f);
+            Textured("WhiteMarble", "WhiteMarble", ".jpg", smoothness: 0.78f);
+            Textured("FloorLight", "FloorLight", ".jpg", tint: "DAD8D7", smoothness: 0.66f);
+            Textured("FloorPlum", "FloorPlum", ".jpg", smoothness: 0.66f);
+            Plain("CeilingWhite", "F4F2EF", 0f, 0.15f);
+            var band = Plain("LightBand", "FFF9F0", 0f, 0.3f);
+            Emissive(band, null, Hex("FFF9F0") * 4.6f);
+            band.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+            Emissive(Textured("ModernPictures", "ModernPictures", ".jpg", smoothness: 0.7f), "ModernPictures_BaseColor.jpg", Color.white * 0.55f);
+            Plain("SeatPlum", "54496E", 0f, 0.42f);
 
             foreach (var character in Characters)
             {
@@ -284,6 +298,13 @@ namespace PelVR.EditorTools
             }
             if (normal > 0f) SetNormal(material, $"{set}_Normal.png", normal);
             return material;
+        }
+
+        static void WithTexture(Material material, string file)
+        {
+            material.mainTexture = Texture(file);
+            material.SetTexture("_MetallicGlossMap", null);
+            material.DisableKeyword("_METALLICSPECGLOSSMAP");
         }
 
         static void SetNormal(Material material, string file, float strength)

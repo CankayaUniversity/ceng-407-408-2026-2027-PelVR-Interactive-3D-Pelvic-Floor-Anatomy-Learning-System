@@ -25,12 +25,12 @@ namespace PelVR.EditorTools
         const string TextureFolder = "Assets/PelVR/Materials/Textures";
         const string XrOriginPrefabName = "XR Origin (XR Rig)";
         const float BedZ = 2.2f;
+        const float WallThickness = 0.032f;
 
         static readonly Color PanelColor = new Color(0.07f, 0.12f, 0.19f, 0.94f);
         static readonly Color ButtonColor = new Color(0.16f, 0.45f, 0.72f, 1f);
         static readonly Color KeyColor = new Color(0.22f, 0.29f, 0.38f, 1f);
         static readonly Color TextDark = new Color(0.1f, 0.12f, 0.15f, 1f);
-        const float DoorHalfWidth = 0.545f;
         static readonly Color AccentColor = new Color(0.34f, 0.26f, 0.52f);
 
         static Material deskMat, wallMat, stripeMat, skirtingMat, woodMat, metalMat, fabricMat, scrubsMat, pantsMat,
@@ -87,6 +87,14 @@ namespace PelVR.EditorTools
                 return;
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 RebuildTreatmentRoom();
+        }
+
+        public static void RebuildLobby()
+        {
+            PrepareAssets();
+            BuildLobby();
+            PelVR.UI.Editor.HospitalRoomsBuilder.BuildLobbyRoomUI();
+            HospitalLightingBaker.BakeScene(SceneNames.Lobby);
         }
 
         public static void RebuildTreatmentRoom()
@@ -150,20 +158,17 @@ namespace PelVR.EditorTools
         {
             var scene = NewScene();
             var env = Group("Environment", null);
-            HospitalShell(env, 8f, 8f, 3.2f, 2, 2, new Vector2(4f, 4f), ('B', 0f, 2.4f), ('F', 0f, DoorHalfWidth));
+            const float face = 4f - WallThickness;
+            ModernShell(env, 8f, 8f, 3.2f, "MainMenu_Ceiling", "MainMenu_Floor", 'R');
             FeatureWall(env, 4f);
-            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(0f, 0f, -4f)));
-            HospitalAssets.Place("LightSwitch", env, new Vector3(-0.8f, 1.05f, -4f));
-            HospitalAssets.Place("Window", env, new Vector3(-4f, 0.85f, 1.9f), 90f);
-            HospitalAssets.Place("FramedPicture", env, new Vector3(-4f, 1.25f, -0.4f), 90f);
-            HospitalAssets.Place("FramedPicture", env, new Vector3(4f, 1.25f, 1.6f), -90f);
-            HospitalAssets.AddCollider(HospitalAssets.Place("WaitingBench", env, new Vector3(-3.56f, 0f, -0.4f), 90f));
-            HospitalAssets.AddCollider(HospitalAssets.Place("Armchair", env, new Vector3(3.45f, 0f, 2.45f), -100f));
-            HospitalAssets.AddCollider(HospitalAssets.Place("SideTable", env, new Vector3(3.55f, 0f, 1.6f), -90f));
-            HospitalAssets.Place("VaseFlowers", env, new Vector3(3.6f, 0.7f, 1.6f), -60f);
-            HospitalAssets.AddCollider(HospitalAssets.Place("Armchair", env, new Vector3(3.45f, 0f, 0.75f), -80f));
-            HospitalAssets.Place("PottedPlant", env, new Vector3(-3.3f, 0f, 3.4f), 20f);
-            HospitalAssets.Place("PottedPlant", env, new Vector3(3.3f, 0f, 3.5f), 110f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(0f, 0f, -face)));
+            HospitalAssets.Place("LightSwitch", env, new Vector3(-0.8f, 1.05f, -face));
+            HospitalAssets.Place("TallWindow", env, new Vector3(-face, 0f, 0.2f), 90f, 0.93f);
+            HospitalAssets.Place("TallPlant", env, new Vector3(-3.35f, 0f, 3.2f), 20f);
+            HospitalAssets.Place("TallPlant", env, new Vector3(3.35f, 0f, 3.2f), 110f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("MetalBench", env, new Vector3(3.5f, 0f, 0.2f), -90f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("CurvedPouf", env, new Vector3(-2.45f, 0f, 1f), 120f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("RoundPouf", env, new Vector3(-2.35f, 0f, 2.05f)));
 
             var canvas = WorldCanvas("MainMenuUI", null, new Vector3(0f, 1.5f, 1.2f), 0f, new Vector2(900f, 640f));
             var panel = Panel("Panel", canvas.transform);
@@ -194,54 +199,54 @@ namespace PelVR.EditorTools
         {
             var scene = NewScene();
             var env = Group("Environment", null);
-            HospitalShell(env, 10f, 10f, 3.2f, 3, 3, new Vector2(3.2f, 3.2f), ('B', 0f, 2.4f), ('F', 2.5f, DoorHalfWidth),
-                ('R', -2.5f, DoorHalfWidth), ('R', 0f, DoorHalfWidth), ('R', 2.5f, DoorHalfWidth));
-            FeatureWall(env, 5f);
+            const float half = 5f, face = half - WallThickness;
+            ModernShell(env, 10f, 10f, 3.2f, "ModernCeiling", "ModernFloor", 'R', panelled: true);
+
+            FeatureWall(env, half);
 
             var reception = Group("Reception", env);
-            HospitalAssets.AddCollider(HospitalAssets.Place("ReceptionDesk", reception, new Vector3(0f, 0f, 2.4f), 180f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("ModernReceptionDesk", reception, new Vector3(0f, 0f, 2.4f), 180f));
             HospitalAssets.Place("Monitor", reception, new Vector3(0.8f, 0.75f, 2.42f), 15f);
             HospitalAssets.Place("KeyboardMouse", reception, new Vector3(0.78f, 0.75f, 2.67f), 10f);
-            HospitalAssets.Place("DeskPhone", reception, new Vector3(-0.62f, 0.75f, 2.55f), -8f);
-            HospitalAssets.Place("PenHolder", reception, new Vector3(-0.28f, 0.75f, 2.38f), 160f);
-            HospitalAssets.Place("PaperTray", reception, new Vector3(1.28f, 0.75f, 2.55f));
-            Sign("ReceptionSign", reception, "Reception", new Vector3(-0.42f, 0.6f, 1.945f), 0f, 1.7f, Color.white, new Vector2(1.6f, 0.3f));
+            HospitalAssets.Place("DeskPhone", reception, new Vector3(-0.62f, 0.75f, 2.58f), -8f);
+            HospitalAssets.Place("PenHolder", reception, new Vector3(-0.2f, 0.75f, 2.45f), 160f);
+            HospitalAssets.Place("PaperTray", reception, new Vector3(1.22f, 0.75f, 2.58f));
+            Sign("ReceptionSign", reception, "Reception", new Vector3(-0.42f, 0.915f, 1.943f), 0f, 1.3f, Color.white, new Vector2(1.6f, 0.3f));
+
+            foreach (var x in new[] { -3.35f, 3.35f })
+            {
+                HospitalAssets.AddCollider(HospitalAssets.Place("Column", env, new Vector3(x, 0f, 3.55f)));
+                HospitalAssets.Place("TallPlant", env, new Vector3(Mathf.Sign(x) * 4.09f, 0f, 4.42f), x * 40f);
+            }
+            HospitalAssets.Place("HangingSign", env, new Vector3(2.75f, 3.12f, 1.55f), 180f);
+            Sign("DirectionSign", env, "Exam Room\n<size=60%>Anatomy Lab · Treatment Room</size>", new Vector3(2.58f, 2.69f, 1.518f), 0f, 1.1f, Color.white, new Vector2(1.3f, 0.3f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("CheckInKiosk", env, new Vector3(4.7f, 0f, 1.25f), -90f));
 
             var waiting = Group("WaitingArea", env);
-            foreach (var z in new[] { -1.35f, -3.35f })
-            {
-                HospitalAssets.AddCollider(HospitalAssets.Place("WaitingBench", waiting, new Vector3(-4.56f, 0f, z), 90f));
-                HospitalAssets.Place("FramedPicture", waiting, new Vector3(-5f, 1.25f, z), 90f);
-            }
-            HospitalAssets.AddCollider(HospitalAssets.Place("LowTable", waiting, new Vector3(-3.1f, 0f, -2.35f), 90f));
-            HospitalAssets.Place("Magazines", waiting, new Vector3(-3.1f, 0.42f, -2.35f), 90f);
-            HospitalAssets.AddCollider(HospitalAssets.Place("Armchair", waiting, new Vector3(-2.9f, 0f, -4.4f), 12f));
-            HospitalAssets.AddCollider(HospitalAssets.Place("SideTable", waiting, new Vector3(-2.05f, 0f, -4.55f)));
-            HospitalAssets.Place("VaseFlowers", waiting, new Vector3(-2.05f, 0.7f, -4.6f), 30f);
-            HospitalAssets.AddCollider(HospitalAssets.Place("Armchair", waiting, new Vector3(-1.2f, 0f, -4.4f), -12f));
-            HospitalAssets.AddCollider(HospitalAssets.Place("LeafletStand", waiting, new Vector3(-4.7f, 0f, 0.35f), 90f));
-            HospitalAssets.Place("PottedPlant", waiting, new Vector3(-4.3f, 0f, 4.3f), 20f);
-            HospitalAssets.Place("PottedPlant", waiting, new Vector3(4.3f, 0f, 4.3f), 110f);
-            HospitalAssets.Place("PottedPlant", waiting, new Vector3(-4.4f, 0f, -4.4f), 200f);
-            Sign("WaitingSign", waiting, "Waiting Room", new Vector3(-4.985f, 2.35f, -2.35f), -90f, 2f, TextDark, new Vector2(3f, 0.5f));
-            HospitalAssets.Place("WallClock", env, new Vector3(-5f, 2.05f, 1.35f), 90f);
-            HospitalAssets.Place("Window", env, new Vector3(-5f, 0.85f, 2.9f), 90f);
-            HospitalAssets.Place("Window", env, new Vector3(-2.05f, 0.85f, -5f));
+            foreach (var z in new[] { -1.45f, -3.25f })
+                HospitalAssets.AddCollider(HospitalAssets.Place("MetalBench", waiting, new Vector3(-4.55f, 0f, z), 90f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("CurvedPouf", waiting, new Vector3(-1.75f, 0f, -3.55f), -35f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("RoundPouf", waiting, new Vector3(-2.55f, 0f, -2.55f)));
+            HospitalAssets.AddCollider(HospitalAssets.Place("LowTable", waiting, new Vector3(-3.25f, 0f, -2.2f), 90f));
+            HospitalAssets.Place("Magazines", waiting, new Vector3(-3.25f, 0.42f, -2.2f), 90f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("LeafletStand", waiting, new Vector3(-4.7f, 0f, -0.3f), 90f));
+            HospitalAssets.Place("TallPlant", waiting, new Vector3(-4.45f, 0f, -4.5f), 70f);
+            HospitalAssets.Place("WallClock", waiting, new Vector3(-face, 2.235f, -2.35f), 90f);
 
             var doors = Group("Doors", env);
             string[] doorNames = { "Treatment Room", "Anatomy Lab", "Exam Room" };
             for (int i = 0; i < doorNames.Length; i++)
             {
                 float z = -2.5f + i * 2.5f;
-                var door = HospitalAssets.Place("Door", doors, new Vector3(5f, 0f, z), -90f);
+                var door = HospitalAssets.Place("Door", doors, new Vector3(face, 0f, z), -90f);
                 door.name = "Door_" + doorNames[i];
                 HospitalAssets.AddCollider(door);
-                HospitalAssets.Place("RoomSignPlate", doors, new Vector3(5f, 2.27f, z), -90f);
-                Sign("DoorSign_" + doorNames[i], doors, doorNames[i], new Vector3(4.978f, 2.37f, z - 0.03f), 90f, 0.8f, TextDark, new Vector2(0.74f, 0.18f));
+                HospitalAssets.Place("RoomSignPlate", doors, new Vector3(face, 2.27f, z), -90f);
+                Sign("DoorSign_" + doorNames[i], doors, doorNames[i], new Vector3(face - 0.022f, 2.37f, z - 0.03f), 90f, 0.8f, TextDark, new Vector2(0.74f, 0.18f));
             }
-            HospitalAssets.Place("HandSanitiser", env, new Vector3(5f, 1.2f, -1.25f), -90f);
-            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(2.5f, 0f, -5f)));
-            HospitalAssets.Place("LightSwitch", env, new Vector3(1.7f, 1.05f, -5f));
+            HospitalAssets.Place("HandSanitiser", env, new Vector3(face, 1.2f, -1.25f), -90f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(half / 2f, 0f, -face)));
+            HospitalAssets.Place("LightSwitch", env, new Vector3(1.7f, 1.05f, -face));
 
             var receptionist = BuildReceptionist(new Vector3(0f, 0f, 3.0f), out var bubble, out var bubbleText);
 
@@ -313,7 +318,7 @@ namespace PelVR.EditorTools
             HospitalAssets.Place("Receptionist", body, Vector3.zero);
             root.AddComponent<CharacterIdle>();
 
-            var canvas = WorldCanvas("SpeechBubble", root.transform, new Vector3(0f, 2.15f, 0f), 180f, new Vector2(1400f, 420f), addRaycaster: false);
+            var canvas = WorldCanvas("SpeechBubble", root.transform, new Vector3(1.05f, 1.8f, 0f), 180f, new Vector2(1400f, 420f), addRaycaster: false);
             bubble = canvas.gameObject;
             var background = Panel("Background", canvas.transform, new Color(1f, 1f, 1f, 0.97f));
             Stretch(background, 0f);
@@ -342,8 +347,8 @@ namespace PelVR.EditorTools
             foreach (var part in bed.GetComponentsInChildren<MeshRenderer>())
                 if (part.name.Contains("Blanket")) part.gameObject.SetActive(false);
 
-            HospitalAssets.Place("Headwall", props, new Vector3(0f, 1.65f, 3.474f), 180f);
-            HospitalAssets.Place("ExamLamp", props, new Vector3(0.35f, 3f, 2.45f), 180f);
+            HospitalAssets.Place("Headwall", props, new Vector3(0f, 1.65f, 3.438f), 180f);
+            HospitalAssets.Place("ExamLamp", props, new Vector3(0.35f, 2.92f, 2.45f), 180f);
 
             HospitalAssets.AddCollider(HospitalAssets.Place("BedsideCabinet", props, new Vector3(-1.3f, 0f, 3.13f), 180f));
             HospitalAssets.Place("VaseFlowers", props, new Vector3(-1.42f, 0.826f, 3.18f), 150f);
@@ -360,10 +365,10 @@ namespace PelVR.EditorTools
             HospitalAssets.Place("Wastebasket", props, new Vector3(3.24f, 0f, -2.15f));
             HospitalAssets.Place("PottedPlant", props, new Vector3(2.95f, 0f, 2.95f), 35f);
 
-            HospitalAssets.Place("HandSanitiser", env, new Vector3(1.2f, 1.2f, -3.5f));
-            HospitalAssets.Place("GloveBoxHolder", env, new Vector3(-3.5f, 1.35f, 2.4f), 90f);
-            HospitalAssets.Place("WallClock", env, new Vector3(-3.5f, 2.05f, 0.6f), 90f);
-            Sign("RoomSign", env, "Treatment Room", new Vector3(2.2f, 2.45f, -3.485f), 180f, 1.6f, TextDark, new Vector2(2.4f, 0.3f));
+            HospitalAssets.Place("HandSanitiser", env, new Vector3(1.2f, 1.2f, WallThickness - 3.5f));
+            HospitalAssets.Place("GloveBoxHolder", env, new Vector3(WallThickness - 3.5f, 1.35f, 2.4f), 90f);
+            HospitalAssets.Place("WallClock", env, new Vector3(WallThickness - 3.5f, 2.05f, 0.6f), 90f);
+            Sign("RoomSign", env, "Treatment Room", new Vector3(2.2f, 2.45f, -3.453f), 180f, 1.6f, TextDark, new Vector2(2.4f, 0.3f));
 
             var patientBody = BuildPatient(props, out var patientBubble, out var patientSpeech);
             var ctg = BuildCtgMonitor(props);
@@ -373,24 +378,17 @@ namespace PelVR.EditorTools
             Save(scene, SceneNames.TreatmentRoom);
         }
 
-        static void TreatmentRoomShell(Transform parent)
+        static void TreatmentRoomShell(Transform shell)
         {
-            const float half = 3.5f, height = 3f, doorX = 2.2f, panelWidth = 0.7f;
-            const int panels = 7;
-            float oakHalf = panels * panelWidth / 2f;
-            var shell = HospitalShell(parent, 7f, 7f, height, 2, 2, new Vector2(2.8f, 3.5f), ('B', 0f, oakHalf + 0.022f), ('F', doorX, DoorHalfWidth));
-
-            var oak = Group("OakWall", shell);
-            for (int i = 0; i < panels; i++)
-                HospitalAssets.Place(i % 2 == 0 ? "OakPanel_A" : "OakPanel_B", oak, new Vector3((i - (panels - 1) / 2f) * panelWidth, 0f, half), 180f);
-            foreach (var side in new[] { -1f, 1f })
-                HospitalAssets.Place("OakPanel_EndTrim", oak, new Vector3(side * (oakHalf + 0.011f), 0f, half), 180f);
+            const float half = 3.5f - WallThickness, doorX = 2.2f;
+            ModernShell(shell, 7f, 7f, 3f, "TreatmentRoom_Ceiling", "TreatmentRoom_Floor", 'B');
+            HospitalAssets.Place("AccentPanel", shell, new Vector3(0f, 0f, half), 180f);
+            HospitalAssets.Place("RoomWindow", shell, new Vector3(half, 0f, 1.35f), -90f);
 
             HospitalAssets.AddCollider(HospitalAssets.Place("Door", shell, new Vector3(doorX, 0f, -half)));
             HospitalAssets.Place("LightSwitch", shell, new Vector3(1.5f, 1.05f, -half));
-            HospitalAssets.Place("Window", shell, new Vector3(half, 0.85f, 1.75f), -90f);
-            HospitalAssets.Place("FramedPicture", shell, new Vector3(half, 1.25f, -0.55f), -90f);
-            HospitalAssets.Place("Socket", shell, new Vector3(half, 0.32f, 0.85f), -90f);
+            HospitalAssets.Place("FramedPicture", shell, new Vector3(half, 1.25f, -0.6f), -90f);
+            HospitalAssets.Place("Socket", shell, new Vector3(half, 0.32f, -0.05f), -90f);
             HospitalAssets.Place("Socket", shell, new Vector3(-half, 0.32f, 0.4f), 90f);
         }
 
@@ -571,7 +569,8 @@ namespace PelVR.EditorTools
         {
             var scene = NewScene();
             var env = Group("Environment", null);
-            HospitalShell(env, 8f, 8f, 3f, 2, 2, new Vector2(4f, 4f), ('L', 1.44f, 1.31f), ('F', 2.5f, DoorHalfWidth));
+            const float face = 4f - WallThickness;
+            ModernShell(env, 8f, 8f, 3f, "AnatomyLab_Ceiling", "AnatomyLab_Floor", 'B');
             var props = Group("AnatomyLabProps", env);
 
             HospitalAssets.AddCollider(HospitalAssets.Place("LabTable", props, new Vector3(0f, 0f, 1.2f)));
@@ -583,21 +582,20 @@ namespace PelVR.EditorTools
             Primitive(PrimitiveType.Sphere, "PelvisModelPlaceholder", props, new Vector3(0f, 1.38f, 1.2f), new Vector3(0.5f, 0.35f, 0.35f), boneMat, true);
             Sign("ModelLabel", props, "3D pelvis model goes here", new Vector3(0f, 0.8f, 0.765f), 0f, 1.2f, Color.white, new Vector2(2f, 0.12f));
 
-            HospitalAssets.Place("LabWhiteboard", props, new Vector3(0f, 0.904f, 4f), 180f);
-            Sign("WhiteboardText", props, "Pelvis & pelvic floor\n<size=60%>bones, ligaments, muscles</size>", new Vector3(0f, 1.98f, 3.98f), 0f, 3f, TextDark, new Vector2(3f, 0.6f));
+            HospitalAssets.Place("LabWhiteboard", props, new Vector3(0f, 0.904f, face), 180f);
+            Sign("WhiteboardText", props, "Pelvis & pelvic floor\n<size=60%>bones, ligaments, muscles</size>", new Vector3(0f, 1.98f, face - 0.02f), 0f, 3f, TextDark, new Vector2(3f, 0.6f));
 
-            HospitalAssets.AddCollider(HospitalAssets.Place("LabCabinet", props, new Vector3(-4f, 0f, 0.63f), 90f));
-            HospitalAssets.AddCollider(HospitalAssets.Place("Bookcase", props, new Vector3(-4f, 0f, 1.95f), 90f));
-            HospitalAssets.Place("Window", env, new Vector3(4f, 0.85f, 1.8f), -90f);
-            HospitalAssets.Place("FramedPicture", props, new Vector3(4f, 1.25f, -0.2f), -90f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("LabCabinet", props, new Vector3(-face, 0f, 0.63f), 90f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("Bookcase", props, new Vector3(-face, 0f, 1.95f), 90f));
+            HospitalAssets.Place("RoomWindow", env, new Vector3(face, 0f, 1f), -90f);
             HospitalAssets.Place("PottedPlant", props, new Vector3(3.35f, 0f, 3.35f), 35f);
             HospitalAssets.Place("Wastebasket", props, new Vector3(3.7f, 0f, -0.9f));
-            HospitalAssets.Place("GloveBoxHolder", env, new Vector3(-4f, 1.35f, -0.35f), 90f);
-            HospitalAssets.Place("WallClock", env, new Vector3(4f, 2.05f, 0.45f), -90f);
-            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(2.5f, 0f, -4f)));
-            HospitalAssets.Place("LightSwitch", env, new Vector3(1.8f, 1.05f, -4f));
-            HospitalAssets.Place("HandSanitiser", env, new Vector3(1.5f, 1.2f, -4f));
-            Sign("RoomSign", env, "Anatomy Lab", new Vector3(2.5f, 2.45f, -3.985f), 180f, 1.6f, TextDark, new Vector2(2.4f, 0.3f));
+            HospitalAssets.Place("GloveBoxHolder", env, new Vector3(-face, 1.35f, -0.35f), 90f);
+            HospitalAssets.Place("WallClock", env, new Vector3(face, 2.05f, -0.75f), -90f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(2.5f, 0f, -face)));
+            HospitalAssets.Place("LightSwitch", env, new Vector3(1.8f, 1.05f, -face));
+            HospitalAssets.Place("HandSanitiser", env, new Vector3(1.5f, 1.2f, -face));
+            Sign("RoomSign", env, "Anatomy Lab", new Vector3(2.5f, 2.45f, 0.015f - face), 180f, 1.6f, TextDark, new Vector2(2.4f, 0.3f));
 
             RoomPanel("Anatomy Lab", new Vector3(1.5f, 1.45f, -0.4f), 38f,
                 "Interactive pelvis and pelvic floor models will go on the table.");
@@ -609,7 +607,8 @@ namespace PelVR.EditorTools
         {
             var scene = NewScene();
             var env = Group("Environment", null);
-            HospitalShell(env, 7f, 7f, 3f, 2, 2, new Vector2(2.8f, 3.5f), ('L', 1.5f, 0.8f), ('F', 2.2f, DoorHalfWidth));
+            const float face = 3.5f - WallThickness;
+            ModernShell(env, 7f, 7f, 3f, "ExamRoom_Ceiling", "ExamRoom_Floor", 'B');
             var props = Group("TestRoomProps", env);
 
             foreach (var place in new[] { new Vector3(0f, 0f, -1.3f), new Vector3(-1.8f, 0f, 0.6f), new Vector3(0f, 0f, 0.6f), new Vector3(1.8f, 0f, 0.6f) })
@@ -617,19 +616,19 @@ namespace PelVR.EditorTools
                 HospitalAssets.AddCollider(HospitalAssets.Place("StudentDesk", props, place));
                 HospitalAssets.Place("StudentChair", props, place + new Vector3(0f, 0f, place.z < 0f ? -0.6f : -0.55f));
             }
-            HospitalAssets.Place("WallScreen", props, new Vector3(0f, 0.956f, 3.5f), 180f);
-            Sign("BoardText", props, "Exam\n<size=55%>Questions will appear here</size>", new Vector3(0f, 1.72f, 3.43f), 0f, 3.5f, Color.white, new Vector2(3.2f, 1.3f));
+            HospitalAssets.Place("WallScreen", props, new Vector3(0f, 0.956f, face), 180f);
+            Sign("BoardText", props, "Exam\n<size=55%>Questions will appear here</size>", new Vector3(0f, 1.72f, face - 0.07f), 0f, 3.5f, Color.white, new Vector2(3.2f, 1.3f));
 
-            HospitalAssets.AddCollider(HospitalAssets.Place("Bookcase", props, new Vector3(-3.5f, 0f, 1.5f), 90f));
-            HospitalAssets.Place("PinBoard", props, new Vector3(3.5f, 1.15f, 2f), -90f);
-            HospitalAssets.Place("Window", env, new Vector3(3.5f, 0.85f, -0.7f), -90f);
-            HospitalAssets.Place("WallClock", env, new Vector3(3.5f, 2.05f, 0.75f), -90f);
+            HospitalAssets.AddCollider(HospitalAssets.Place("Bookcase", props, new Vector3(-face, 0f, 1.5f), 90f));
+            HospitalAssets.Place("PinBoard", props, new Vector3(face, 1.15f, 2f), -90f);
+            HospitalAssets.Place("RoomWindow", env, new Vector3(face, 0f, -0.25f), -90f);
+            HospitalAssets.Place("WallClock", env, new Vector3(face, 2.05f, 1.22f), -90f);
             HospitalAssets.Place("PottedPlant", props, new Vector3(-3f, 0f, 3f), 35f);
-            HospitalAssets.Place("FramedPicture", props, new Vector3(-3.5f, 1.25f, -0.8f), 90f);
+            HospitalAssets.Place("FramedPicture", props, new Vector3(-face, 1.25f, -0.8f), 90f);
             HospitalAssets.Place("Wastebasket", props, new Vector3(3.24f, 0f, -2.6f));
-            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(2.2f, 0f, -3.5f)));
-            HospitalAssets.Place("LightSwitch", env, new Vector3(1.5f, 1.05f, -3.5f));
-            Sign("RoomSign", env, "Exam Room", new Vector3(2.2f, 2.45f, -3.485f), 180f, 1.6f, TextDark, new Vector2(2.4f, 0.3f));
+            HospitalAssets.AddCollider(HospitalAssets.Place("Door", env, new Vector3(2.2f, 0f, -face)));
+            HospitalAssets.Place("LightSwitch", env, new Vector3(1.5f, 1.05f, -face));
+            Sign("RoomSign", env, "Exam Room", new Vector3(2.2f, 2.45f, -3.453f), 180f, 1.6f, TextDark, new Vector2(2.4f, 0.3f));
 
             RoomPanel("Exam Room", new Vector3(1.4f, 1.45f, -0.6f), 40f,
                 "The quiz (multiple choice, labelling) will run here.");
@@ -756,71 +755,93 @@ namespace PelVR.EditorTools
 
         static void NoShadows(GameObject go) => go.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
 
-        static Transform HospitalShell(Transform parent, float width, float depth, float height, int lightsX, int lightsZ, Vector2 lightStep,
-            params (char wall, float centre, float halfWidth)[] openings)
+        static void FeatureWall(Transform parent, float wallZ)
         {
-            var shell = Group("RoomShell", parent);
-            const float t = 0.2f;
-            var floor = Box("Floor", shell, new Vector3(0f, -0.05f, 0f), new Vector3(width, 0.1f, depth), HospitalAssets.Tiled("VinylFloor", width / 2f, depth / 2f));
-            MakeTeleportable(floor);
-            NoShadows(Decor("Ceiling", shell, new Vector3(0f, height + 0.05f, 0f), new Vector3(width, 0.1f, depth),
-                HospitalAssets.Tiled("CeilingTile", Mathf.Round(width / 1.4f), Mathf.Round(depth / 1.4f))));
-            var longWall = HospitalAssets.Tiled("PaintedWall", Mathf.Round(width), 3f);
-            var sideWall = HospitalAssets.Tiled("PaintedWall", Mathf.Round(depth), 3f);
-            NoShadows(Box("Wall_Back", shell, new Vector3(0f, height / 2f, depth / 2f + t / 2f), new Vector3(width + 2 * t, height, t), longWall));
-            NoShadows(Box("Wall_Front", shell, new Vector3(0f, height / 2f, -depth / 2f - t / 2f), new Vector3(width + 2 * t, height, t), longWall));
-            NoShadows(Box("Wall_Left", shell, new Vector3(-width / 2f - t / 2f, height / 2f, 0f), new Vector3(t, height, depth), sideWall));
-            NoShadows(Box("Wall_Right", shell, new Vector3(width / 2f + t / 2f, height / 2f, 0f), new Vector3(t, height, depth), sideWall));
+            HospitalAssets.Place("ModernFeatureWall", parent, new Vector3(0f, 0f, wallZ - 0.04f), 180f);
+            HospitalAssets.Place("HospitalCross", parent, new Vector3(-1.27f, 2.36f, wallZ - 0.07f), 180f);
+            Sign("HospitalSign", parent, "PelVR Teaching Hospital", new Vector3(0.22f, 2.55f, wallZ - 0.085f), 0f, 2f, Color.white, new Vector2(4f, 0.6f));
+        }
 
-            var skirting = Group("Skirting", shell);
-            foreach (var wall in "BFLR")
+        static void ModernShell(Transform parent, float width, float depth, float height, string ceiling, string floorModel, char woodWall,
+            bool panelled = false)
+        {
+            const float t = 0.2f, thickness = 0.08f;
+            var shell = Group("RoomShell", parent);
+            var floor = Box("Floor", shell, new Vector3(0f, -0.05f, 0f), new Vector3(width, 0.1f, depth), HospitalAssets.Get("FloorLight"));
+            MakeTeleportable(floor);
+            var solids = new[]
             {
-                bool alongX = wall == 'B' || wall == 'F';
-                float end = (alongX ? width : depth) / 2f, from = -end;
-                var stops = openings.Where(o => o.wall == wall).OrderBy(o => o.centre).Select(o => (start: o.centre - o.halfWidth, stop: o.centre + o.halfWidth)).ToList();
-                stops.Add((end, end));
-                foreach (var (start, stop) in stops)
+                floor,
+                Box("Wall_Back", shell, new Vector3(0f, height / 2f, depth / 2f + t / 2f), new Vector3(width + 2 * t, height, t), HospitalAssets.Get("WarmStone")),
+                Box("Wall_Front", shell, new Vector3(0f, height / 2f, -depth / 2f - t / 2f), new Vector3(width + 2 * t, height, t), HospitalAssets.Get("WarmStone")),
+                Box("Wall_Left", shell, new Vector3(-width / 2f - t / 2f, height / 2f, 0f), new Vector3(t, height, depth), HospitalAssets.Get("WarmStone")),
+                Box("Wall_Right", shell, new Vector3(width / 2f + t / 2f, height / 2f, 0f), new Vector3(t, height, depth), HospitalAssets.Get("WarmStone")),
+            };
+            foreach (var solid in solids) solid.GetComponent<MeshRenderer>().enabled = false;
+
+            HospitalAssets.Place(floorModel, shell, Vector3.zero, 180f);
+            HospitalAssets.WithoutShadows(HospitalAssets.Place(ceiling, shell, new Vector3(0f, height, 0f), 180f));
+
+            if (panelled) WallModules(shell, width, depth, woodWall);
+            else
+            {
+                var walls = Group("Walls", shell);
+                foreach (var wall in "BFLR")
                 {
-                    float length = start - from, middle = (start + from) / 2f;
-                    from = stop;
-                    if (length < 0.02f) continue;
-                    var position = alongX
-                        ? new Vector3(middle, 0f, wall == 'B' ? depth / 2f : -depth / 2f)
-                        : new Vector3(wall == 'R' ? width / 2f : -width / 2f, 0f, middle);
-                    HospitalAssets.Place("Skirting", skirting, position, wall == 'B' ? 180f : wall == 'L' ? 90f : wall == 'R' ? -90f : 0f, length);
+                    float length = wall == 'B' || wall == 'F' ? width : depth;
+                    var piece = HospitalAssets.Place($"{(wall == woodWall ? "WoodWall" : "StoneWall")}_{Mathf.RoundToInt(length)}m", walls, OnWall(wall, width, depth, 0f), WallYaw(wall));
+                    piece.transform.localScale = new Vector3(1f, (height - thickness) / 2.92f, 1f);
                 }
             }
 
             var lights = Group("CeilingLights", shell);
-            for (int ix = 0; ix < lightsX; ix++)
-                for (int iz = 0; iz < lightsZ; iz++)
+            int nx = Mathf.Max(1, Mathf.RoundToInt(width / 3.3f)), nz = Mathf.Max(1, Mathf.RoundToInt(depth / 3.3f));
+            for (int ix = 0; ix < nx; ix++)
+                for (int iz = 0; iz < nz; iz++)
+                    AddAreaLight(lights, new Vector3((ix - (nx - 1) / 2f) * 3f, height - 0.15f, (iz - (nz - 1) / 2f) * 3f));
+        }
+
+        static float WallYaw(char wall) => wall == 'B' ? 180f : wall == 'L' ? 90f : wall == 'R' ? -90f : 0f;
+
+        static Vector3 OnWall(char wall, float width, float depth, float along) => wall switch
+        {
+            'B' => new Vector3(along, 0f, depth / 2f),
+            'F' => new Vector3(along, 0f, -depth / 2f),
+            'L' => new Vector3(-width / 2f, 0f, along),
+            _ => new Vector3(width / 2f, 0f, along),
+        };
+
+        static void WallModules(Transform shell, float width, float depth, char woodWall)
+        {
+            const float module = 1.25f, windowCentre = 1.5f * module;
+            var panels = Group("WallPanels", shell);
+            HospitalAssets.Place("TallWindow", panels, OnWall('L', width, depth, windowCentre), 90f);
+            foreach (var wall in "BFLR")
+            {
+                int count = Mathf.RoundToInt((wall == 'B' || wall == 'F' ? width : depth) / module);
+                for (int i = 0; i < count; i++)
                 {
-                    float x = (ix - (lightsX - 1) / 2f) * lightStep.x, z = (iz - (lightsZ - 1) / 2f) * lightStep.y;
-                    HospitalAssets.WithoutShadows(HospitalAssets.Place("CeilingLight", lights, new Vector3(x, height, z)));
-                    AddCeilingLight(lights, new Vector3(x, height - 0.35f, z));
+                    float along = (i - (count - 1) / 2f) * module;
+                    if (wall == 'L' && Mathf.Abs(windowCentre - along) < 1.5f * module) continue;
+                    var model = wall == woodWall ? "WoodPanel" : (i * 5 + wall) % 3 == 0 ? "StonePanel_B" : "StonePanel_A";
+                    HospitalAssets.Place(model, panels, OnWall(wall, width, depth, along), WallYaw(wall));
                 }
-            HospitalAssets.WithoutShadows(HospitalAssets.Place("CeilingVent", lights, new Vector3(-0.35f, height, lightsZ % 2 == 0 ? 0.35f : 1.5f)));
-            return shell;
+            }
         }
 
-        static void FeatureWall(Transform parent, float wallZ)
+        static void AddAreaLight(Transform parent, Vector3 position)
         {
-            HospitalAssets.Place("FeatureWall", parent, new Vector3(0f, 0f, wallZ), 180f);
-            HospitalAssets.Place("HospitalCross", parent, new Vector3(-1.27f, 2.36f, wallZ - 0.044f), 180f);
-            Sign("HospitalSign", parent, "PelVR Teaching Hospital", new Vector3(0.22f, 2.55f, wallZ - 0.056f), 0f, 2f, Color.white, new Vector2(4f, 0.6f));
-        }
-
-        static void AddCeilingLight(Transform parent, Vector3 position)
-        {
-            var go = new GameObject("CeilingLight");
+            var go = new GameObject("AreaLight");
             go.transform.SetParent(parent, false);
             go.transform.localPosition = position;
+            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             var light = go.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.range = 5.6f;
-            light.intensity = 1.6f;
-            light.color = new Color(1f, 0.98f, 0.95f);
-            light.shadows = LightShadows.None;
+            light.type = LightType.Rectangle;
+            light.areaSize = new Vector2(1.6f, 1.6f);
+            light.range = 9f;
+            light.intensity = 1.05f;
+            light.color = new Color(1f, 0.99f, 0.975f);
+            light.lightmapBakeType = LightmapBakeType.Baked;
         }
 
         static void Sign(string name, Transform parent, string text, Vector3 position, float yaw, float fontSize, Color color, Vector2 size)

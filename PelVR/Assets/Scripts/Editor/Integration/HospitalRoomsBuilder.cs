@@ -37,27 +37,7 @@ namespace PelVR.UI.Editor
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(L.KeyboardPrefabPath) == null) L.BuildRoomPrefabs();
 
-            EditScene(SceneNames.Lobby, scene =>
-            {
-                var root = SharedUI(scene, withNavBar: false, withSettings: false);
-                SwitchOn(scene, "LobbyUI");
-                SwitchOn(scene, "LobbyFlow");
-                foreach (var go in scene.GetRootGameObjects())
-                    foreach (var avatar in go.GetComponentsInChildren<ReceptionistAvatar>(true))
-                    {
-                        var bubble = new SerializedObject(avatar).FindProperty("speechBubble").objectReferenceValue as GameObject;
-                        if (bubble != null) bubble.SetActive(true);
-                    }
-                bool hadKeyboard = HasKeyboard(scene);
-                AddAroundPlayer(scene, root, L.BuildLobbyUI);
-                foreach (var t in root.GetComponentsInChildren<Transform>(true))
-                {
-                    if (t == null) continue;
-                    if (t.name == "Lobby_Main" || (hadKeyboard && t.name == "Keyboard"))
-                        Object.DestroyImmediate(t.gameObject);
-                }
-                RemoveAssistant(scene);
-            });
+            BuildLobbyRoomUI();
 
             // The laboratory builder manages its own root (and its UI systems, settings and nav bar).
             Lab.BuildLabIn(ScenePath(SceneNames.AnatomyLab), standalone: false);
@@ -86,6 +66,31 @@ namespace PelVR.UI.Editor
             L.UpdateBuildScenes();
             AssetDatabase.SaveAssets();
             Debug.Log("PelVR UI added to the hospital rooms: Lobby, AnatomyLab, TestRoom, TreatmentRoom.");
+        }
+
+        public static void BuildLobbyRoomUI()
+        {
+            EditScene(SceneNames.Lobby, scene =>
+            {
+                var root = SharedUI(scene, withNavBar: false, withSettings: false);
+                SwitchOn(scene, "LobbyUI");
+                SwitchOn(scene, "LobbyFlow");
+                foreach (var go in scene.GetRootGameObjects())
+                    foreach (var avatar in go.GetComponentsInChildren<ReceptionistAvatar>(true))
+                    {
+                        var bubble = new SerializedObject(avatar).FindProperty("speechBubble").objectReferenceValue as GameObject;
+                        if (bubble != null) bubble.SetActive(true);
+                    }
+                bool hadKeyboard = HasKeyboard(scene);
+                AddAroundPlayer(scene, root, L.BuildLobbyUI);
+                foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t == null) continue;
+                    if (t.name == "Lobby_Main" || (hadKeyboard && t.name == "Keyboard"))
+                        Object.DestroyImmediate(t.gameObject);
+                }
+                RemoveAssistant(scene);
+            });
         }
 
         public static void BuildTreatmentRoomUI()

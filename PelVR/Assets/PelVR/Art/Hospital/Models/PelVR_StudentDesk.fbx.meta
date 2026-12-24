@@ -7,13 +7,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: PelVR_LightOak
+    second: {fileID: 2100000, guid: 7dfb9fdc54ff6284d97a43a1a6caa21f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: PelVR_MetalSatin
     second: {fileID: 2100000, guid: abfd9b57e1deb784780572988f9b8616, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: PelVR_Oak
-    second: {fileID: 2100000, guid: f826bf4a76925cd44aecaf07708e9956, type: 2}
+    second: {fileID: 2100000, guid: 7dfb9fdc54ff6284d97a43a1a6caa21f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -84,7 +89,7 @@ ModelImporter:
     maxBonesPerVertex: 4
     minBoneWeight: 0.001
     optimizeBones: 1
-    generateMeshLods: 0
+    generateMeshLods: 1
     meshLodGenerationFlags: 0
     maximumMeshLod: -1
     importUVs: -1
