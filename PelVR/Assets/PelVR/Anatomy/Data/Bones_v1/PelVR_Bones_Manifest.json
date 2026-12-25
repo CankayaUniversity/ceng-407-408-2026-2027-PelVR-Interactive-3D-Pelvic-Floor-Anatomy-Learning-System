@@ -1,0 +1,50 @@
+{
+ "package": "PelVR Bones_v1",
+ "created": "2026-12-10",
+ "status": "EXPORT TEST / PREP ONLY — not imported into Unity yet; anatomy proposed/unverified",
+ "source_blend": "PelVR_Pelvis_Master_rig_WIP.blend",
+ "source_model": "NIH 3D 3DPX-014841 (CC BY-NC-SA 4.0)",
+ "fbx_settings": {
+  "version": 7400,
+  "axis_forward": "-Z",
+  "axis_up": "Y",
+  "unit_scale_factor": 100,
+  "root_rotation": "PelvisRoot Lcl Rotation (-90,0,0)",
+  "same_as": "export/PelVR_Pelvis_Master.fbx"
+ },
+ "meshes": {
+  "Femur_Proximal_L": "Femur_Proximal_L",
+  "Femur_Proximal_R": "Femur_Proximal_R",
+  "OsCoxa_L": "OsCoxa_L",
+  "OsCoxa_R": "OsCoxa_R",
+  "Sacrum_Coccyx": "Sacrum_Coccyx",
+  "Vertebra_L4": "Vertebra_L4",
+  "Vertebra_L5": "Vertebra_L5"
+ },
+ "validation": {
+  "fbx_parse": "7 meshes, UV order [UVMap, UV1_LightmapReserved, RegionID], every face has one integer RegionID, ids equal Blender pelvr_region per face",
+  "unity": "NOT VERIFIED"
+ },
+ "files": {
+  "PelVR_Bones.fbx": {
+   "md5": "877ff83535b54e353537286c03ddd7b5",
+   "bytes": 21355708
+  },
+  "PelVR_Bones_Regions.json": {
+   "md5": "0c642d80f6c58028bab43e811f89503f",
+   "bytes": 50473
+  },
+  "PelVR_Anatomy_Terminology.csv": {
+   "md5": "0d523685df760e9c97e4751ae92911b3",
+   "bytes": 24158
+  },
+  "PelVR_Bones_Landmarks.json": {
+   "md5": "bae609f7d2a77f27518e3df79adbbbc8",
+   "bytes": 6108
+  },
+  "PelVR_Bones_Measurements.json": {
+   "md5": "60fd9c475d73f778f26540cb6435cac0",
+   "bytes": 3105
+  }
+ }
+}
