@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace PelVR.Anatomy.Explorer
 {
-    public enum ConceptEntryKind { WholeBone, Region, ContactMask, SchematicRegion, Bilateral, JointGroup, Landmark }
+    /// <summary>WholeBone = whole physical mesh of any layer (bone or muscle).</summary>
+    public enum ConceptEntryKind { WholeBone, Region, ContactMask, SchematicRegion, Bilateral, JointGroup, Landmark, Group, SourceSubdivision }
 
     /// <summary>Atomic ids of one concept on one physical mesh.</summary>
     public sealed class ConceptPart
@@ -34,6 +35,7 @@ namespace PelVR.Anatomy.Explorer
         public string ValidationStatus;
         public string Note;
         public string PrimaryStructureId;
+        public string Layer = "Bones";
         public int FaceCount;
         public readonly List<ConceptPart> Parts = new List<ConceptPart>();
         public readonly List<ConceptEntry> PartOf = new List<ConceptEntry>();
@@ -101,7 +103,7 @@ namespace PelVR.Anatomy.Explorer
                 int cmp = level == SelectionLevel.Region ? e.FaceCount.CompareTo(best.FaceCount) : best.FaceCount.CompareTo(e.FaceCount);
                 if (cmp > 0 || (cmp == 0 && string.CompareOrdinal(e.Key, best.Key) < 0)) best = e;
             }
-            if (best == null && level == SelectionLevel.Region) return Resolve(structureId, atomId, SelectionLevel.Detail) ?? whole;
+            if (best == null && level == SelectionLevel.Region) return whole;   // e.g. muscles: region level = whole muscle
             return best ?? whole;
         }
 
@@ -139,7 +141,8 @@ namespace PelVR.Anatomy.Explorer
                 {
                     Key = m.structureId + ":*", Kind = ConceptEntryKind.WholeBone, ConceptId = m.wholeConceptId, Side = m.wholeSide,
                     Name = m.wholeName, Term = db.GetTerm(m.wholeConceptId), SourcePages = m.wholeSourcePages,
-                    ValidationStatus = "registration_verified_geometry", Note = m.wholeNote, PrimaryStructureId = m.structureId, FaceCount = m.faceCount
+                    ValidationStatus = m.layer == "Bones" ? "registration_verified_geometry" : "proposed_unverified", Note = m.wholeNote,
+                    PrimaryStructureId = m.structureId, FaceCount = m.faceCount, Layer = m.layer
                 };
                 whole.Parts.Add(new ConceptPart(m.structureId, all, true));
                 Add(whole);
@@ -149,14 +152,15 @@ namespace PelVR.Anatomy.Explorer
                 {
                     var term = db.GetTerm(s.conceptId);
                     var kind = ConceptEntryKind.Region;
-                    var st = term != null ? term.selectionType : "";
+                    var st = !string.IsNullOrEmpty(s.selectionType) ? s.selectionType : (term != null ? term.selectionType : "");
                     if (st == "contact_region_mask") kind = ConceptEntryKind.ContactMask;
                     else if (st == "schematic_band") kind = ConceptEntryKind.SchematicRegion;
+                    else if (st == "source_subdivision") kind = ConceptEntryKind.SourceSubdivision;
                     var e = new ConceptEntry
                     {
                         Key = s.selectionId, Kind = kind, ConceptId = s.conceptId, Side = s.side, Name = s.name, Term = term,
                         SourcePages = s.sourcePages, ValidationStatus = Validation(s.validationStatus),
-                        Note = term != null ? term.implementationNote : "", PrimaryStructureId = m.structureId, FaceCount = s.faceCount
+                        Note = term != null ? term.implementationNote : "", PrimaryStructureId = m.structureId, FaceCount = s.faceCount, Layer = m.layer
                     };
                     e.Parts.Add(new ConceptPart(m.structureId, s.atomicIds, false));
                     Add(e);
@@ -181,7 +185,7 @@ namespace PelVR.Anatomy.Explorer
             }
 
             foreach (var g in db.bilateral) AddGroup(g, ConceptEntryKind.Bilateral);
-            foreach (var g in db.jointGroups) AddGroup(g, ConceptEntryKind.JointGroup);
+            foreach (var g in db.jointGroups) AddGroup(g, g.groupKind == "structure_group" ? ConceptEntryKind.Group : ConceptEntryKind.JointGroup);
 
             foreach (var l in db.landmarks)
             {
@@ -230,12 +234,14 @@ namespace PelVR.Anatomy.Explorer
             }
             if (e.Parts.Count == 0) { Debug.LogWarning("[PelVR Explorer] group without geometry: " + g.key); return; }
             e.PrimaryStructureId = e.Parts[0].StructureId;
+            var firstMesh = Database.GetMesh(e.PrimaryStructureId);
+            e.Layer = firstMesh != null ? firstMesh.layer : "Bones";
             Add(e);
             foreach (var p in e.Parts)
             {
                 // a member region is "part of" the joint / bilateral concept
                 foreach (var member in Entries)
-                    if (member.Parts.Count == 1 && member.Parts[0].StructureId == p.StructureId && member.Kind != ConceptEntryKind.WholeBone &&
+                    if (member != e && member.Parts.Count == 1 && member.Parts[0].StructureId == p.StructureId &&
                         SameSet(member.Parts[0].AtomicIds, p.AtomicIds) && !member.PartOf.Contains(e))
                     { member.PartOf.Add(e); e.Contains.Add(member); }
             }

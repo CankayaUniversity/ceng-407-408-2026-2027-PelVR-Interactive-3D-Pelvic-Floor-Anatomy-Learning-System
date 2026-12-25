@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: pubic_symphysis
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: pubic_symphysis
+  layer: joints
+  displayName:
+    tr: Simfizis pubis
+    en: Pubic symphysis
+    pt: "S\xEDnfise p\xFAbica"
+  latinName: Symphysis pubica
+  location:
+    tr: "Pelvisin \xF6n\xFCnde, iki pubis kemi\u011Finin g\xF6vdeleri aras\u0131nda orta hatta yer alan eklemdir."
+    en: Midline joint between the bodies of the two pubic bones, at the front of the pelvis.
+    pt: "Articula\xE7\xE3o na linha m\xE9dia entre os corpos dos dois ossos p\xFAbicos, na parte anterior da pelve."
+  function:
+    tr: "Fibrokartilaj bir disk i\xE7eren kartilajin\xF6z bir eklemdir; pelvik halkay\u0131 \xF6nden kapat\u0131r ve \xE7ok az harekete izin verir."
+    en: A cartilaginous joint with a fibrocartilage disc that closes the pelvic ring at the front and allows very little movement.
+    pt: "Articula\xE7\xE3o cartilag\xEDnea com um disco de fibrocartilagem que fecha o anel p\xE9lvico anteriormente e permite muito pouco movimento."
+  clinicalRelevance:
+    tr: "Gebelikte hafif\xE7e geni\u015Fler. A\u015F\u0131r\u0131 ayr\u0131lma (simfizis pubis disfonksiyonu) pelvisin \xF6n\xFCnde a\u011Fr\u0131ya yol a\xE7ar."
+    en: It widens slightly in pregnancy. Excessive separation (symphysis pubis dysfunction) causes pain at the front of the pelvis.
+    pt: "Alarga-se levemente na gravidez. Uma separa\xE7\xE3o excessiva (disfun\xE7\xE3o da s\xEDnfise p\xFAbica) causa dor na parte anterior da pelve."
+  status: 0
+  source: Starter draft written during UI development. Check against the ESEP course material, then set Status to Reviewed.

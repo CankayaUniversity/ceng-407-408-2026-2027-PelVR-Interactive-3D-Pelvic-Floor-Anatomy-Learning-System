@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: pubis
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: pubis
+  layer: bones
+  displayName:
+    tr: Pubis
+    en: Pubis
+    pt: "P\xFAbis"
+  latinName: Os pubis
+  location:
+    tr: "Kal\xE7a kemi\u011Finin \xF6n-alt b\xF6l\xFCm\xFCd\xFCr. \u0130ki pubis kemi\u011Fi orta hatta simfizis pubiste birle\u015Fir."
+    en: The front, lower part of the hip bone. The two pubic bones meet in the midline at the pubic symphysis.
+    pt: "A parte anterior e inferior do osso do quadril. Os dois ossos p\xFAbicos se unem na linha m\xE9dia, na s\xEDnfise p\xFAbica."
+  function:
+    tr: "Pelvik halkay\u0131 \xF6nden kapat\u0131r. Pubis g\xF6vdesinin arka y\xFCz\xFC pubokoksigeus ve puborektal kaslar\u0131n ba\u015Flang\u0131\xE7 yeridir."
+    en: Closes the front of the pelvic ring. The back of the pubic body gives origin to the pubococcygeus and puborectalis muscles.
+    pt: "Fecha a parte anterior do anel p\xE9lvico. A face posterior do corpo do p\xFAbis d\xE1 origem aos m\xFAsculos pubococc\xEDgeo e puborretal."
+  clinicalRelevance:
+    tr: "Pubis ramus k\u0131r\u0131klar\u0131 ya\u015Fl\u0131larda d\xFC\u015Fme sonras\u0131 s\u0131k g\xF6r\xFCl\xFCr. Obstetride subpubik a\xE7\u0131 pelvis de\u011Ferlendirmesinin bir par\xE7as\u0131d\u0131r."
+    en: Pubic ramus fractures are common in older adults after a fall. In obstetrics the subpubic angle is part of the pelvic assessment.
+    pt: "As fraturas dos ramos p\xFAbicos s\xE3o frequentes em idosos ap\xF3s quedas. Em obstetr\xEDcia, o \xE2ngulo subp\xFAbico faz parte da avalia\xE7\xE3o da pelve."
+  status: 0
+  source: Starter draft written during UI development. Check against the ESEP course material, then set Status to Reviewed.

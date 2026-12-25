@@ -28,6 +28,7 @@ Material:
     m_Floats:
     - _Alpha: 0.16
     - _Ambient: 0.38
+    - _Cull: 2
     - _DstBlend: 10
     - _SrcBlend: 5
     - _ZWrite: 0

@@ -7,7 +7,9 @@ namespace PelVR.Anatomy
     {
         Bones,
         Ligaments,
-        Muscles
+        Muscles,
+        ConnectiveTissue,
+        Joints
     }
 
     /// <summary>

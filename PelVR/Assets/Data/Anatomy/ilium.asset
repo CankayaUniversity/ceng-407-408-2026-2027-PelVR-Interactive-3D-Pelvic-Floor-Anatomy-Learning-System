@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: ilium
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: ilium
+  layer: bones
+  displayName:
+    tr: "\u0130lium"
+    en: Ilium
+    pt: "\xCDlio"
+  latinName: Os ilium
+  location:
+    tr: "Kal\xE7a kemi\u011Finin b\xFCy\xFCk, yelpaze bi\xE7imli \xFCst b\xF6l\xFCm\xFCd\xFCr. Kanad\u0131 (ala) b\xFCy\xFCk pelvisin yan duvar\u0131n\u0131 olu\u015Fturur ve yukar\u0131da krista iliaka ile sonlan\u0131r."
+    en: The large, fan-shaped upper part of the hip bone. Its wing (ala) forms the side wall of the greater pelvis and ends above in the iliac crest.
+    pt: "A parte superior, grande e em forma de leque, do osso do quadril. Sua asa forma a parede lateral da pelve maior e termina superiormente na crista il\xEDaca."
+  function:
+    tr: "V\xFCcut a\u011F\u0131rl\u0131\u011F\u0131n\u0131 sakrumdan kal\xE7a eklemlerine iletir; kar\u0131n duvar\u0131, s\u0131rt ve kal\xE7a kaslar\u0131na tutunma yeri sa\u011Flar."
+    en: Transfers body weight from the sacrum to the hip joints and gives attachment to abdominal wall, back and hip muscles.
+    pt: "Transmite o peso corporal do sacro para as articula\xE7\xF5es do quadril e serve de inser\xE7\xE3o para m\xFAsculos da parede abdominal, do dorso e do quadril."
+  clinicalRelevance:
+    tr: "Krista iliaka kolayca palpe edilebilen bir i\u015Faret noktas\u0131d\u0131r; kemik ili\u011Fi \xF6rneklemesi ve kemik grefti al\u0131nmas\u0131 i\xE7in s\u0131k kullan\u0131l\u0131r."
+    en: The iliac crest is an easily palpable landmark and a common site for bone marrow sampling and bone graft harvesting.
+    pt: "A crista il\xEDaca \xE9 um ponto de refer\xEAncia facilmente palp\xE1vel e um local comum para coleta de medula \xF3ssea e de enxerto \xF3sseo."
+  status: 0
+  source: Starter draft written during UI development. Check against the ESEP course material, then set Status to Reviewed.

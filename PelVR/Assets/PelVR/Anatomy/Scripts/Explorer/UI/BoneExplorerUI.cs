@@ -14,14 +14,17 @@ namespace PelVR.Anatomy.Explorer
     public class BoneExplorerUI : MonoBehaviour
     {
         [SerializeField] private BoneAnatomyExplorer explorer;
-        [SerializeField] private int referenceWidth = 1920;
-        [SerializeField] private int referenceHeight = 1080;
+        [Tooltip("CanvasScaler reference. 1600x900 keeps text readable from 1280x720 up to 2560x1440.")]
+        [SerializeField] private int uiReferenceWidth = 1600;
+        [SerializeField] private int uiReferenceHeight = 900;
+        [Tooltip("Desktop: OS UI font when available (sharper hinting); falls back to Unity's built-in font.")]
+        [SerializeField] private string[] preferredOsFonts = { "Segoe UI", "Arial" };
 
         private static readonly Color TopBar = new Color32(0x1E, 0x4D, 0x7B, 255);
-        private static readonly Color PanelBg = new Color32(0xF7, 0xF9, 0xFC, 242);
-        private static readonly Color TextDark = new Color32(0x1F, 0x29, 0x33, 255);
-        private static readonly Color TextGrey = new Color32(0x5F, 0x6B, 0x7A, 255);
-        private static readonly Color ButtonBg = new Color32(0xE3, 0xEB, 0xF5, 255);
+        private static readonly Color PanelBg = new Color32(0xF7, 0xF9, 0xFC, 250);
+        private static readonly Color TextDark = new Color32(0x14, 0x1E, 0x2B, 255);
+        private static readonly Color TextGrey = new Color32(0x45, 0x50, 0x5E, 255);
+        private static readonly Color ButtonBg = new Color32(0xE6, 0xEC, 0xF4, 255);
         private static readonly Color ButtonActive = new Color32(0x2E, 0x6D, 0xB4, 255);
         private static readonly Color Warning = new Color32(0xB8, 0x5C, 0x00, 255);
         private static readonly Color Highlight = new Color32(0xFF, 0xC2, 0x00, 255);
@@ -77,7 +80,7 @@ namespace PelVR.Anatomy.Explorer
             sel.Initialize();
             explorer.Measurements.Initialize();
             db = sel.Database;
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = LoadFont();
 
             var cgo = new GameObject("ExplorerCanvas", typeof(RectTransform));
             cgo.transform.SetParent(transform, false);
@@ -86,8 +89,9 @@ namespace PelVR.Anatomy.Explorer
             else canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = cgo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(referenceWidth, referenceHeight);
+            scaler.referenceResolution = new Vector2(uiReferenceWidth, uiReferenceHeight);
             scaler.matchWidthOrHeight = 0.5f;
+            canvas.pixelPerfect = canvas.renderMode == RenderMode.ScreenSpaceOverlay;   // crisp text/edges on desktop
             cgo.AddComponent<GraphicRaycaster>();
             var root = (RectTransform)cgo.transform;
 
@@ -106,6 +110,56 @@ namespace PelVR.Anatomy.Explorer
             ExplorerLanguage.Changed += OnLanguage;
             ShowTab(0);
             RefreshAll();
+            UpdateViewport(true);
+        }
+
+        // Segoe UI has a deep descender, so single-line labels sit slightly low in Unity's legacy Text; lift them a little.
+        private int textNudge;
+
+        private Font LoadFont()
+        {
+            if (Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor ||
+                Application.platform == RuntimePlatform.OSXPlayer || Application.platform == RuntimePlatform.OSXEditor)
+            {
+                var installed = Font.GetOSInstalledFontNames();
+                foreach (var name in preferredOsFonts)
+                    if (Array.IndexOf(installed, name) >= 0)
+                    {
+                        textNudge = name == "Segoe UI" ? 2 : 0;
+                        return Font.CreateDynamicFontFromOSFont(name, 16);
+                    }
+            }
+            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        }
+
+        private RectTransform leftPanel, rightPanel, topBar, bottomBar;
+        private int lastW, lastH;
+
+        /// <summary>Tells the camera which screen area the side panels leave free, so the model is framed there.</summary>
+        public void UpdateViewport(bool refit)
+        {
+            var cam = explorer.Orbit.Camera;
+            if (cam == null || leftPanel == null) return;
+            Canvas.ForceUpdateCanvases();
+            float w = cam.pixelWidth, h = cam.pixelHeight;
+            float x0 = ScreenRect(leftPanel).xMax / w, x1 = ScreenRect(rightPanel).xMin / w;
+            float y1 = ScreenRect(topBar).yMin / h, y0 = ScreenRect(bottomBar).yMax / h;
+            explorer.Orbit.SetFreeViewport(UnityEngine.Rect.MinMaxRect(x0, y0, x1, y1), refit);
+            lastW = Screen.width; lastH = Screen.height;
+        }
+
+        private readonly Vector3[] corners = new Vector3[4];
+
+        private UnityEngine.Rect ScreenRect(RectTransform rt)
+        {
+            rt.GetWorldCorners(corners);
+            Vector2 a = corners[0], b = corners[2];
+            if (canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+            {
+                a = RectTransformUtility.WorldToScreenPoint(canvas.worldCamera, corners[0]);
+                b = RectTransformUtility.WorldToScreenPoint(canvas.worldCamera, corners[2]);
+            }
+            return UnityEngine.Rect.MinMaxRect(a.x, a.y, b.x, b.y);
         }
 
         private void OnLanguage(AnatomyLanguage _) => RefreshAll();
@@ -121,51 +175,65 @@ namespace PelVR.Anatomy.Explorer
         // ---------------------------------------------------------------- top / bottom
         private void BuildTopBar(RectTransform root)
         {
-            var bar = Rect(root, "TopBar", new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -60), Vector2.zero);
+            var bar = Rect(root, "TopBar", new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -56), Vector2.zero);
+            topBar = bar;
             bar.gameObject.AddComponent<Image>().color = TopBar;
-            var row = HRow(bar, 10, new RectOffset(16, 16, 10, 10));
-            var title = Label(row, "", 22, Color.white, FontStyle.Bold, TextAnchor.MiddleLeft, 470);
-            Bind(() => title.text = Ui("app_title"));
+            var row = HRow(bar, 8, new RectOffset(14, 14, 9, 9));
+            var title = Label(row, "", 21, Color.white, FontStyle.Bold, TextAnchor.MiddleLeft, 0);
+            var tle = title.gameObject.AddComponent<LayoutElement>();
+            tle.minWidth = 200; tle.preferredWidth = 470; tle.flexibleWidth = 1;
+            title.resizeTextForBestFit = true; title.resizeTextMinSize = 13; title.resizeTextMaxSize = 21;
+            title.horizontalOverflow = HorizontalWrapMode.Wrap; title.verticalOverflow = VerticalWrapMode.Truncate;
+            Bind(() => title.text = Ui(db.HasLayer("Ligaments") ? "app_title_softtissue" : db.HasLayer("Muscles") ? "app_title_muscles" : "app_title"));
 
-            var langLabel = Label(row, "", 15, Color.white, FontStyle.Normal, TextAnchor.MiddleRight, 70);
+            var langLabel = Label(row, "", 15, Color.white, FontStyle.Normal, TextAnchor.MiddleRight, 78);
+            langLabel.resizeTextForBestFit = true; langLabel.resizeTextMinSize = 10; langLabel.resizeTextMaxSize = 15;
             Bind(() => langLabel.text = Ui("language"));
             foreach (AnatomyLanguage lang in Enum.GetValues(typeof(AnatomyLanguage)))
             {
                 var l = lang;
-                var b = Btn(row, ExplorerLanguage.Code(l), () => ExplorerLanguage.Current = l, 52, 38);
+                var b = Btn(row, ExplorerLanguage.Code(l), () => ExplorerLanguage.Current = l, 46, 36);
                 Bind(() => SetActive(b, ExplorerLanguage.Current == l));
             }
-            Spacer(row, 24);
-            var levelLabel = Label(row, "", 15, Color.white, FontStyle.Normal, TextAnchor.MiddleRight, 130);
+            Spacer(row, 16);
+            var levelLabel = Label(row, "", 15, Color.white, FontStyle.Normal, TextAnchor.MiddleRight, 118);
+            levelLabel.resizeTextForBestFit = true; levelLabel.resizeTextMinSize = 11; levelLabel.resizeTextMaxSize = 15;
             Bind(() => levelLabel.text = Ui("level"));
             foreach (var pair in new[] { (SelectionLevel.WholeBone, "level_whole"), (SelectionLevel.Region, "level_region"), (SelectionLevel.Detail, "level_detail") })
             {
                 var lv = pair.Item1; var key = pair.Item2;
-                var b = Btn(row, "", () => sel.SetLevel(lv), 120, 38);
+                var b = Btn(row, "", () => sel.SetLevel(lv), 108, 36);
+                b.Item2.resizeTextForBestFit = true; b.Item2.resizeTextMinSize = 11; b.Item2.resizeTextMaxSize = 15;
                 Bind(() => { b.Item2.text = Ui(key); SetActive(b, sel.Level == lv); });
             }
-            Spacer(row, 24);
-            var reset = Btn(row, "", explorer.ResetAll, 110, 38);
+            Spacer(row, 16);
+            var reset = Btn(row, "", explorer.ResetAll, 96, 36);
             Bind(() => reset.Item2.text = Ui("reset"));
         }
 
         private void BuildBottomBar(RectTransform root)
         {
-            var bar = Rect(root, "BottomBar", new Vector2(0, 0), new Vector2(1, 0), new Vector2(400, 8), new Vector2(-460, 96));
-            var row = HRow(bar, 6, new RectOffset(0, 0, 0, 0));
-            row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperCenter;
+            var bar = Rect(root, "BottomBar", new Vector2(0, 0), new Vector2(1, 0), new Vector2(380, 8), new Vector2(-440, 82));
+            bottomBar = bar;
+            var row = HRow(bar, 6, new RectOffset(6, 6, 0, 0));
+            var hl = row.GetComponent<HorizontalLayoutGroup>();
+            hl.childAlignment = TextAnchor.UpperCenter; hl.childForceExpandWidth = true;
+            Stretch(row, new Vector2(0, 0), new Vector2(1, 1), new Vector2(0, 26), Vector2.zero);
             var views = new[] { (AnatomicalView.Anterior, "view_anterior"), (AnatomicalView.Posterior, "view_posterior"), (AnatomicalView.LeftLateral, "view_left"),
                                 (AnatomicalView.RightLateral, "view_right"), (AnatomicalView.Superior, "view_superior"), (AnatomicalView.Inferior, "view_inferior") };
             foreach (var v in views)
             {
                 var view = v.Item1; var key = v.Item2;
-                var b = Btn(row, "", () => explorer.Orbit.SetView(view), 128, 34);
+                var b = Btn(row, "", () => explorer.Orbit.SetView(view), 0, 34);
+                FlexibleLabelButton(b);
                 Bind(() => b.Item2.text = Ui(key));
             }
-            var rv = Btn(row, "", explorer.Orbit.ResetView, 140, 34);
+            var rv = Btn(row, "", explorer.Orbit.ResetView, 0, 34);
+            FlexibleLabelButton(rv);
             Bind(() => rv.Item2.text = Ui("view_reset"));
             var hint = Label(bar, "", 13, TextGrey, FontStyle.Normal, TextAnchor.LowerCenter, 0);
             Stretch(hint.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 22));
+            hint.resizeTextForBestFit = true; hint.resizeTextMinSize = 10; hint.resizeTextMaxSize = 13;
             hint.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             Bind(() => hint.text = Ui("hint"));
         }
@@ -173,7 +241,8 @@ namespace PelVR.Anatomy.Explorer
         // ---------------------------------------------------------------- structure list
         private void BuildList(RectTransform root)
         {
-            var panel = Rect(root, "StructureList", new Vector2(0, 0), new Vector2(0, 1), new Vector2(10, 10), new Vector2(390, -70));
+            var panel = Rect(root, "StructureList", new Vector2(0, 0), new Vector2(0, 1), new Vector2(10, 10), new Vector2(370, -64));
+            leftPanel = panel;
             panel.gameObject.AddComponent<Image>().color = PanelBg;
             search = MakeInput(panel, new Vector2(10, -50), new Vector2(-10, -10));
             search.onValueChanged.AddListener(_ => RefreshList());
@@ -188,14 +257,24 @@ namespace PelVR.Anatomy.Explorer
                 t.gameObject.AddComponent<LayoutElement>().preferredHeight = 30;
                 listHeaders.Add((key, t));
             }
-            Header("group_bones");
-            foreach (var m in OrderedMeshes())
+            foreach (var layer in ExplorerLayers)
             {
-                AddItem(sel.Catalog.GetWhole(m.structureId), 0);
-                var subs = sel.Catalog.Entries.FindAll(e => e.PrimaryStructureId == m.structureId && e.Parts.Count == 1 &&
-                    e.Kind != ConceptEntryKind.WholeBone && e.Kind != ConceptEntryKind.Landmark);
-                subs.Sort((a, b) => b.FaceCount != a.FaceCount ? b.FaceCount.CompareTo(a.FaceCount) : string.CompareOrdinal(a.Key, b.Key));
-                foreach (var e in subs) AddItem(e, 1);
+                var ms = OrderedMeshes().FindAll(m => m.layer == layer);
+                if (ms.Count == 0) continue;
+                Header(LayerHeader(layer));
+                foreach (var m in ms)
+                {
+                    AddItem(sel.Catalog.GetWhole(m.structureId), 0);
+                    var subs = sel.Catalog.Entries.FindAll(e => e.PrimaryStructureId == m.structureId && e.Parts.Count == 1 &&
+                        e.Kind != ConceptEntryKind.WholeBone && e.Kind != ConceptEntryKind.Landmark);
+                    subs.Sort((a, b) => b.FaceCount != a.FaceCount ? b.FaceCount.CompareTo(a.FaceCount) : string.CompareOrdinal(a.Key, b.Key));
+                    foreach (var e in subs) AddItem(e, 1);
+                }
+            }
+            if (sel.Catalog.Entries.Exists(e => e.Kind == ConceptEntryKind.Group))
+            {
+                Header(db.HasLayer("Ligaments") ? "group_structure_groups" : "group_muscle_groups");
+                foreach (var e in sel.Catalog.Entries) if (e.Kind == ConceptEntryKind.Group) AddItem(e, 0);
             }
             Header("group_bilateral");
             foreach (var e in sel.Catalog.Entries) if (e.Kind == ConceptEntryKind.Bilateral) AddItem(e, 0);
@@ -203,12 +282,30 @@ namespace PelVR.Anatomy.Explorer
             foreach (var e in sel.Catalog.Entries) if (e.Kind == ConceptEntryKind.JointGroup) AddItem(e, 0);
             Header("group_landmarks");
             foreach (var e in sel.Catalog.Entries) if (e.Kind == ConceptEntryKind.Landmark) AddItem(e, 0);
+            if (db.missing.Count > 0)
+            {
+                Header("group_missing");
+                foreach (var mi in db.missing)
+                {
+                    var t = Label(listContent, "", 13, TextGrey, FontStyle.Italic, TextAnchor.MiddleLeft, 0);
+                    t.gameObject.AddComponent<LayoutElement>().preferredHeight = 24;
+                    missingItems.Add((mi, t));
+                }
+            }
         }
 
-        /// <summary>Pelvis bones first, then context vertebrae, then femurs (stable within a group).</summary>
+        private readonly List<(MissingStructure m, Text t)> missingItems = new List<(MissingStructure, Text)>();
+
+        private static readonly string[] ExplorerLayers = { "Bones", "Muscles", "Ligaments", "ConnectiveTissue", "Joints" };
+        private static bool IsSoftTissue(string layer) => layer == "Ligaments" || layer == "ConnectiveTissue" || layer == "Joints";
+        private static string LayerHeader(string l) =>
+            l == "Bones" ? "group_bones" : l == "Muscles" ? "group_muscles" : l == "Ligaments" ? "group_ligaments" : l == "ConnectiveTissue" ? "group_connective" : "group_joints_mesh";
+        private static string LayerToggleKey(string l) =>
+            l == "Bones" ? "layer_bones" : l == "Muscles" ? "layer_muscles" : l == "Ligaments" ? "layer_ligaments" : l == "ConnectiveTissue" ? "layer_connective" : "layer_joints";
+
         private List<MeshRegionSet> OrderedMeshes()
         {
-            var order = new List<string> { "pelvis", "vertebrae", "femurs" };
+            var order = new List<string> { "pelvis", "vertebrae", "femurs", "muscles_deep", "muscles_pelvic_wall", "muscles_superficial" };
             var list = new List<MeshRegionSet>(db.meshes);
             var index = new Dictionary<MeshRegionSet, int>();
             for (int i = 0; i < list.Count; i++) index[list[i]] = i;
@@ -223,10 +320,9 @@ namespace PelVR.Anatomy.Explorer
         private void AddItem(ConceptEntry e, int indent)
         {
             if (e == null) return;
-            var b = Btn(listContent, "", () => sel.Select(e), 0, 28);
+            var b = Btn(listContent, "", () => sel.Select(e), 0, 28, true, 10 + indent * 16);
             b.Item2.alignment = TextAnchor.MiddleLeft;
-            b.Item2.fontSize = 14;
-            b.Item2.rectTransform.offsetMin = new Vector2(10 + indent * 18, 0);
+            b.Item2.fontSize = 15;
             listItems.Add((e, b.Item1.gameObject, b.Item2, b.Item3));
         }
 
@@ -244,6 +340,12 @@ namespace PelVR.Anatomy.Explorer
                             it.entry.Key.ToLowerInvariant().Contains(q);
                 it.go.SetActive(show);
             }
+            foreach (var mi in missingItems)
+            {
+                var name = mi.m.name.Get(L);
+                mi.t.text = "   " + name + " — " + Ui("missing_geometry");
+                mi.t.gameObject.SetActive(q.Length == 0 || name.ToLowerInvariant().Contains(q) || mi.m.conceptId.Contains(q));
+            }
             RefreshListState();
         }
 
@@ -253,6 +355,7 @@ namespace PelVR.Anatomy.Explorer
             {
                 case ConceptEntryKind.ContactMask: return "  [mask]";
                 case ConceptEntryKind.SchematicRegion: return "  [schematic]";
+                case ConceptEntryKind.SourceSubdivision: return "  [source subdivision]";
                 case ConceptEntryKind.Landmark: return e.Landmark != null && e.Landmark.schematic ? "  [schematic]" : "";
                 default: return "";
             }
@@ -270,7 +373,8 @@ namespace PelVR.Anatomy.Explorer
         // ---------------------------------------------------------------- right panel
         private void BuildRightPanel(RectTransform root)
         {
-            var panel = Rect(root, "RightPanel", new Vector2(1, 0), new Vector2(1, 1), new Vector2(-450, 10), new Vector2(-10, -70));
+            var panel = Rect(root, "RightPanel", new Vector2(1, 0), new Vector2(1, 1), new Vector2(-430, 10), new Vector2(-10, -64));
+            rightPanel = panel;
             panel.gameObject.AddComponent<Image>().color = PanelBg;
             var tabs = Rect(panel, "Tabs", new Vector2(0, 1), new Vector2(1, 1), new Vector2(10, -48), new Vector2(-10, -8));
             var row = HRow(tabs, 6, new RectOffset(0, 0, 0, 0));
@@ -278,7 +382,8 @@ namespace PelVR.Anatomy.Explorer
             for (int i = 0; i < 3; i++)
             {
                 int idx = i; var key = keys[i];
-                var b = Btn(row, "", () => ShowTab(idx), 136, 38);
+                var b = Btn(row, "", () => ShowTab(idx), 128, 36);
+                b.Item2.resizeTextForBestFit = true; b.Item2.resizeTextMinSize = 11; b.Item2.resizeTextMaxSize = 15;
                 Bind(() => { b.Item2.text = Ui(key); SetActive(b, tab == idx); });
             }
             var body = Rect(panel, "Body", Vector2.zero, Vector2.one, new Vector2(4, 4), new Vector2(-4, -56));
@@ -304,9 +409,9 @@ namespace PelVR.Anatomy.Explorer
             infoTitle = Flow(infoPage, 24, TextDark, FontStyle.Bold);
             infoLatin = Flow(infoPage, 16, TextGrey, FontStyle.Italic);
             infoStatus = Flow(infoPage, 14, Warning, FontStyle.Bold);
-            infoMeta = Flow(infoPage, 14, TextDark, FontStyle.Normal);
-            infoNote = Flow(infoPage, 13, TextGrey, FontStyle.Normal);
-            infoDesc = Flow(infoPage, 14, TextDark, FontStyle.Italic);
+            infoMeta = Flow(infoPage, 15, TextDark, FontStyle.Normal);
+            infoNote = Flow(infoPage, 14, TextGrey, FontStyle.Normal);
+            infoDesc = Flow(infoPage, 15, TextDark, FontStyle.Italic);
             var row = HRow(infoPage, 6, new RectOffset(0, 0, 4, 4));
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = 40;
             var focus = Btn(row, "", explorer.FocusSelection, 120, 32);
@@ -335,11 +440,22 @@ namespace PelVR.Anatomy.Explorer
             }
             infoTitle.text = e.GetName(L);
             infoLatin.text = L != AnatomyLanguage.Latin && e.Name.Has(AnatomyLanguage.Latin) ? Ui("latin") + ": " + e.Name.la : "";
-            infoStatus.text = e.Kind == ConceptEntryKind.WholeBone ? "" : Ui("status_unverified");
+            infoStatus.text = e.Kind == ConceptEntryKind.WholeBone && e.Layer == "Bones" ? "" : Ui("status_unverified");
             var structures = string.Join(", ", sel.StructuresOf(e));
             infoMeta.text = $"{Ui("type")}: {TypeText(e)}\n{Ui("structure")}: {structures}\n{Ui("side")}: {SideText(e.Side)}\n" +
                             $"{Ui("source")}: {(string.IsNullOrEmpty(e.SourcePages) ? "-" : e.SourcePages)}\nID: {e.Key}";
-            infoNote.text = string.IsNullOrEmpty(e.Note) ? "" : "Data note (EN): " + e.Note;
+            var note = string.IsNullOrEmpty(e.Note) ? "" : "Data note (EN): " + e.Note;
+            if (e.Layer == "Muscles" || IsSoftTissue(e.Layer))
+            {
+                var mesh = e.Parts.Count > 0 ? db.GetMesh(e.Parts[0].StructureId) : null;
+                var reference = e.Parts.Count > 0 ? db.GetReference(e.Parts[0].StructureId) : null;
+                if (reference != null && (e.Kind == ConceptEntryKind.WholeBone || e.Kind == ConceptEntryKind.ContactMask))
+                    note += (note.Length > 0 ? "\n" : "") + Ui("textbook_attach") + ":\n" + Ui("origin") + ": " + reference.origin + "\n" + Ui("insertion") + ": " + reference.insertion;
+                note += (note.Length > 0 ? "\n" : "") + Ui(IsSoftTissue(e.Layer) ? "composite_note_soft" : "composite_note");
+                if (IsSoftTissue(e.Layer) && mesh != null && !mesh.licensePending) note += "\n" + Ui("identification_note") + "\n" + Ui("dundee_attribution");
+                if (mesh == null || mesh.licensePending) note += "\n" + Ui("license_pending");
+            }
+            infoNote.text = note;
             infoDesc.text = Ui("no_description");
 
             if (sel.LastHit.IsValid && e.Kind != ConceptEntryKind.Landmark)
@@ -358,21 +474,24 @@ namespace PelVR.Anatomy.Explorer
             {
                 if (n++ >= max) break;
                 var target = r;
-                var b = Btn(relatedRoot, target.GetName(L), () => sel.Select(target), 0, 26);
-                b.Item2.alignment = TextAnchor.MiddleLeft; b.Item2.fontSize = 13;
+                var b = Btn(relatedRoot, target.GetName(L), () => sel.Select(target), 0, 26, true);
+                b.Item2.alignment = TextAnchor.MiddleLeft; b.Item2.fontSize = 14;
                 if (target == sel.Selected) b.Item3.color = Highlight;
             }
         }
 
         private string TypeText(ConceptEntry e)
         {
+            bool muscle = e.Layer == "Muscles", soft = IsSoftTissue(e.Layer);
             switch (e.Kind)
             {
-                case ConceptEntryKind.WholeBone: return Ui("type_whole");
-                case ConceptEntryKind.ContactMask: return Ui("type_contact");
+                case ConceptEntryKind.WholeBone: return Ui(soft ? "type_whole_structure" : muscle ? "type_whole_muscle" : "type_whole");
+                case ConceptEntryKind.ContactMask: return Ui(soft ? "type_soft_contact" : muscle ? "type_muscle_contact" : "type_contact");
                 case ConceptEntryKind.SchematicRegion: return Ui("type_schematic");
+                case ConceptEntryKind.SourceSubdivision: return Ui("type_source_subdivision");
                 case ConceptEntryKind.Bilateral: return Ui("type_bilateral");
                 case ConceptEntryKind.JointGroup: return Ui("type_joint");
+                case ConceptEntryKind.Group: return Ui(soft ? "type_structure_group" : "type_group");
                 case ConceptEntryKind.Landmark: return e.Landmark != null && e.Landmark.schematic ? Ui("type_schematic_marker") : Ui("type_landmark");
                 default: return Ui("type_region");
             }
@@ -392,25 +511,32 @@ namespace PelVR.Anatomy.Explorer
         private void BuildVisibility()
         {
             var vis = explorer.Visibility;
-            var h = Label(visPage, "", 15, ButtonActive, FontStyle.Bold, TextAnchor.LowerLeft, 0);
-            h.gameObject.AddComponent<LayoutElement>().preferredHeight = 28;
-            Bind(() => h.text = Ui("group_bones"));
-            foreach (var m in OrderedMeshes())
+            void Head(string key)
             {
-                var id = m.structureId;
-                var whole = sel.Catalog.GetWhole(id);
-                var b = Btn(visPage, "", () => vis.Toggle(id), 0, 30);
-                b.Item2.alignment = TextAnchor.MiddleLeft;
-                Bind(() => { b.Item2.text = whole.GetName(L) + " — " + Ui(vis.IsVisible(id) ? "visible" : "hidden"); SetActive(b, vis.IsVisible(id)); });
+                var h = Label(visPage, "", 15, ButtonActive, FontStyle.Bold, TextAnchor.LowerLeft, 0);
+                h.gameObject.AddComponent<LayoutElement>().preferredHeight = 28;
+                Bind(() => h.text = Ui(key));
             }
-            foreach (var g in new[] { ("vertebrae", "vertebrae"), ("femurs", "femurs") })
+            void Toggle(Func<string> label, Func<bool> isOn, Action click)
             {
+                var b = Btn(visPage, "", click, 0, 30, true);
+                b.Item2.alignment = TextAnchor.MiddleLeft;
+                Bind(() => { b.Item2.text = label() + " — " + Ui(isOn() ? "visible" : "hidden"); SetActive(b, isOn()); });
+            }
+            Head("layers");
+            foreach (var layer in ExplorerLayers)
+            {
+                if (!db.HasLayer(layer)) continue;
+                var l = layer;
+                Toggle(() => Ui(LayerToggleKey(l)), () => vis.IsLayerVisible(l), () => vis.SetLayerVisible(l, !vis.IsLayerVisible(l)));
+            }
+            foreach (var g in new[] { ("vertebrae", "vertebrae"), ("femurs", "femurs"), ("muscles_deep", "muscles_deep"), ("muscles_pelvic_wall", "muscles_wall"), ("muscles_superficial", "muscles_superficial") })
+            {
+                if (!vis.HasGroup(g.Item1)) continue;
                 var group = g.Item1; var key = g.Item2;
-                var b = Btn(visPage, "", () => vis.SetGroupVisible(group, !vis.IsGroupVisible(group)), 0, 30);
-                b.Item2.alignment = TextAnchor.MiddleLeft;
-                Bind(() => { b.Item2.text = Ui(key) + " — " + Ui(vis.IsGroupVisible(group) ? "visible" : "hidden"); SetActive(b, vis.IsGroupVisible(group)); });
+                Toggle(() => Ui(key), () => vis.IsGroupVisible(group), () => vis.SetGroupVisible(group, !vis.IsGroupVisible(group)));
             }
-            Spacer(visPage, 8);
+            Spacer(visPage, 6);
             var all = Btn(visPage, "", vis.ShowAll, 0, 30);
             var hide = Btn(visPage, "", vis.HideNonSelected, 0, 30);
             var iso = Btn(visPage, "", explorer.IsolateSelection, 0, 30);
@@ -420,15 +546,29 @@ namespace PelVR.Anatomy.Explorer
                 all.Item2.text = Ui("show_all"); hide.Item2.text = Ui("hide_others"); iso.Item2.text = Ui("isolate");
                 ghost.Item2.text = Ui("ghost"); SetActive(ghost, vis.GhostMode);
             });
-            Spacer(visPage, 8);
-            var lh = Label(visPage, "", 15, ButtonActive, FontStyle.Bold, TextAnchor.LowerLeft, 0);
-            lh.gameObject.AddComponent<LayoutElement>().preferredHeight = 28;
+            foreach (var layer in ExplorerLayers)
+            {
+                if (!db.HasLayer(layer)) continue;
+                Head(LayerHeader(layer));
+                foreach (var m in OrderedMeshes())
+                {
+                    if (m.layer != layer) continue;
+                    var id = m.structureId;
+                    var whole = sel.Catalog.GetWhole(id);
+                    Toggle(() => whole.GetName(L), () => vis.IsVisible(id), () => vis.Toggle(id));
+                }
+            }
+            Head("layers");
             var layers = Flow(visPage, 13, TextDark, FontStyle.Normal);
             Bind(() =>
             {
-                lh.text = Ui("layers");
-                layers.text = $"Bones — {Ui("layer_available")}\nJoints — {Ui("layer_joints_note")}\n" +
-                              $"Ligaments — {Ui("layer_unavailable")}\nMuscles — {Ui("layer_unavailable")}\nOrgans — {Ui("layer_unavailable")}";
+                string Av(ExplorerLayer l) => vis.IsLayerAvailable(l) ? Ui("layer_available") : Ui("layer_unavailable");
+                layers.text = $"Bones — {Av(ExplorerLayer.Bones)}\nMuscles — {Av(ExplorerLayer.Muscles)}" +
+                              (db.HasLayer("Muscles") ? " (" + Ui("license_pending") + ")" : "") +
+                              (db.HasLayer("Joints") ? $"\nJoints — {Ui("layer_available")}" : $"\nJoints — {Ui("layer_joints_note")}") +
+                              $"\nLigaments — {Av(ExplorerLayer.Ligaments)}" +
+                              (db.HasLayer("ConnectiveTissue") ? $"\nConnective tissue — {Ui("layer_available")}" : "") +
+                              $"\nOrgans — {Av(ExplorerLayer.Organs)}";
             });
         }
 
@@ -445,8 +585,8 @@ namespace PelVR.Anatomy.Explorer
             foreach (var s in ms.States)
             {
                 var state = s;
-                var b = Btn(measPage, "", () => ms.SetVisible(state, !state.Visible), 0, 44);
-                b.Item2.alignment = TextAnchor.MiddleLeft; b.Item2.fontSize = 13;
+                var b = Btn(measPage, "", () => ms.SetVisible(state, !state.Visible), 0, 40, true);
+                b.Item2.alignment = TextAnchor.MiddleLeft; b.Item2.fontSize = 14;
                 b.Item2.horizontalOverflow = HorizontalWrapMode.Wrap;
                 b.Item1.interactable = s.Supported;
                 measRows.Add((s, b));
@@ -516,12 +656,17 @@ namespace PelVR.Anatomy.Explorer
             var h = sel.Hovered;
             bool on = h != null && h != sel.Selected;
             hoverLabel.transform.parent.gameObject.SetActive(on);
-            if (on) hoverLabel.text = h.GetName(L);
+            if (on)
+            {
+                hoverLabel.text = h.GetName(L);
+                ((RectTransform)hoverLabel.transform.parent).sizeDelta = new Vector2(Mathf.Min(hoverLabel.preferredWidth + 16f, 420f), 24f);
+            }
         }
 
         private void LateUpdate()
         {
             if (canvas == null) return;
+            if (canvas.renderMode == RenderMode.ScreenSpaceOverlay && (Screen.width != lastW || Screen.height != lastH)) UpdateViewport(false);
             var cam = explorer.Orbit.Camera;
             foreach (var l in measLabels) Place(l.t.transform.parent as RectTransform ?? l.t.rectTransform, l.s.LabelWorld, l.s.Visible, cam, Vector2.zero);
             foreach (var l in lmLabels) Place(l.t.rectTransform, l.m.transform.position, l.m.IsShown, cam, new Vector2(8, 0));
@@ -620,7 +765,15 @@ namespace PelVR.Anatomy.Explorer
             return t;
         }
 
-        private (Button, Text, Image) Btn(Transform parent, string text, Action onClick, float width, float height)
+        private void FlexibleLabelButton((Button, Text, Image) b)
+        {
+            var le = b.Item1.GetComponent<LayoutElement>();
+            le.preferredWidth = 120; le.minWidth = 60; le.flexibleWidth = 1;
+            b.Item2.resizeTextForBestFit = true; b.Item2.resizeTextMinSize = 10; b.Item2.resizeTextMaxSize = 15;
+        }
+
+        /// <summary>autoHeight: the button grows with wrapped text, so long anatomical names are never cut off.</summary>
+        private (Button, Text, Image) Btn(Transform parent, string text, Action onClick, float width, float height, bool autoHeight = false, int indent = 6)
         {
             var go = new GameObject("Button", typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -636,8 +789,15 @@ namespace PelVR.Anatomy.Explorer
             le.preferredHeight = height; le.minHeight = height;
             if (width > 0) le.preferredWidth = width;
             var t = Label(go.transform, text, 15, TextDark, FontStyle.Normal, TextAnchor.MiddleCenter, 0);
-            Stretch(t.rectTransform, Vector2.zero, Vector2.one, new Vector2(6, 0), new Vector2(-6, 0));
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            if (autoHeight)
+            {
+                var hlg = go.AddComponent<HorizontalLayoutGroup>();
+                hlg.padding = new RectOffset(indent, 8, 5 - textNudge, 5 + textNudge);
+                hlg.childControlWidth = true; hlg.childControlHeight = true; hlg.childForceExpandWidth = true; hlg.childForceExpandHeight = true;
+                le.preferredHeight = -1;
+            }
+            else Stretch(t.rectTransform, Vector2.zero, Vector2.one, new Vector2(indent, textNudge), new Vector2(-6, textNudge));
             return (b, t, img);
         }
 

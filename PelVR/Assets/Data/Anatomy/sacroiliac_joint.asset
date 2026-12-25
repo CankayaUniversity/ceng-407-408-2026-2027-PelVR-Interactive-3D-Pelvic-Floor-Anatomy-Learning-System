@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: sacroiliac_joint
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: sacroiliac_joint
+  layer: joints
+  displayName:
+    tr: Sakroiliak eklem
+    en: Sacroiliac joint
+    pt: "Articula\xE7\xE3o sacroil\xEDaca"
+  latinName: Articulatio sacroiliaca
+  location:
+    tr: "Pelvisin arkas\u0131nda, sakrum ile iliumun aurikuler y\xFCzleri aras\u0131nda bulunan \xE7ift eklemdir."
+    en: Paired joint between the auricular surfaces of the sacrum and the ilium, at the back of the pelvis.
+    pt: "Articula\xE7\xE3o par entre as faces auriculares do sacro e do \xEDlio, na parte posterior da pelve."
+  function:
+    tr: "G\xFC\xE7l\xFC ba\u011Flarla desteklenen \xE7ok stabil bir eklemdir. Y\xFCk\xFC omurga ile bacaklar aras\u0131nda aktar\u0131r ve yaln\u0131zca k\xFC\xE7\xFCk hareketlere (nutasyon) izin verir."
+    en: A very stable joint held by strong ligaments. It transfers load between the spine and the legs and allows only small movements (nutation).
+    pt: "Articula\xE7\xE3o muito est\xE1vel, sustentada por ligamentos fortes. Transfere carga entre a coluna e os membros inferiores e permite apenas pequenos movimentos (nuta\xE7\xE3o)."
+  clinicalRelevance:
+    tr: "Gebelik hormonlar\u0131 ba\u011Flar\u0131n\u0131 gev\u015Fetir; bu, do\u011Fumda pelvisin geni\u015Flemesine yard\u0131mc\u0131 olur ancak pelvik ku\u015Fak a\u011Fr\u0131s\u0131na neden olabilir."
+    en: Pregnancy hormones loosen its ligaments, which helps the pelvis widen for birth but can cause pelvic girdle pain.
+    pt: "Os horm\xF4nios da gravidez afrouxam seus ligamentos, o que ajuda a pelve a se alargar no parto, mas pode causar dor na cintura p\xE9lvica."
+  status: 0
+  source: Starter draft written during UI development. Check against the ESEP course material, then set Status to Reviewed.
