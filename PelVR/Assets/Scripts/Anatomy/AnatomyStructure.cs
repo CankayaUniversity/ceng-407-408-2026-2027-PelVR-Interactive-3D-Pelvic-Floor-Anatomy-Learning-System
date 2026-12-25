@@ -33,6 +33,12 @@ namespace PelVR.Anatomy
         public string Layer => AnatomyDatabase.NormalizeId(layerId);
         public virtual bool IsVisible => visible;
 
+        /// <summary>
+        /// False when the structure is only an area on another structure (e.g. a joint surface on a bone), so hiding
+        /// it changes nothing on screen.
+        /// </summary>
+        public virtual bool HasOwnGeometry => true;
+
         public void Configure(string id, string layer)
         {
             structureId = id;

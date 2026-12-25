@@ -3,7 +3,10 @@
   "layers": [
     { "id": "bones", "tr": "Kemikler", "en": "Bones", "pt": "Ossos" },
     { "id": "joints", "tr": "Eklemler", "en": "Joints", "pt": "Articulações" },
-    { "id": "pelvic_floor", "tr": "Pelvik taban kasları", "en": "Pelvic floor muscles", "pt": "Músculos do assoalho pélvico" }
+    { "id": "pelvic_floor", "tr": "Pelvik taban kasları", "en": "Pelvic floor muscles", "pt": "Músculos do assoalho pélvico" },
+    { "id": "muscles", "tr": "Kaslar", "en": "Muscles", "pt": "Músculos" },
+    { "id": "ligaments", "tr": "Bağlar", "en": "Ligaments", "pt": "Ligamentos" },
+    { "id": "connective_tissue", "tr": "Bağ dokusu", "en": "Connective tissue", "pt": "Tecido conjuntivo" }
   ],
   "structures": [
     {

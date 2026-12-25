@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace PelVR.UI
 {
-    /// <summary>Step-by-step onboarding tips shown in the guide's speech panel.</summary>
+    /// <summary>Step-by-step onboarding tips shown in the lobby's quick guide panel.</summary>
     public class OnboardingGuide : MonoBehaviour
     {
         [Serializable]
@@ -19,8 +19,8 @@ namespace PelVR.UI
         {
             new Step
             {
-                title = "Hi, I'm your guide",
-                body = "I'll show you around PelVR. Point a controller at a panel and pull the trigger to select."
+                title = "Quick guide",
+                body = "Welcome to PelVR. Point a controller at a panel and pull the trigger to select."
             },
             new Step
             {
@@ -31,6 +31,11 @@ namespace PelVR.UI
             {
                 title = "Getting around",
                 body = "Use the left thumbstick to move and the right thumbstick to turn. Push the right thumbstick forward to teleport. You never need to walk."
+            },
+            new Step
+            {
+                title = "Zoom with your hands",
+                body = "Hold the model with both grips (the side buttons), then pull to zoom in or push away to zoom out."
             },
             new Step
             {

@@ -18,7 +18,7 @@ namespace PelVR.UI
     }
 
     /// <summary>
-    /// Puts the lab into "activity" state and back: info cards hidden, free selection off, all layers shown,
+    /// Puts the lab into "activity" state and back: info cards hidden, free selection off, layers back to the starting view,
     /// highlights cleared. Name tags can also be hidden when the student has to find structures unaided.
     /// </summary>
     public static class ActivityMode
@@ -66,11 +66,7 @@ namespace PelVR.UI
 
         public static string Name(string id)
         {
-            if (string.IsNullOrEmpty(id)) return string.Empty;
-            var db = AnatomyDatabase.Current;
-            return db != null && db.TryGet(id, out var info) && info != null
-                ? info.Name(PelVREvents.CurrentLang)
-                : AnatomyDatabase.PrettifyId(id);
+            return string.IsNullOrEmpty(id) ? string.Empty : AnatomyDatabase.NameOf(id, PelVREvents.CurrentLang);
         }
 
         public static void Shuffle<T>(IList<T> list)

@@ -10,10 +10,15 @@ namespace PelVR.Anatomy
     {
         readonly Dictionary<string, bool> visibility = new Dictionary<string, bool>();
 
+        // Ligaments and connective tissue cover the muscles and bones, so they start switched off.
+        static readonly HashSet<string> startHidden = new HashSet<string> { "ligaments", "connective_tissue" };
+
         public static AnatomyLayerController Instance { get; private set; }
         public event Action<string, bool> LayerVisibilityChanged;
 
         void Awake() => Instance = this;
+
+        void Start() => ShowAll();
 
         void OnDestroy()
         {
@@ -29,6 +34,13 @@ namespace PelVR.Anatomy
                 return AnatomySelection.Structures.Select(s => s.Layer).Where(l => !string.IsNullOrEmpty(l)).Distinct()
                     .OrderBy(l => db != null ? db.LayerOrder(l) : 0).ThenBy(l => l).ToList();
             }
+        }
+
+        /// <summary>Whether hiding the layer changes anything on screen (joints painted on the bones have nothing to hide).</summary>
+        public static bool CanHide(string layer)
+        {
+            layer = AnatomyDatabase.NormalizeId(layer);
+            return AnatomySelection.Structures.Any(s => s.Layer == layer && s.HasOwnGeometry);
         }
 
         public bool IsVisible(string layer) =>
@@ -53,9 +65,10 @@ namespace PelVR.Anatomy
             LayerVisibilityChanged?.Invoke(layer, show);
         }
 
+        /// <summary>Back to the starting view: every layer shown except the covering ones.</summary>
         public void ShowAll()
         {
-            foreach (var layer in Layers) SetVisible(layer, true);
+            foreach (var layer in Layers) SetVisible(layer, !startHidden.Contains(layer));
         }
     }
 }

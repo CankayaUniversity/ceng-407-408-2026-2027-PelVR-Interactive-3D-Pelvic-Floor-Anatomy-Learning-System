@@ -38,7 +38,17 @@ namespace PelVR.UI.Editor
             if (AssetDatabase.LoadAssetAtPath<GameObject>(L.KeyboardPrefabPath) == null) L.BuildRoomPrefabs();
 
             BuildLobbyRoomUI();
+            BuildLabRoomUI();
+            BuildTestRoomUI();
+            BuildTreatmentRoomUI();
 
+            L.UpdateBuildScenes();
+            AssetDatabase.SaveAssets();
+            Debug.Log("PelVR UI added to the hospital rooms: Lobby, AnatomyLab, TestRoom, TreatmentRoom.");
+        }
+
+        public static void BuildLabRoomUI()
+        {
             // The laboratory builder manages its own root (and its UI systems, settings and nav bar).
             Lab.BuildLabIn(ScenePath(SceneNames.AnatomyLab), standalone: false);
             EditScene(SceneNames.AnatomyLab, scene =>
@@ -50,16 +60,8 @@ namespace PelVR.UI.Editor
                 var player = Find(scene, "XR Origin (XR Rig)");
                 if (player != null) player.transform.position = LabPlayerPosition;
                 RemoveAssistant(scene);
-                PutModelOnTable(scene, "LabTable");
+                PutModelOnTable(scene, Find(scene, "LabTable"));
             });
-
-            BuildTestRoomUI();
-
-            BuildTreatmentRoomUI();
-
-            L.UpdateBuildScenes();
-            AssetDatabase.SaveAssets();
-            Debug.Log("PelVR UI added to the hospital rooms: Lobby, AnatomyLab, TestRoom, TreatmentRoom.");
         }
 
         public static void BuildLobbyRoomUI()
@@ -95,6 +97,7 @@ namespace PelVR.UI.Editor
                 // Its welcome panel sits behind the assessment panel; the nav bar's Lobby button replaces it.
                 SwitchOff(scene, "RoomUI");
                 LearningBuilder.BuildAssessmentIn(scene, AssessmentRootName);
+                PutModelOnTable(scene, NearestToPlayer(scene, "StudentDesk"));
                 RemoveAssistant(scene);
             });
         }
@@ -197,11 +200,14 @@ namespace PelVR.UI.Editor
         /// Stands the anatomy model on the room's table, facing the player, instead of placing it in front of the
         /// user at start. Leaves the default placement when the room has no such table.
         /// </summary>
-        static void PutModelOnTable(Scene scene, string tableName)
+        static void PutModelOnTable(Scene scene, GameObject table)
         {
-            var table = Find(scene, tableName);
             var model = Find(scene, "AnatomyModel");
-            if (table == null || model == null || !table.TryGetComponent<Collider>(out var top)) return;
+            if (table == null || model == null || !table.TryGetComponent<Collider>(out var top))
+            {
+                Debug.LogWarning($"PelVR: no table with a collider for the anatomy model in {scene.name}; it will float in front of the player.");
+                return;
+            }
             var viewer = model.GetComponent<PelVR.Anatomy.AnatomyModelViewer>();
             if (viewer != null)
             {
@@ -224,7 +230,21 @@ namespace PelVR.UI.Editor
             const float clearance = 0.01f;
             model.transform.position += Vector3.up * (top.bounds.max.y + clearance - bounds.min.y);
             PrefabUtility.RecordPrefabInstancePropertyModifications(model.transform);
-            Debug.Log($"PelVR: anatomy model stands on {tableName} at {model.transform.position}.");
+            Debug.Log($"PelVR: anatomy model stands on {table.name} in {scene.name} at {model.transform.position}.");
+        }
+
+        /// <summary>The object with this name closest to where the player starts (rooms can have several desks).</summary>
+        static GameObject NearestToPlayer(Scene scene, string name)
+        {
+            var player = Find(scene, "XR Origin (XR Rig)");
+            Vector3 from = player != null ? player.transform.position : Vector3.zero;
+            GameObject best = null;
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var t in root.GetComponentsInChildren<Transform>())
+                    if (t.name == name && (best == null ||
+                        (t.position - from).sqrMagnitude < (best.transform.position - from).sqrMagnitude))
+                        best = t.gameObject;
+            return best;
         }
 
         static GameObject Find(Scene scene, string name)

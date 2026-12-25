@@ -26,6 +26,9 @@ namespace PelVR.Anatomy
         public List<AnatomyStructureInfo> structures = new List<AnatomyStructureInfo>();
 
         static AnatomyDatabase current;
+        // Names that come with the model, for structures that have no info card yet.
+        static readonly Dictionary<string, (LocalizedText name, string latin)> modelNames =
+            new Dictionary<string, (LocalizedText, string)>();
         Dictionary<string, AnatomyStructureInfo> lookup;
 
         public static AnatomyDatabase Current
@@ -38,7 +41,38 @@ namespace PelVR.Anatomy
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => current = null;
+        static void ResetStatics()
+        {
+            current = null;
+            modelNames.Clear();
+        }
+
+        public static void SetModelName(string structureId, LocalizedText name, string latin) =>
+            modelNames[NormalizeId(structureId)] = (name, latin);
+
+        /// <summary>The structure's name and Latin term: from its info card, else from the model, else from its id.</summary>
+        public static LocalizedText NamesOf(string structureId, out string latin)
+        {
+            var db = Current;
+            if (db != null && db.TryGet(structureId, out var info) && info != null && !info.displayName.IsEmpty)
+            {
+                latin = info.latinName;
+                return info.displayName;
+            }
+            if (modelNames.TryGetValue(NormalizeId(structureId), out var known))
+            {
+                latin = known.latin;
+                return known.name;
+            }
+            latin = string.Empty;
+            return default;
+        }
+
+        public static string NameOf(string structureId, Lang lang)
+        {
+            var names = NamesOf(structureId, out _);
+            return names.IsEmpty ? PrettifyId(NormalizeId(structureId)) : names.Get(lang);
+        }
 
         void OnValidate() => lookup = null;
 

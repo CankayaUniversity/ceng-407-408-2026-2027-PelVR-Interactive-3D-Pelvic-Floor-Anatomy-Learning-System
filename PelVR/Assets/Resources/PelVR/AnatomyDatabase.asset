@@ -28,6 +28,21 @@ MonoBehaviour:
       tr: "Pelvik taban kaslar\u0131"
       en: Pelvic floor muscles
       pt: "M\xFAsculos do assoalho p\xE9lvico"
+  - id: muscles
+    displayName:
+      tr: Kaslar
+      en: Muscles
+      pt: "M\xFAsculos"
+  - id: ligaments
+    displayName:
+      tr: "Ba\u011Flar"
+      en: Ligaments
+      pt: Ligamentos
+  - id: connective_tissue
+    displayName:
+      tr: "Ba\u011F dokusu"
+      en: Connective tissue
+      pt: Tecido conjuntivo
   structures:
   - {fileID: 11400000, guid: ef3d9db2bf212e84abb722253cd72358, type: 2}
   - {fileID: 11400000, guid: c8487b688d2a5a84f93e616d7685bfb2, type: 2}

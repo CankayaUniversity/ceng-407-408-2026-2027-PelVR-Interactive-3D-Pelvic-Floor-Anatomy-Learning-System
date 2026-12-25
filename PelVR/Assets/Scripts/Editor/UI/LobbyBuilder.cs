@@ -240,7 +240,7 @@ namespace PelVR.UI.Editor
         }
 
         /// <summary>
-        /// The lobby UI (keyboard, settings, main panel with name and room tiles, guide with its avatar) in the active
+        /// The lobby UI (keyboard, settings, main panel with name and room tiles, quick guide) in the active
         /// scene, laid out around a player standing at the world origin. Returns the root objects it created.
         /// </summary>
         internal static List<GameObject> BuildLobbyUI()
@@ -335,16 +335,15 @@ namespace PelVR.UI.Editor
         static void BuildGuide(UITheme theme)
         {
             const float yaw = -46f;
-            Vector3 dir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
 
-            // Tips panel above the avatar.
-            var tips = ScenePanel("Lobby_Guide", "Hi, I'm your guide", new Vector2(640f, 440f), yaw + 4f, 1.6f, 0.02f);
+            // Tips panel to the left of the player.
+            var tips = ScenePanel("Lobby_Guide", "Quick guide", new Vector2(640f, 440f), yaw + 4f, 1.6f, 0.02f);
             tips.GetComponent<PanelPlacement>().Configure(1.6f, yaw + 4f, 0.02f, false, false, false);
             var content = tips.transform.Find("Content");
             var body = Text(content, "", TextStyle.Body, ThemeColor.TextPrimary);
             body.GetComponent<LayoutElement>().flexibleHeight = 1f;
             var footer = Row(content, "Footer");
-            var step = Text(footer, "1 / 4", TextStyle.Caption, ThemeColor.TextMuted);
+            var step = Text(footer, "1 / 5", TextStyle.Caption, ThemeColor.TextMuted);
             step.GetComponent<LayoutElement>().flexibleWidth = 1f;
             var back = Prefab(UIKitBuilder.GhostButtonPath, footer, "Back");
             SetLabel(back, "Back");
@@ -356,29 +355,6 @@ namespace PelVR.UI.Editor
             tips.AddComponent<OnboardingGuide>().Configure(titleLabel, body, step, back.GetComponent<Button>(),
                 next.GetComponent<Button>(), next.transform.Find("Label").GetComponent<TMP_Text>(),
                 tips.GetComponent<UIPanel>());
-
-            // Placeholder avatar standing below the tips panel.
-            var avatar = new GameObject("GuideAvatar");
-            avatar.transform.position = dir * 1.95f;
-            avatar.transform.rotation = Quaternion.LookRotation(-dir, Vector3.up);
-            var collider = avatar.AddComponent<CapsuleCollider>();
-            collider.center = new Vector3(0f, 0.7f, 0f);
-            collider.height = 1.4f;
-            collider.radius = 0.3f;
-            avatar.AddComponent<XRSimpleInteractable>();
-
-            var visual = new GameObject("Visual").transform;
-            visual.SetParent(avatar.transform, false);
-            Primitive(PrimitiveType.Capsule, "Body", visual, new Vector3(0f, 0.66f, 0f), new Vector3(0.42f, 0.42f, 0.42f),
-                LitMaterial("PelVR_Guide_Body", theme.teal, 0.6f));
-            Primitive(PrimitiveType.Sphere, "Head", visual, new Vector3(0f, 1.26f, 0f), Vector3.one * 0.34f,
-                LitMaterial("PelVR_Guide_Head", theme.offWhite, 0.7f));
-            Primitive(PrimitiveType.Cube, "Visor", visual, new Vector3(0f, 1.28f, 0.14f), new Vector3(0.24f, 0.07f, 0.08f),
-                LitMaterial("PelVR_Guide_Visor", theme.navy, 0.9f));
-            Primitive(PrimitiveType.Cylinder, "Base", avatar.transform, new Vector3(0f, 0.01f, 0f),
-                new Vector3(0.7f, 0.01f, 0.7f), LitMaterial("PelVR_Guide_Base", theme.softCyan, 0.3f));
-
-            avatar.AddComponent<GuideAvatar>().Configure(visual, tips.GetComponent<UIPanel>());
         }
 
         static void BuildRoomScene(string path, string title, string description)

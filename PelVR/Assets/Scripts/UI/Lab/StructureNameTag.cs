@@ -63,10 +63,7 @@ namespace PelVR.UI
         {
             shownId = id;
             if (string.IsNullOrEmpty(id)) return;
-            var db = AnatomyDatabase.Current;
-            label.text = db != null && db.TryGet(id, out var info) && info != null
-                ? info.Name(PelVREvents.CurrentLang)
-                : AnatomyDatabase.PrettifyId(id);
+            label.text = AnatomyDatabase.NameOf(id, PelVREvents.CurrentLang);
         }
     }
 }

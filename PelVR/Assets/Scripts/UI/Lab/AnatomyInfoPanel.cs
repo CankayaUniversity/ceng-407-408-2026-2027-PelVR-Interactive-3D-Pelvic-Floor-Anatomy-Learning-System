@@ -133,12 +133,13 @@ namespace PelVR.UI
             AnatomyStructureInfo info = null;
             bool found = db != null && db.TryGet(id, out info) && info != null;
 
-            panel.SetTitle(found ? info.Name(lang) : AnatomyDatabase.PrettifyId(id));
-            Set(latinName, found ? info.latinName : string.Empty);
-            Set(termTR, found ? info.displayName.tr : string.Empty);
-            Set(termEN, found ? info.displayName.en : string.Empty);
-            Set(termPT, found ? info.displayName.pt : string.Empty);
-            Set(termLatin, found ? info.latinName : string.Empty);
+            var names = AnatomyDatabase.NamesOf(id, out string latin);
+            panel.SetTitle(AnatomyDatabase.NameOf(id, lang));
+            Set(latinName, latin);
+            Set(termTR, names.tr);
+            Set(termEN, names.en);
+            Set(termPT, names.pt);
+            Set(termLatin, latin);
 
             bool hasContent = found && !(info.location.IsEmpty && info.function.IsEmpty && info.clinicalRelevance.IsEmpty);
             if (sections != null) sections.SetActive(hasContent);

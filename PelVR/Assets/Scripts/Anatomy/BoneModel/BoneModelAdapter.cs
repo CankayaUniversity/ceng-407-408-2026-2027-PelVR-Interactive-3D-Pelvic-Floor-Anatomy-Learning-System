@@ -9,11 +9,12 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 namespace PelVR.Anatomy
 {
     /// <summary>
-    /// Connects the bone model (one mesh per bone, with regions such as ilium/ischium/pubis painted inside each mesh)
+    /// Connects Burcu's anatomy model (bones: one mesh per bone, with regions such as ilium/ischium/pubis painted inside each mesh)
     /// to PelVR's anatomy system. Each PelVR structure id becomes a <see cref="BoneRegionStructure"/>, so the info
     /// card, name tag, layer toggles, guided learning and assessment work unchanged. Pointing and the trigger come
     /// from the XR controller rays (the mesh-region lookup needs the hit triangle, which UI pointer events don't carry).
-    /// Highlights go through the model's own region shader.
+    /// Highlights go through the model's own region shader. When the full model is on this computer (see
+    /// <see cref="FullModelLoader"/>), its muscles, ligaments, joints and connective tissue become structures too.
     /// </summary>
     [DefaultExecutionOrder(-70)]
     public class BoneModelAdapter : MonoBehaviour
@@ -24,6 +25,18 @@ namespace PelVR.Anatomy
             ("ilium", "bones"), ("ischium", "bones"), ("pubis", "bones"), ("sacrum", "bones"), ("coccyx", "bones"),
             ("femur", "bones"), ("l4", "bones"), ("l5", "bones"),
             ("sacroiliac_joint", "joints"), ("pubic_symphysis", "joints"),
+        };
+
+        // Layer of each soft-tissue mesh in the full model -> PelVR layer.
+        static readonly Dictionary<string, string> TissueLayers = new Dictionary<string, string>
+        {
+            { "Muscles", "muscles" }, { "Ligaments", "ligaments" }, { "Joints", "joints" }, { "ConnectiveTissue", "connective_tissue" },
+        };
+
+        // Joint tissue that belongs to a joint PelVR already has a card for.
+        static readonly Dictionary<string, string> TissueOfJoint = new Dictionary<string, string>
+        {
+            { "sacroiliac_joint_tissue", "sacroiliac_joint" }, { "interpubic_disc", "pubic_symphysis" },
         };
 
         [SerializeField] AnatomySelectionService service;
@@ -57,8 +70,10 @@ namespace PelVR.Anatomy
                 enabled = false;
                 return;
             }
+            service = FullModelLoader.Swap(service, transform);
             service.Initialize();
             block = new MaterialPropertyBlock();
+            var tissue = TissueById();
 
             foreach (var (id, layer) in Mapping)
             {
@@ -66,16 +81,15 @@ namespace PelVR.Anatomy
                 foreach (var e in service.Catalog.Entries)
                     if (e.ConceptId == id && (e.Kind == ConceptEntryKind.Region || e.Kind == ConceptEntryKind.JointGroup || e.Kind == ConceptEntryKind.WholeBone))
                         entries.Add(e);
+                if (tissue.TryGetValue(id, out var own))
+                {
+                    entries.AddRange(own.entries);
+                    tissue.Remove(id);
+                }
                 if (entries.Count == 0) continue;
-                var go = new GameObject("Region_" + id);
-                go.transform.SetParent(transform, false);
-                var region = go.AddComponent<BoneRegionStructure>();
-                region.Configure(id, layer);
-                // Joints are surfaces on the bones: hiding the joints layer stops them being pointed at,
-                // but must not cut holes in the bones.
-                region.Setup(this, entries, hidesGeometry: layer == "bones", AtomsOfMesh);
-                regions.Add(region);
+                AddStructure(id, layer, entries, null);
             }
+            foreach (var pair in tissue) AddStructure(pair.Key, pair.Value.layer, pair.Value.entries, pair.Value.meshes);
 
             foreach (var b in service.Bindings)
             {
@@ -86,6 +100,60 @@ namespace PelVR.Anatomy
                 foreach (var r in regions) used |= r.Touches(b.StructureId);
                 if (!used) unmapped.Add(b); // femurs, L4, L5: shown with the bones layer, not selectable yet
             }
+        }
+
+        void AddStructure(string id, string layer, List<ConceptEntry> entries, List<RegionMeshBinding> movable)
+        {
+            var go = new GameObject("Region_" + id);
+            go.SetActive(false);
+            go.transform.SetParent(transform, false);
+            if (movable != null)
+            {
+                // The meshes move with the structure, so "Place the muscles" can lift them out of the model.
+                var bounds = movable[0].Renderer.bounds;
+                foreach (var b in movable) bounds.Encapsulate(b.Renderer.bounds);
+                var space = service.transform; // life-size model space, which turns and zooms with the model
+                while (space.name != "Model" && space.parent != null && space != transform) space = space.parent;
+                go.transform.SetParent(space, false);
+                go.transform.position = bounds.center;
+                foreach (var b in movable) b.transform.SetParent(go.transform, true);
+            }
+            var region = go.AddComponent<BoneRegionStructure>();
+            region.Configure(id, layer);
+            // A joint is partly a surface on the bones: hiding the joints layer stops it being pointed at, but must
+            // not cut holes in the bones. Only meshes of the structure's own layer are hidden.
+            region.Setup(this, entries, structureId => LayerOf(structureId) == layer, AtomsOfMesh);
+            regions.Add(region);
+            go.SetActive(true);
+        }
+
+        string LayerOf(string meshId)
+        {
+            var mesh = service.Catalog.Database.GetMesh(meshId);
+            return mesh != null && TissueLayers.TryGetValue(mesh.layer, out var layer) ? layer : "bones";
+        }
+
+        /// <summary>The full model's soft tissue, left and right under one id. Empty for the bones-only model.</summary>
+        Dictionary<string, (string layer, List<ConceptEntry> entries, List<RegionMeshBinding> meshes)> TissueById()
+        {
+            var found = new Dictionary<string, (string layer, List<ConceptEntry> entries, List<RegionMeshBinding> meshes)>();
+            foreach (var b in service.Bindings)
+            {
+                if (b == null || b.Renderer == null) continue;
+                var whole = service.Catalog.GetWhole(b.StructureId);
+                if (whole == null || !TissueLayers.TryGetValue(whole.Layer, out var layer)) continue;
+                string id = TissueOfJoint.TryGetValue(whole.ConceptId, out var joint) ? joint : whole.ConceptId;
+                if (!found.TryGetValue(id, out var item))
+                    found[id] = item = (layer, new List<ConceptEntry>(), new List<RegionMeshBinding>());
+                item.entries.Add(whole);
+                item.meshes.Add(b);
+                if (whole.Term != null && whole.Term.name != null)
+                {
+                    var name = whole.Term.name;
+                    AnatomyDatabase.SetModelName(id, new LocalizedText(name.tr, name.en, name.pt), name.la);
+                }
+            }
+            return found;
         }
 
         internal void MarkDirty() => dirty = true;
@@ -173,7 +241,7 @@ namespace PelVR.Anatomy
                 {
                     var entry = r.EntryOn(b.StructureId);
                     if (entry == null) continue;
-                    if (r.HidesGeometry && !r.IsVisible) r.CollectAtoms(b.StructureId, hiddenAtoms);
+                    if (!r.IsVisible && r.HidesOn(b.StructureId)) r.CollectAtoms(b.StructureId, hiddenAtoms);
                     if (r.Kind == HighlightKind.None) continue;
                     if (r.Kind == HighlightKind.Hover) { hoverEntry = entry; hoverTint = r.Tint; continue; }
                     selectedEntries.Add(entry);
@@ -188,6 +256,7 @@ namespace PelVR.Anatomy
                 b.SetHiddenAtoms(hiddenAtoms);
                 b.SetHighlight(selectedEntries, hoverEntry);
                 if (b.Collider != null) b.Collider.enabled = !allHidden;
+                if (!unmapped.Contains(b)) b.Renderer.enabled = !allHidden; // nothing left to draw: skip it completely
             }
         }
 
@@ -202,20 +271,20 @@ namespace PelVR.Anatomy
         // All of this structure's regions on one mesh merged into one entry (the region shader takes one entry per mesh).
         readonly Dictionary<string, ConceptEntry> perMesh = new Dictionary<string, ConceptEntry>();
         readonly Dictionary<string, HashSet<int>> atomsPerMesh = new Dictionary<string, HashSet<int>>();
+        readonly HashSet<string> ownMeshes = new HashSet<string>();
         bool shown = true;
 
         public Color Tint { get; private set; } = Color.clear;
         public HighlightKind Kind { get; private set; }
-        public bool HidesGeometry { get; private set; }
         public int AtomCount { get; private set; }
         public override bool IsVisible => shown;
+        public override bool HasOwnGeometry => ownMeshes.Count > 0;
 
-        internal void Setup(BoneModelAdapter owner, List<ConceptEntry> conceptEntries, bool hidesGeometry,
+        internal void Setup(BoneModelAdapter owner, List<ConceptEntry> conceptEntries, System.Func<string, bool> isOwnMesh,
             System.Func<string, IEnumerable<int>> atomsOfWholeMesh)
         {
             adapter = owner;
             entries.AddRange(conceptEntries);
-            HidesGeometry = hidesGeometry;
             foreach (var e in entries)
                 foreach (var p in e.Parts)
                 {
@@ -229,6 +298,7 @@ namespace PelVR.Anatomy
                 var merged = new ConceptEntry { Key = Id + "@" + pair.Key, ConceptId = Id, Kind = ConceptEntryKind.Group };
                 merged.Parts.Add(new ConceptPart(pair.Key, atoms, false));
                 perMesh[pair.Key] = merged;
+                if (isOwnMesh(pair.Key)) ownMeshes.Add(pair.Key);
                 AtomCount += atoms.Length;
             }
         }
@@ -266,6 +336,9 @@ namespace PelVR.Anatomy
             }
             return any;
         }
+
+        /// <summary>Whether hiding this structure hides its area of that mesh.</summary>
+        internal bool HidesOn(string structureId) => ownMeshes.Contains(structureId);
 
         internal bool Touches(string structureId) => perMesh.ContainsKey(structureId);
 

@@ -7,7 +7,8 @@ using UnityEngine.UI;
 namespace PelVR.UI
 {
     /// <summary>
-    /// Builds one on/off switch per layer found on the model, from an inactive template toggle.
+    /// Builds one on/off switch per layer found on the model, from an inactive template toggle. Layers with nothing
+    /// of their own to hide get no switch.
     /// Swapping in a model with other layers needs no UI changes.
     /// </summary>
     public class LayerToggleList : MonoBehaviour
@@ -34,6 +35,7 @@ namespace PelVR.UI
 
             foreach (string layer in layers.Layers)
             {
+                if (!AnatomyLayerController.CanHide(layer)) continue;
                 var toggle = Instantiate(template, container);
                 toggle.name = $"Layer_{layer}";
                 toggle.gameObject.SetActive(true);

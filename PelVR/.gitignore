@@ -55,15 +55,7 @@ crashlytics-buildid.txt
 *_BurstDebugInformation_DoNotShip/
 .gradle/
 
-# Anatomy models: Google Drive only
-/Assets/PelVR/Anatomy/Models/**/*.fbx
-/Assets/PelVR/Anatomy/Models/**/*.fbx.meta
-/Assets/PelVR/Anatomy/Data/Education_v1/
-/Assets/PelVR/Anatomy/Data/Education_v1.meta
-/Assets/PelVR/Sandbox/Burcu/LocalLicensePending/
-/Assets/PelVR/Sandbox/Burcu/LocalLicensePending.meta
-/Assets/_PelVRDistribution/Explorer/
-/Assets/_PelVRDistribution/Explorer.meta
+
 
 # OS junk
 .DS_Store
@@ -79,3 +71,14 @@ Desktop.ini
 .env
 .env.*
 UpgradeLog*.htm
+
+
+# Anatomy models: Google Drive only
+/Assets/PelVR/Anatomy/Models/**/*.fbx
+/Assets/PelVR/Anatomy/Models/**/*.fbx.meta
+/Assets/PelVR/Anatomy/Data/Education_v1/
+/Assets/PelVR/Anatomy/Data/Education_v1.meta
+/Assets/PelVR/Sandbox/Burcu/LocalLicensePending/
+/Assets/PelVR/Sandbox/Burcu/LocalLicensePending.meta
+/Assets/_PelVRDistribution/Explorer/
+/Assets/_PelVRDistribution/Explorer.meta

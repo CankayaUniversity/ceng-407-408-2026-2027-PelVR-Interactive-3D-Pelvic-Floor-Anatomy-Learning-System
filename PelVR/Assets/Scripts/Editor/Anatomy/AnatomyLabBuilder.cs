@@ -382,10 +382,10 @@ namespace PelVR.UI.Editor
 
         static void BuildControlsPanel(Transform lab, AnatomyModelViewer viewer, UIPanel guidedPanel)
         {
-            var panel = LobbyBuilder.ScenePanel("Lab_Controls", "Anatomy Laboratory", new Vector2(940f, 790f), -52f, 1.05f, -0.16f);
+            var panel = LobbyBuilder.ScenePanel("Lab_Controls", "Anatomy Laboratory", new Vector2(940f, 950f), -52f, 1.05f, -0.08f); // room for five layer switches
             Under(panel, lab);
             panel.transform.Find("Header/CloseButton").gameObject.SetActive(false);
-            panel.GetComponent<PanelPlacement>().Configure(1.05f, -52f, -0.16f, false, false, true);
+            panel.GetComponent<PanelPlacement>().Configure(1.05f, -52f, -0.08f, false, false, true);
             AnchorToRoom(panel);
             panel.transform.Find("Header/Title").gameObject.AddComponent<LocalizedLabel>().Configure("lab.title");
             var content = panel.transform.Find("Content");

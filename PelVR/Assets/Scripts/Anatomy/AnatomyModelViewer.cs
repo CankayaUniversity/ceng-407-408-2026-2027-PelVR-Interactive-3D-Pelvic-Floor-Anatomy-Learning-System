@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PelVR.Anatomy
@@ -6,7 +7,8 @@ namespace PelVR.Anatomy
     /// <summary>
     /// Rotate, tilt, zoom and reset for the anatomy model, with smoothing so held buttons feel continuous.
     /// Put it on the model root; the model itself goes under the pivot child.
-    /// On start the root is placed in front of the user at a height that suits seated or standing use.
+    /// On start the root is placed in front of the user at a height that suits seated or standing use. When the scene
+    /// stands the model on a table instead, zoom and tilt keep its lowest point on the surface.
     /// </summary>
     public class AnatomyModelViewer : MonoBehaviour
     {
@@ -23,6 +25,9 @@ namespace PelVR.Anatomy
 
         float yaw, tilt, zoom = 1f;
         Vector3 baseScale = Vector3.one;
+        Vector3 basePosition;
+        float baseBottom;
+        readonly List<Vector3> corners = new List<Vector3>(); // corners of each part's box, in pivot space
 
         public float Zoom => zoom;
 
@@ -44,6 +49,30 @@ namespace PelVR.Anatomy
         {
             if (pivot == null) pivot = transform;
             baseScale = pivot.localScale;
+            basePosition = pivot.localPosition;
+            foreach (var part in pivot.GetComponentsInChildren<Renderer>())
+            {
+                // Parts with a collider are the anatomy itself; the rest are markers and effects.
+                if (!part.enabled || part is ParticleSystemRenderer || part.GetComponent<Collider>() == null) continue;
+                var toPivot = pivot.worldToLocalMatrix * part.transform.localToWorldMatrix;
+                var box = part.localBounds;
+                for (int i = 0; i < 8; i++)
+                    corners.Add(toPivot.MultiplyPoint3x4(box.center + Vector3.Scale(box.extents,
+                        new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f))));
+            }
+            baseBottom = Bottom(pivot.localRotation, pivot.localScale);
+
+            // Added here so every model prefab gets the two-handed zoom without being rebuilt.
+            if (!TryGetComponent<TwoHandZoom>(out _)) gameObject.AddComponent<TwoHandZoom>();
+        }
+
+        /// <summary>Height of the model's lowest point relative to the pivot for a given rotation and scale.</summary>
+        float Bottom(Quaternion rotation, Vector3 scale)
+        {
+            if (corners.Count == 0) return 0f;
+            float lowest = float.MaxValue;
+            foreach (var corner in corners) lowest = Mathf.Min(lowest, (rotation * Vector3.Scale(scale, corner)).y);
+            return lowest;
         }
 
         IEnumerator Start()
@@ -77,7 +106,8 @@ namespace PelVR.Anatomy
 
         public void RotateBy(float degrees) => yaw = Mathf.Repeat(yaw + degrees + 180f, 360f) - 180f;
         public void TiltBy(float degrees) => tilt = Mathf.Clamp(tilt + degrees, -maxTilt, maxTilt);
-        public void ZoomBy(float factor) => zoom = Mathf.Clamp(zoom * factor, minZoom, maxZoom);
+        public void ZoomBy(float factor) => SetZoom(zoom * factor);
+        public void SetZoom(float value) => zoom = Mathf.Clamp(value, minZoom, maxZoom);
 
         public void ResetView()
         {
@@ -93,6 +123,9 @@ namespace PelVR.Anatomy
             Quaternion target = Quaternion.AngleAxis(yaw, Vector3.up) * Quaternion.AngleAxis(tilt, Vector3.right);
             pivot.localRotation = Quaternion.Slerp(pivot.localRotation, target, k);
             pivot.localScale = Vector3.Lerp(pivot.localScale, baseScale * zoom, k);
+            // Standing on a table: grow and tilt from the base, so the model never sinks into the surface.
+            if (!placeOnStart)
+                pivot.localPosition = basePosition + Vector3.up * (baseBottom - Bottom(pivot.localRotation, pivot.localScale));
         }
     }
 }
