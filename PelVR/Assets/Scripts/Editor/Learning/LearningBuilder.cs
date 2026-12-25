@@ -32,6 +32,7 @@ namespace PelVR.UI.Editor
             Lab.Under(panelGo, lab);
             L.ConfigurePanel(panelGo, "GuidedLearning", startOpen: false, group: null);
             panelGo.GetComponent<PanelPlacement>().Configure(1.05f, 52f, -0.15f, false, false, true);
+            Lab.AnchorToRoom(panelGo);
             panelGo.transform.Find("Header/Title").gameObject.AddComponent<LocalizedLabel>().Configure("lab.guided");
             var content = panelGo.transform.Find("Content");
 
@@ -131,7 +132,7 @@ namespace PelVR.UI.Editor
         public static void BuildAssessmentRoom()
         {
             Lab.ImportContentSeed();
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(Lab.ModelPrefabPath) == null) Lab.BuildPlaceholderModel();
+            Lab.EnsureModelPrefab();
             Lab.EnsurePhysicsRaycasterOnUISystems();
 
             var previousActive = SceneManager.GetActiveScene();
@@ -183,6 +184,7 @@ namespace PelVR.UI.Editor
             Add(L.Prefab(L.SettingsPrefabPath, null, "Settings")).SetActive(false);
             var navBar = Add(L.Prefab(L.NavBarPrefabPath, null, "RoomNavBar"));
             navBar.GetComponent<PanelPlacement>().Configure(1.0f, -52f, -0.62f, false, false, true, 45f);
+            Lab.AnchorToRoom(navBar);
 
             var systems = Add(new GameObject("AssessmentSystems"));
             systems.AddComponent<AnatomySelection>();
@@ -201,7 +203,7 @@ namespace PelVR.UI.Editor
         internal static void BuildAssessmentIn(Scene scene, string rootName)
         {
             Lab.ImportContentSeed();
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(Lab.ModelPrefabPath) == null) Lab.BuildPlaceholderModel();
+            Lab.EnsureModelPrefab();
             Lab.EnsurePhysicsRaycasterOnUISystems();
             foreach (var go in scene.GetRootGameObjects())
                 if (go.name == rootName) Object.DestroyImmediate(go);
@@ -215,6 +217,7 @@ namespace PelVR.UI.Editor
             var panel = L.ScenePanel("Assess_Controls", "Model", new Vector2(620f, 560f), -52f, 1.05f, -0.16f);
             panel.transform.Find("Header/CloseButton").gameObject.SetActive(false);
             panel.GetComponent<PanelPlacement>().Configure(1.05f, -52f, -0.16f, false, false, true);
+            Lab.AnchorToRoom(panel);
             panel.transform.Find("Header/Title").gameObject.AddComponent<LocalizedLabel>().Configure("lab.model");
             var content = panel.transform.Find("Content");
             Lab.ControlRow(content, "Rotate", "lab.rotate", viewer, ("←", ModelControlButton.ModelAction.RotateLeft), ("→", ModelControlButton.ModelAction.RotateRight));
@@ -241,6 +244,7 @@ namespace PelVR.UI.Editor
             var panelGo = L.ScenePanel("Assess_Panel", "Assessment", new Vector2(760f, 980f), 52f, 1.05f, -0.15f);
             panelGo.transform.Find("Header/CloseButton").gameObject.SetActive(false);
             panelGo.GetComponent<PanelPlacement>().Configure(1.05f, 52f, -0.15f, false, false, true);
+            Lab.AnchorToRoom(panelGo);
             panelGo.transform.Find("Header/Title").gameObject.AddComponent<LocalizedLabel>().Configure("assess.title");
             var content = panelGo.transform.Find("Content");
 

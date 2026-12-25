@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: l4
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: l4
+  layer: bones
+  displayName:
+    tr: 4. bel omuru
+    en: Fourth lumbar vertebra
+    pt: "Quarta v\xE9rtebra lombar"
+  latinName: Vertebra lumbalis IV
+  location:
+    tr: "L4, bel b\xF6lgesinde L3 ile L5 aras\u0131nda yer al\u0131r. A\u015Fa\u011F\u0131dan say\u0131ld\u0131\u011F\u0131nda ikinci bel omurudur."
+    en: L4 lies between L3 and L5. It is the second lumbar vertebra counting up from the sacrum.
+    pt: "L4 situa-se entre L3 e L5. \xC9 a segunda v\xE9rtebra lombar a contar do sacro para cima."
+  function:
+    tr: "L4, kom\u015Fu omurlarla birlikte g\xF6vdenin y\xFCk\xFCn\xFC ta\u015F\u0131r ve belin \xF6ne ve arkaya e\u011Filmesine katk\u0131da bulunur."
+    en: Together with adjacent vertebrae, L4 supports the trunk and helps the lower back bend forwards and backwards.
+    pt: "Em conjunto com as v\xE9rtebras adjacentes, L4 suporta o peso do tronco e contribui para a flex\xE3o e a extens\xE3o lombares."
+  clinicalRelevance:
+    tr: "Gebelikte iki krista iliakan\u0131n en y\xFCksek noktalar\u0131n\u0131 birle\u015Ftiren \xE7izgi, L4 seviyesini tek ba\u015F\u0131na g\xFCvenilir bi\xE7imde g\xF6stermez."
+    en: In pregnancy, the line joining the highest points of the iliac crests does not reliably identify L4 on its own.
+    pt: "Na gravidez, a linha que une os pontos mais altos das cristas il\xEDacas, por si s\xF3, n\xE3o identifica com seguran\xE7a o n\xEDvel de L4."
+  status: 0
+  source: ESEP I p. 17 (iliac crest), StatPearls NBK557616, BJA Education PMC8446248

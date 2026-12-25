@@ -26,6 +26,13 @@ namespace PelVR.Anatomy
 
         public float Zoom => zoom;
 
+        /// <summary>False when the scene puts the model somewhere fixed (e.g. on a lab table) instead of in front of the user.</summary>
+        public bool PlaceOnStart
+        {
+            get => placeOnStart;
+            set => placeOnStart = value;
+        }
+
         public void Configure(Transform modelPivot, float placeDistance, float placeHeightBelowEyes)
         {
             pivot = modelPivot;
@@ -42,8 +49,18 @@ namespace PelVR.Anatomy
         IEnumerator Start()
         {
             if (!placeOnStart) yield break;
-            yield return new WaitForSeconds(0.3f); // let head tracking settle, like the panels
+            // Quest Link can start tracking seconds after the scene loads; until then the camera sits at the floor.
+            float until = Time.unscaledTime + 15f;
+            yield return new WaitForSecondsRealtime(0.3f);
+            while (Time.unscaledTime < until && !HeadTracked()) yield return null;
+            yield return new WaitForSecondsRealtime(0.2f);
             PlaceInFrontOfUser();
+        }
+
+        static bool HeadTracked()
+        {
+            var cam = Camera.main;
+            return cam != null && cam.transform.localPosition.sqrMagnitude > 1e-6f && cam.transform.position.y > 0.5f;
         }
 
         public void PlaceInFrontOfUser()

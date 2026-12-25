@@ -25,7 +25,19 @@ namespace PelVR.UI.Editor
         const string SeedPath = "Assets/Scripts/Editor/Anatomy/anatomy_content_seed.json";
         const string ContentDir = "Assets/Data/Anatomy";
         const string DatabasePath = "Assets/Resources/PelVR/AnatomyDatabase.asset";
-        internal const string ModelPrefabPath = "Assets/Prefabs/Anatomy/PelVR_PelvisPlaceholder.prefab";
+        const string PlaceholderPrefabPath = "Assets/Prefabs/Anatomy/PelVR_PelvisPlaceholder.prefab";
+        // Burcu's bone model is shared on Google Drive (no LFS), so it may be missing: the placeholder is the fallback.
+        const string BoneRigPrefabPath = "Assets/_PelVRDistribution/BonesOnly/PelVR_BoneExplorer_V3_4_Rig.prefab";
+        const string BoneModelPrefabPath = "Assets/Prefabs/Anatomy/PelVR_PelvisModel.prefab";
+        const string BoneModelAdapterType = "PelVR.Anatomy.BoneModelAdapter, Assembly-CSharp";
+        const float BoneModelScale = 1.7f; // the model is life-size; enlarged for study like the placeholder
+        static readonly string[] BoneRigDesktopParts = { "DesktopAnatomyInput", "AnatomyOrbitCamera", "BoneExplorerUI" };
+
+        static bool BoneModelAvailable =>
+            AssetDatabase.LoadAssetAtPath<GameObject>(BoneRigPrefabPath) != null && Type.GetType(BoneModelAdapterType) != null;
+
+        /// <summary>The anatomy model the rooms use: the bone model when its package is imported, else the placeholder.</summary>
+        internal static string ModelPrefabPath => BoneModelAvailable ? BoneModelPrefabPath : PlaceholderPrefabPath;
         const string LabRootName = "PelVR_Lab";
         static readonly string[] LegacyRoots = { "XR Origin (VR)", "Canvas", "EventSystem" };
 
@@ -84,11 +96,70 @@ namespace PelVR.UI.Editor
         [MenuItem("PelVR/Anatomy/Build Placeholder Model", priority = 61)]
         public static void BuildPlaceholderModel()
         {
-            UIKitBuilder.EnsureFolder(Path.GetDirectoryName(ModelPrefabPath).Replace('\\', '/'));
+            UIKitBuilder.EnsureFolder(Path.GetDirectoryName(PlaceholderPrefabPath).Replace('\\', '/'));
             var root = BuildPlaceholder();
-            PrefabUtility.SaveAsPrefabAsset(root, ModelPrefabPath);
+            PrefabUtility.SaveAsPrefabAsset(root, PlaceholderPrefabPath);
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Makes sure the model prefab the rooms use exists.</summary>
+        internal static void EnsureModelPrefab()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(ModelPrefabPath) != null) return;
+            if (BoneModelAvailable) BuildBoneModel();
+            else BuildPlaceholderModel();
+        }
+
+        /// <summary>
+        /// Wraps the bone model rig for the rooms: viewer controls on the root, the rig enlarged and centred under the
+        /// pivot, its desktop camera, event system, mouse input and screen UI switched off (the rooms use XR and
+        /// PelVR's panels), and BoneModelAdapter connecting its regions to PelVR's selection.
+        /// </summary>
+        [MenuItem("PelVR/Anatomy/Build Bone Model", priority = 61)]
+        public static void BuildBoneModel()
+        {
+            if (!BoneModelAvailable)
+            {
+                Debug.LogWarning("PelVR: the bone model package is not imported (or its scripts have not compiled yet).");
+                return;
+            }
+            UIKitBuilder.EnsureFolder(Path.GetDirectoryName(BoneModelPrefabPath).Replace('\\', '/'));
+            var root = new GameObject("PelVR_PelvisModel");
+            var pivot = new GameObject("Pivot").transform;
+            pivot.SetParent(root.transform, false);
+            var model = new GameObject("Model").transform;
+            model.SetParent(pivot, false);
+            model.localScale = Vector3.one * BoneModelScale;
+
+            // The rig already faces its front towards -z, i.e. towards the user once the viewer turns the root to face away.
+            var rig = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(BoneRigPrefabPath));
+            rig.transform.SetParent(model, false);
+            foreach (var name in new[] { "Main Camera", "EventSystem" })
+            {
+                var part = rig.transform.Find(name);
+                if (part != null) part.gameObject.SetActive(false);
+            }
+            foreach (var behaviour in rig.GetComponentsInChildren<MonoBehaviour>(true))
+                if (Array.IndexOf(BoneRigDesktopParts, behaviour.GetType().Name) >= 0) behaviour.enabled = false;
+
+            // Centre the bones on the pivot so rotate and tilt turn the model about its middle.
+            bool any = false;
+            var bounds = new Bounds();
+            foreach (var col in rig.GetComponentsInChildren<MeshCollider>(true))
+            {
+                if (!col.TryGetComponent<Renderer>(out var r)) continue;
+                if (!any) { bounds = r.bounds; any = true; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            if (any) rig.transform.position -= bounds.center - pivot.position;
+
+            root.AddComponent(Type.GetType(BoneModelAdapterType));
+            root.AddComponent<AnatomyModelViewer>().Configure(pivot, 0.8f, 0.12f);
+            PrefabUtility.SaveAsPrefabAsset(root, BoneModelPrefabPath);
+            Object.DestroyImmediate(root);
+            AssetDatabase.SaveAssets();
+            Debug.Log("PelVR: bone model prefab built at " + BoneModelPrefabPath);
         }
 
         [MenuItem("PelVR/Anatomy/Build Anatomy Laboratory Scene", priority = 62)]
@@ -107,7 +178,7 @@ namespace PelVR.UI.Editor
         internal static void BuildLabIn(string scenePath, bool standalone)
         {
             ImportContentSeed();
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(ModelPrefabPath) == null) BuildPlaceholderModel();
+            EnsureModelPrefab();
             EnsurePhysicsRaycasterOnUISystems();
 
             // Opened additively so whatever is open in the editor (and any unsaved edits there) is left alone.
@@ -142,6 +213,7 @@ namespace PelVR.UI.Editor
             var navBar = LobbyBuilder.Prefab(LobbyBuilder.NavBarPrefabPath, null, "RoomNavBar");
             Under(navBar, lab.transform);
             navBar.GetComponent<PanelPlacement>().Configure(1.0f, -52f, -0.74f, false, false, true, 45f);
+            AnchorToRoom(navBar);
 
             var systems = new GameObject("LabSystems");
             Under(systems, lab.transform);
@@ -170,6 +242,17 @@ namespace PelVR.UI.Editor
             }
             LobbyBuilder.UpdateBuildScenes();
             Debug.Log("PelVR Anatomy Laboratory built in AnatomyLearning.unity.");
+        }
+
+        /// <summary>
+        /// Room panels keep their place around the room's content (turned by the room's facing, not where the user
+        /// looked when the scene started). Set through SerializedObject so it is saved on prefab instances too.
+        /// </summary>
+        internal static void AnchorToRoom(GameObject panel)
+        {
+            var so = new SerializedObject(panel.GetComponent<PanelPlacement>());
+            so.FindProperty("anchorToRoom").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // ------------------------------------------------------------------ placeholder model
@@ -303,6 +386,7 @@ namespace PelVR.UI.Editor
             Under(panel, lab);
             panel.transform.Find("Header/CloseButton").gameObject.SetActive(false);
             panel.GetComponent<PanelPlacement>().Configure(1.05f, -52f, -0.16f, false, false, true);
+            AnchorToRoom(panel);
             panel.transform.Find("Header/Title").gameObject.AddComponent<LocalizedLabel>().Configure("lab.title");
             var content = panel.transform.Find("Content");
 
@@ -372,6 +456,7 @@ namespace PelVR.UI.Editor
             Under(panel, lab);
             LobbyBuilder.ConfigurePanel(panel, "AnatomyInfo", startOpen: false, group: null);
             panel.GetComponent<PanelPlacement>().Configure(1.05f, 52f, -0.15f, false, false, true);
+            AnchorToRoom(panel);
             refs.panel = panel.GetComponent<UIPanel>();
             var content = panel.transform.Find("Content");
 

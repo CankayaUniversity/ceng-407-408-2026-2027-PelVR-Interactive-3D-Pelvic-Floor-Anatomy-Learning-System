@@ -140,6 +140,27 @@
       }
     },
     {
+      "id": "femur", "layer": "bones", "latin": "Femur",
+      "name": { "tr": "Uyluk kemiği (proksimal)", "en": "Femur (proximal part)", "pt": "Fémur (parte proximal)" },
+      "location": { "tr": "", "en": "", "pt": "" },
+      "function": { "tr": "", "en": "", "pt": "" },
+      "clinical": { "tr": "", "en": "", "pt": "" }
+    },
+    {
+      "id": "l4", "layer": "bones", "latin": "Vertebra lumbalis IV",
+      "name": { "tr": "4. bel omuru", "en": "Fourth lumbar vertebra", "pt": "Quarta vértebra lombar" },
+      "location": { "tr": "", "en": "", "pt": "" },
+      "function": { "tr": "", "en": "", "pt": "" },
+      "clinical": { "tr": "", "en": "", "pt": "" }
+    },
+    {
+      "id": "l5", "layer": "bones", "latin": "Vertebra lumbalis V",
+      "name": { "tr": "5. bel omuru", "en": "Fifth lumbar vertebra", "pt": "Quinta vértebra lombar" },
+      "location": { "tr": "", "en": "", "pt": "" },
+      "function": { "tr": "", "en": "", "pt": "" },
+      "clinical": { "tr": "", "en": "", "pt": "" }
+    },
+    {
       "id": "pubococcygeus", "layer": "pelvic_floor", "latin": "M. pubococcygeus",
       "name": { "tr": "Pubokoksigeus kası", "en": "Pubococcygeus", "pt": "Músculo pubococcígeo" },
       "location": {

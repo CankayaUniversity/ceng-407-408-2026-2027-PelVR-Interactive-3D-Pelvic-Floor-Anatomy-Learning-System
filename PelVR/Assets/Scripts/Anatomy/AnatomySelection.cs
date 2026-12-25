@@ -192,11 +192,12 @@ namespace PelVR.Anatomy
             foreach (var s in structures)
             {
                 Color tint = Color.clear;
-                if (flashes.TryGetValue(s.Id, out var flash)) tint = flash.correct ? correctTint : wrongTint;
-                else if (s.Id == SelectedId) tint = selectedTint;
-                else if (hinted.Contains(s.Id)) tint = hintTint;
-                else if (s.Id == HoveredId) tint = hoverTint;
-                s.SetTint(tint);
+                var kind = HighlightKind.None;
+                if (flashes.TryGetValue(s.Id, out var flash)) { tint = flash.correct ? correctTint : wrongTint; kind = HighlightKind.Feedback; }
+                else if (s.Id == SelectedId) { tint = selectedTint; kind = HighlightKind.Selected; }
+                else if (hinted.Contains(s.Id)) { tint = hintTint; kind = HighlightKind.Hint; }
+                else if (s.Id == HoveredId) { tint = hoverTint; kind = HighlightKind.Hover; }
+                s.SetHighlight(kind, tint);
             }
         }
     }
