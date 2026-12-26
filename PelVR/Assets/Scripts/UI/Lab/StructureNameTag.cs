@@ -48,11 +48,11 @@ namespace PelVR.UI
                 : !string.IsNullOrEmpty(selection.HoveredId) ? selection.HoveredId
                 : selection.SelectedId;
 
-            bool hasTarget = !string.IsNullOrEmpty(id) && AnatomySelection.TryGetBounds(id, out var bounds);
+            Bounds bounds = default;
+            bool hasTarget = !string.IsNullOrEmpty(id) && AnatomySelection.TryGetBounds(id, out bounds);
             if (hasTarget)
             {
                 if (id != shownId) SetText(id);
-                AnatomySelection.TryGetBounds(id, out bounds);
                 Vector3 anchor = bounds.center + Vector3.up * (bounds.extents.y + gap);
                 transform.position = anchor;
                 transform.localScale = baseScale;

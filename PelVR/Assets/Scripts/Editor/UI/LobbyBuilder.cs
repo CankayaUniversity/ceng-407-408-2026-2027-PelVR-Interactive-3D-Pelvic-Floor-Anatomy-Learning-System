@@ -41,12 +41,13 @@ namespace PelVR.UI.Editor
             Debug.Log("PelVR room prefabs built: keyboard, settings panel, room nav bar.");
         }
 
-        [MenuItem("PelVR/Lobby/Build Room Nav Bar", priority = 42)]
-        public static void BuildRoomNavBar()
+        /// <summary>Rebuilds only the settings panel and the bar; every room picks the change up from the prefabs.</summary>
+        [MenuItem("PelVR/Lobby/Build Settings Panel and Nav Bar", priority = 42)]
+        public static void BuildSettingsAndNavBar()
         {
+            Save(BuildSettingsPanel(), SettingsPrefabPath);
             Save(BuildNavBar(), NavBarPrefabPath);
             AssetDatabase.SaveAssets();
-            Debug.Log("PelVR room nav bar built.");
         }
 
         [MenuItem("PelVR/Lobby/Build Lobby and Room Scenes", priority = 41)]
@@ -195,6 +196,18 @@ namespace PelVR.UI.Editor
             var restore = Prefab(UIKitBuilder.SecondaryButtonPath, row, "RestoreDefaults");
             SetLabel(restore, "Restore defaults");
 
+            var quitRow = Row(content, "QuitActions");
+            quitRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
+            var mainMenu = Prefab(UIKitBuilder.SecondaryButtonPath, quitRow, "MainMenu");
+            SetLabel(mainMenu, "Quit to main menu");
+            mainMenu.AddComponent<RoomButton>().Room = Room.MainMenu;
+            var quit = Prefab(UIKitBuilder.SecondaryButtonPath, quitRow, "QuitApp");
+            SetLabel(quit, "Quit app");
+            quit.AddComponent<QuitButton>();
+            // Two thirds / one third, so the longer label still fits at the largest text size.
+            ShareWidth(mainMenu, 2f);
+            ShareWidth(quit, 1f);
+
             root.AddComponent<SettingsPanelController>().Configure(
                 textSize.transform.Find("Slider").GetComponent<Slider>(),
                 volume.transform.Find("Slider").GetComponent<Slider>(),
@@ -202,12 +215,20 @@ namespace PelVR.UI.Editor
             return root;
         }
 
+        static void ShareWidth(GameObject go, float share)
+        {
+            if (!go.TryGetComponent<LayoutElement>(out var layout)) layout = go.AddComponent<LayoutElement>();
+            layout.minWidth = 0f;
+            layout.preferredWidth = 0f;
+            layout.flexibleWidth = share;
+        }
+
         /// <summary>Small bar that follows the user at waist height: Lobby, Settings, Recenter.</summary>
         static GameObject BuildNavBar()
         {
             var theme = Theme;
             var root = UIKitBuilder.NewUI("PelVR_RoomNavBar", null);
-            ((RectTransform)root.transform).sizeDelta = new Vector2(980f, 112f);
+            ((RectTransform)root.transform).sizeDelta = new Vector2(760f, 112f);
             root.transform.localScale = Vector3.one * theme.worldCanvasScale;
             root.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             root.AddComponent<CanvasScaler>().dynamicPixelsPerUnit = 2f;
@@ -215,6 +236,7 @@ namespace PelVR.UI.Editor
             root.AddComponent<CanvasGroup>();
             root.AddComponent<UIPanel>();
             ConfigurePanel(root, "RoomNavBar", startOpen: true, group: null);
+            root.AddComponent<HideWhileTyping>();
             root.AddComponent<PanelPlacement>().Configure(0.75f, 0f, -0.55f, true, true, true, 45f);
 
             var background = UIKitBuilder.NewUI("Background", root.transform);
@@ -226,9 +248,6 @@ namespace PelVR.UI.Editor
             UIKitBuilder.Stretch(row.gameObject, 20f, 20f, 20f, 20f);
             row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
 
-            var mainMenu = Prefab(UIKitBuilder.SecondaryButtonPath, row, "MainMenu");
-            SetLabel(mainMenu, "Main menu");
-            mainMenu.AddComponent<RoomButton>().Room = Room.MainMenu;
             var lobby = Prefab(UIKitBuilder.SecondaryButtonPath, row, "Lobby");
             SetLabel(lobby, "Lobby");
             lobby.AddComponent<RoomButton>().Room = Room.Lobby;
@@ -420,8 +439,8 @@ namespace PelVR.UI.Editor
         internal static void UpdateBuildScenes()
         {
             // The hospital rooms are the app; the UI's own room scenes stay in the project but out of the build.
-            var names = PelVR.Core.SceneNames.All;
-            var ordered = names.Select(n => $"{HospitalRoomsBuilder.SceneFolder}/{n}.unity").ToArray();
+            // The app opens on the main menu, which is first in this list.
+            var ordered = PelVR.Core.SceneNames.All.Select(n => $"{HospitalRoomsBuilder.SceneFolder}/{n}.unity").ToArray();
             var scenes = ordered.Where(File.Exists).Select(p => new EditorBuildSettingsScene(p, true)).ToList();
             foreach (var existing in EditorBuildSettings.scenes)
                 if (!ordered.Contains(existing.path))

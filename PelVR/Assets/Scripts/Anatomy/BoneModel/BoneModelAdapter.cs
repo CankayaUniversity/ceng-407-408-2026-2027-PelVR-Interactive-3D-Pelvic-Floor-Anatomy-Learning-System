@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using PelVR.Anatomy.Explorer;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.UI;
 
 namespace PelVR.Anatomy
 {
@@ -42,6 +43,12 @@ namespace PelVR.Anatomy
         [SerializeField] AnatomySelectionService service;
         [SerializeField] float maxRayDistance = 10f;
         [SerializeField] LayerMask rayLayers = ~0;
+        [Tooltip("Seconds a ray must stay on a neighbouring structure before it takes over, so a shaky hand on a border doesn't flicker.")]
+        [SerializeField] float switchDelay = 0.06f;
+        [Tooltip("Seconds a ray may slip off the model (gaps between bones) before the structure is let go.")]
+        [SerializeField] float releaseDelay = 0.12f;
+        [Tooltip("Seconds to rest on a smaller area inside the held structure (a joint surface on a bone) before it takes over.")]
+        [SerializeField] float innerDelay = 0.45f;
 
         static readonly int HighlightColorId = Shader.PropertyToID("_HighlightColor");
         static readonly int HoverColorId = Shader.PropertyToID("_HoverColor");
@@ -52,11 +59,16 @@ namespace PelVR.Anatomy
         readonly List<RegionMeshBinding> unmapped = new List<RegionMeshBinding>();
         readonly List<ConceptEntry> selectedEntries = new List<ConceptEntry>();
         readonly HashSet<int> hiddenAtoms = new HashSet<int>();
+        // Mesh id -> region id -> the region's outermost points, worked out once while the room loads.
+        readonly Dictionary<string, Dictionary<int, Vector3[]>> outlines = new Dictionary<string, Dictionary<int, Vector3[]>>();
         MaterialPropertyBlock block;
         NearFarInteractor[] interactors = System.Array.Empty<NearFarInteractor>();
         float nextInteractorScan;
+        readonly Dictionary<NearFarInteractor, Pointing> pointings = new Dictionary<NearFarInteractor, Pointing>();
+        NearFarInteractor leading; // the controller that captured something last decides what is highlighted
         BoneRegionStructure hovered;
-        bool dirty = true;
+        readonly HashSet<string> dirtyMeshes = new HashSet<string>();
+        bool allDirty = true;
         bool bonesLayerShown = true;
 
         public void Configure(AnatomySelectionService selectionService) => service = selectionService;
@@ -156,7 +168,7 @@ namespace PelVR.Anatomy
             return found;
         }
 
-        internal void MarkDirty() => dirty = true;
+        internal void MarkDirty(IEnumerable<string> meshIds) => dirtyMeshes.UnionWith(meshIds);
 
         /// <summary>Every region painted on a mesh (for whole-bone entries such as the femur or L4).</summary>
         IEnumerable<int> AtomsOfMesh(string structureId)
@@ -176,26 +188,35 @@ namespace PelVR.Anatomy
             }
 
             var selection = AnatomySelection.Instance;
-            BoneRegionStructure pointed = null;
             foreach (var interactor in interactors)
             {
-                if (interactor == null || !interactor.isActiveAndEnabled) continue;
-                var caster = interactor.farInteractionCaster;
-                var origin = caster != null && caster.effectiveCastOrigin != null ? caster.effectiveCastOrigin : interactor.transform;
-                if (!Physics.Raycast(origin.position, origin.forward, out var hit, maxRayDistance, rayLayers, QueryTriggerInteraction.Ignore)) continue;
-                // A UI panel in front of the model takes the ray.
-                if (interactor.TryGetCurrentUIRaycastResult(out var ui) && ui.isValid && ui.distance < hit.distance) continue;
-                var region = Resolve(hit);
-                if (region == null) continue;
-                pointed = region;
-                if (selection != null && interactor.uiPressInput.ReadWasPerformedThisFrame()) selection.Click(region.Id);
+                if (interactor == null) continue;
+                if (!pointings.TryGetValue(interactor, out var pointing)) pointings[interactor] = pointing = new Pointing();
+                if (!interactor.isActiveAndEnabled)
+                {
+                    pointing.Held = pointing.Next = null;
+                    continue;
+                }
+                bool onModel = TryPoint(interactor, out var hit);
+                bool pressed = onModel && interactor.uiPressInput.ReadWasPerformedThisFrame();
+                if (Follow(pointing, onModel, hit, pressed)) leading = interactor;
+                if (pressed && pointing.Held != null)
+                {
+                    leading = interactor;
+                    if (selection != null) selection.Click(pointing.Held.Id);
+                }
             }
+
+            BoneRegionStructure pointed = HeldBy(leading);
+            if (pointed == null)
+                foreach (var interactor in interactors)
+                    if (pointed == null) pointed = HeldBy(interactor);
 
             if (pointed != hovered && selection != null)
             {
-                if (hovered != null) selection.SetHovered(hovered.Id, false);
+                if (pointed != null) selection.SetHovered(pointed.Id, true); // replaces the previous one
+                else selection.SetHovered(hovered.Id, false);
                 hovered = pointed;
-                if (hovered != null) selection.SetHovered(hovered.Id, true);
             }
 
             bool bonesShown = AnatomyLayerController.Instance == null || AnatomyLayerController.Instance.IsVisible("bones");
@@ -210,10 +231,69 @@ namespace PelVR.Anatomy
             }
         }
 
-        /// <summary>The most specific visible region under the hit (a joint surface wins over the bone around it).</summary>
-        BoneRegionStructure Resolve(RaycastHit hit)
+        /// <summary>What one controller holds, and what may take over from it.</summary>
+        class Pointing
         {
-            if (!service.TryResolveHit(hit, out var h) || h.Binding.IsAtomHidden(h.AtomicId)) return null;
+            public BoneRegionStructure Held, Next; // Next is null while the ray is off the model
+            public float NextSince;
+            public float OnHeldAt; // last time the ray was on the held structure
+        }
+
+        BoneRegionStructure HeldBy(NearFarInteractor interactor) =>
+            interactor != null && pointings.TryGetValue(interactor, out var pointing) ? pointing.Held : null;
+
+        /// <summary>Whether this controller's ray reaches a visible part of the model.</summary>
+        bool TryPoint(NearFarInteractor interactor, out AnatomyHit result)
+        {
+            result = default;
+            var caster = interactor.farInteractionCaster;
+            var origin = caster != null && caster.effectiveCastOrigin != null ? caster.effectiveCastOrigin : interactor.transform;
+            if (!Physics.Raycast(origin.position, origin.forward, out var hit, maxRayDistance, rayLayers, QueryTriggerInteraction.Ignore)) return false;
+            // A UI panel in front of the model takes the ray. The UI system also reports solid objects, the model
+            // itself included, slightly behind a moving ray: those must not count, or the model blocks itself.
+            if (interactor.TryGetCurrentUIRaycastResult(out var ui) && ui.isValid && !(ui.module is TrackedDevicePhysicsRaycaster)
+                && ui.distance < hit.distance) return false;
+            return service.TryResolveHit(hit, out result) && !result.Binding.IsAtomHidden(result.AtomicId);
+        }
+
+        /// <summary>
+        /// Keeps the held structure for as long as the ray is on it, and lets go only once the ray has really left.
+        /// Returns true when a new structure was captured.
+        /// </summary>
+        bool Follow(Pointing pointing, bool onModel, AnatomyHit hit, bool pressed)
+        {
+            if (pointing.Held != null && !pointing.Held.IsVisible) pointing.Held = null;
+            var under = onModel ? Resolve(hit) : null;
+            float now = Time.unscaledTime;
+            if (under == pointing.Held)
+            {
+                pointing.Next = under;
+                pointing.OnHeldAt = now;
+                return false;
+            }
+
+            if (pointing.Next != under)
+            {
+                pointing.Next = under;
+                pointing.NextSince = now;
+            }
+            bool stillOnHeld = under != null && pointing.Held != null && pointing.Held.Contains(hit.Binding.StructureId, hit.AtomicId);
+            float wait = pointing.Held == null || (pressed && !stillOnHeld) ? 0f
+                : stillOnHeld ? innerDelay
+                : under == null ? releaseDelay
+                : switchDelay;
+            if (stillOnHeld) pointing.OnHeldAt = now;
+            // Wandering between several other structures must not keep the old one held.
+            bool longGone = now - pointing.OnHeldAt >= releaseDelay;
+            if (now - pointing.NextSince < wait && !longGone) return false;
+            pointing.Held = under;
+            pointing.OnHeldAt = now;
+            return under != null;
+        }
+
+        /// <summary>The most specific visible region under the hit (a joint surface wins over the bone around it).</summary>
+        BoneRegionStructure Resolve(AnatomyHit h)
+        {
             BoneRegionStructure best = null;
             foreach (var r in regions)
                 if (r.IsVisible && r.Contains(h.Binding.StructureId, h.AtomicId) && (best == null || r.AtomCount < best.AtomCount))
@@ -223,11 +303,11 @@ namespace PelVR.Anatomy
 
         void LateUpdate()
         {
-            if (!dirty) return;
-            dirty = false;
+            if (!allDirty && dirtyMeshes.Count == 0) return;
             foreach (var b in service.Bindings)
             {
                 if (b == null || b.Renderer == null) continue;
+                if (!allDirty && !dirtyMeshes.Contains(b.StructureId)) continue; // only meshes whose look changed
                 Color bone = boneColors.TryGetValue(b, out var c) ? c : Color.white;
 
                 // The shader has two highlight channels: "selected" (strongest tint wins) and "hover".
@@ -258,9 +338,86 @@ namespace PelVR.Anatomy
                 if (b.Collider != null) b.Collider.enabled = !allHidden;
                 if (!unmapped.Contains(b)) b.Renderer.enabled = !allHidden; // nothing left to draw: skip it completely
             }
+            allDirty = false;
+            dirtyMeshes.Clear();
         }
 
-        internal bool TryGetBounds(ConceptEntry entry, out Bounds bounds) => service.TryGetBounds(entry, out bounds);
+        /// <summary>
+        /// What is needed to find a structure's size in any pose: the renderers of whole meshes, and a few outermost
+        /// points of each painted region. Going through every point of a bone region each frame took up to 36 ms.
+        /// </summary>
+        internal void CollectShape(List<ConceptEntry> entries, List<Renderer> wholes, List<(Transform mesh, Vector3[] points)> regionPoints)
+        {
+            foreach (var e in entries)
+                foreach (var p in e.Parts)
+                {
+                    var b = service.GetBinding(p.StructureId);
+                    if (b == null) continue;
+                    if (p.WholeMesh) { wholes.Add(b.Renderer); continue; }
+                    var byAtom = OutlinesOf(b);
+                    var outline = new Outline();
+                    foreach (var id in p.AtomicIds)
+                        if (byAtom.TryGetValue(id, out var points))
+                            foreach (var v in points) outline.Add(v);
+                    if (!outline.IsEmpty) regionPoints.Add((b.transform, outline.Points));
+                }
+        }
+
+        Dictionary<int, Vector3[]> OutlinesOf(RegionMeshBinding b)
+        {
+            if (outlines.TryGetValue(b.StructureId, out var result)) return result;
+            outlines[b.StructureId] = result = new Dictionary<int, Vector3[]>();
+            var mesh = b.LookupMesh;
+            if (mesh == null) return result;
+            var vertices = new List<Vector3>(mesh.vertexCount);
+            var regionIds = new List<Vector2>(mesh.vertexCount);
+            mesh.GetVertices(vertices);
+            mesh.GetUVs(RegionMeshBinding.RegionUvChannel, regionIds);
+            if (regionIds.Count != vertices.Count) return result;
+            var found = new Outline[RegionMeshBinding.MaxRegions];
+            var seen = new int[RegionMeshBinding.MaxRegions];
+            for (int i = 0; i < vertices.Count; i++)
+            {
+                int id = Mathf.Clamp(Mathf.RoundToInt(regionIds[i].x), 0, RegionMeshBinding.MaxRegions - 1);
+                if (seen[id]++ % 4 != 0) continue; // the meshes are dense: every fourth point is plenty
+                (found[id] ??= new Outline()).Add(vertices[i]);
+            }
+            for (int id = 0; id < found.Length; id++)
+                if (found[id] != null) result[id] = found[id].Points;
+            return result;
+        }
+
+        /// <summary>Keeps the point that reaches furthest in each of 26 directions.</summary>
+        class Outline
+        {
+            static readonly Vector3[] Directions = MakeDirections();
+            readonly float[] reach = new float[Directions.Length];
+            public readonly Vector3[] Points = new Vector3[Directions.Length];
+            public bool IsEmpty { get; private set; } = true;
+
+            static Vector3[] MakeDirections()
+            {
+                var all = new List<Vector3>();
+                for (int x = -1; x <= 1; x++)
+                    for (int y = -1; y <= 1; y++)
+                        for (int z = -1; z <= 1; z++)
+                            if (x != 0 || y != 0 || z != 0) all.Add(new Vector3(x, y, z).normalized);
+                return all.ToArray();
+            }
+
+            public void Add(Vector3 v)
+            {
+                for (int i = 0; i < Directions.Length; i++)
+                {
+                    var d = Directions[i];
+                    float r = v.x * d.x + v.y * d.y + v.z * d.z;
+                    if (!IsEmpty && r <= reach[i]) continue;
+                    reach[i] = r;
+                    Points[i] = v;
+                }
+                IsEmpty = false;
+            }
+        }
     }
 
     /// <summary>One PelVR structure id on the bone model: a set of mesh regions (e.g. left and right ilium).</summary>
@@ -272,6 +429,8 @@ namespace PelVR.Anatomy
         readonly Dictionary<string, ConceptEntry> perMesh = new Dictionary<string, ConceptEntry>();
         readonly Dictionary<string, HashSet<int>> atomsPerMesh = new Dictionary<string, HashSet<int>>();
         readonly HashSet<string> ownMeshes = new HashSet<string>();
+        readonly List<Renderer> wholes = new List<Renderer>();
+        readonly List<(Transform mesh, Vector3[] points)> regionPoints = new List<(Transform, Vector3[])>();
         bool shown = true;
 
         public Color Tint { get; private set; } = Color.clear;
@@ -279,6 +438,8 @@ namespace PelVR.Anatomy
         public int AtomCount { get; private set; }
         public override bool IsVisible => shown;
         public override bool HasOwnGeometry => ownMeshes.Count > 0;
+        // The adapter turns the controller ray into hovers and clicks.
+        protected override bool UsesPointerEvents => false;
 
         internal void Setup(BoneModelAdapter owner, List<ConceptEntry> conceptEntries, System.Func<string, bool> isOwnMesh,
             System.Func<string, IEnumerable<int>> atomsOfWholeMesh)
@@ -301,6 +462,7 @@ namespace PelVR.Anatomy
                 if (isOwnMesh(pair.Key)) ownMeshes.Add(pair.Key);
                 AtomCount += atoms.Length;
             }
+            adapter.CollectShape(entries, wholes, regionPoints);
         }
 
         // No renderers or colliders of its own: the adapter owns pointing and drawing.
@@ -310,7 +472,7 @@ namespace PelVR.Anatomy
         {
             if (shown == show) return;
             shown = show;
-            adapter?.MarkDirty();
+            adapter?.MarkDirty(perMesh.Keys);
         }
 
         public override void SetHighlight(HighlightKind kind, Color tint)
@@ -318,7 +480,7 @@ namespace PelVR.Anatomy
             if (kind == Kind && tint == Tint) return;
             Kind = tint.a <= 0f ? HighlightKind.None : kind;
             Tint = tint;
-            adapter?.MarkDirty();
+            adapter?.MarkDirty(perMesh.Keys);
         }
 
         public override void SetTint(Color tint) => SetHighlight(tint.a > 0f ? HighlightKind.Selected : HighlightKind.None, tint);
@@ -328,11 +490,22 @@ namespace PelVR.Anatomy
             bounds = default;
             if (!shown || adapter == null) return false;
             bool any = false;
-            foreach (var e in entries)
+            foreach (var r in wholes)
             {
-                if (!adapter.TryGetBounds(e, out var b)) continue;
-                if (!any) { bounds = b; any = true; }
-                else bounds.Encapsulate(b);
+                if (r == null) continue;
+                if (!any) { bounds = r.bounds; any = true; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            foreach (var (mesh, points) in regionPoints)
+            {
+                if (mesh == null) continue;
+                var toWorld = mesh.localToWorldMatrix;
+                foreach (var v in points)
+                {
+                    var w = toWorld.MultiplyPoint3x4(v);
+                    if (!any) { bounds = new Bounds(w, Vector3.zero); any = true; }
+                    else bounds.Encapsulate(w);
+                }
             }
             return any;
         }
