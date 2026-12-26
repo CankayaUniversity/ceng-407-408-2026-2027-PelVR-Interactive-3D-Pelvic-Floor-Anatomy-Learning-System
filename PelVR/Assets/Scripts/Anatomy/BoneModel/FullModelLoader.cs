@@ -1,5 +1,6 @@
 #if PELVR_BONE_MODEL
 using PelVR.Anatomy.Explorer;
+using PelVR.Anatomy.Modular;
 using UnityEngine;
 
 namespace PelVR.Anatomy
@@ -17,7 +18,9 @@ namespace PelVR.Anatomy
         /// <summary>Puts the full model in place of the given one; returns the given one when it is not available.</summary>
         public static AnatomySelectionService Swap(AnatomySelectionService current, Transform root)
         {
-            var prefab = Resources.Load<GameObject>(ResourcePath);
+            var source = root.GetComponentInParent<AnatomyModelSource>();
+            var prefab = source != null ? Resources.Load<GameObject>(source.ResourcePath) : null;
+            if (prefab == null) prefab = Resources.Load<GameObject>(ResourcePath);
             if (prefab == null || current == null) return current;
 
             var old = current.transform;
