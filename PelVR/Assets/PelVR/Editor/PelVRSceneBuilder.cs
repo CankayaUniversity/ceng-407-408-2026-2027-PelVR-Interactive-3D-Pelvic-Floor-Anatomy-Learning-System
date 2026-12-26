@@ -227,7 +227,7 @@ namespace PelVR.EditorTools
                 HospitalAssets.Place("TallPlant", env, new Vector3(Mathf.Sign(x) * 4.09f, 0f, 4.42f), x * 40f);
             }
             HospitalAssets.Place("HangingSign", env, new Vector3(2.75f, 3.12f, 1.55f), 180f);
-            Sign("DirectionSign", env, "Exam Room\n<size=60%>Anatomy Lab · Treatment Room</size>", new Vector3(2.58f, 2.69f, 1.518f), 0f, 1.1f, Color.white, new Vector2(1.3f, 0.3f));
+            Sign("DirectionSign", env, "Exam Room", new Vector3(2.58f, 2.69f, 1.518f), 0f, 1.1f, Color.white, new Vector2(1.3f, 0.3f));
             HospitalAssets.AddCollider(HospitalAssets.Place("CheckInKiosk", env, new Vector3(4.7f, 0f, 1.25f), -90f));
 
             var waiting = Group("WaitingArea", env);
