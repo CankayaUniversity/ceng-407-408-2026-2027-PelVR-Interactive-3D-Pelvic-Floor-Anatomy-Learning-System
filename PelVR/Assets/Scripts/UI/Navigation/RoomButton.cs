@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace PelVR.UI
 {
-    /// <summary>Loads a room when the attached Button is clicked.</summary>
+    /// <summary>Loads a room when the attached Button is clicked. Hidden in the room it leads to.</summary>
     [RequireComponent(typeof(Button))]
     public class RoomButton : MonoBehaviour
     {
@@ -15,6 +15,10 @@ namespace PelVR.UI
             set => room = value;
         }
 
-        void Awake() => GetComponent<Button>().onClick.AddListener(() => SceneNavigator.GoTo(room));
+        void Awake()
+        {
+            GetComponent<Button>().onClick.AddListener(() => SceneNavigator.GoTo(room));
+            if (gameObject.scene.name == SceneNavigator.SceneFor(room)) gameObject.SetActive(false);
+        }
     }
 }
