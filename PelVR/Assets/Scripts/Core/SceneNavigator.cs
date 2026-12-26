@@ -5,7 +5,7 @@ using UnityEngine;
 namespace PelVR
 {
     /// <summary>The rooms the PelVR UI can send the student to (room buttons and the nav bar store these).</summary>
-    public enum Room { Lobby, AnatomyLaboratory, AssessmentRoom, AIQARoom }
+    public enum Room { Lobby, AnatomyLaboratory, AssessmentRoom, AIQARoom, MainMenu }
 
     /// <summary>
     /// Maps the UI's rooms onto the hospital scenes and loads them through the hospital's SceneLoader, so the whole
@@ -21,6 +21,7 @@ namespace PelVR
             Room.AssessmentRoom => SceneNames.TestRoom,
             // The AI assistant lives in the treatment room.
             Room.AIQARoom => SceneNames.TreatmentRoom,
+            Room.MainMenu => SceneNames.MainMenu,
             _ => SceneNames.Lobby
         };
 
@@ -42,7 +43,7 @@ namespace PelVR
                 UIAudio.Play(UISound.Error);
                 return;
             }
-            if (room != Room.Lobby) GameState.Instance.SetMode(ModeFor(room));
+            if (room != Room.Lobby && room != Room.MainMenu) GameState.Instance.SetMode(ModeFor(room));
             SceneLoader.Load(scene);
         }
     }

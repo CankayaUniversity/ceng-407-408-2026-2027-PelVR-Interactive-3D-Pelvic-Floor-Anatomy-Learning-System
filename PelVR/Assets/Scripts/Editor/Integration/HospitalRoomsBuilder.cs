@@ -68,7 +68,7 @@ namespace PelVR.UI.Editor
         {
             EditScene(SceneNames.Lobby, scene =>
             {
-                var root = SharedUI(scene, withNavBar: false, withSettings: false);
+                var root = SharedUI(scene, withNavBar: true, withSettings: false);
                 SwitchOn(scene, "LobbyUI");
                 SwitchOn(scene, "LobbyFlow");
                 foreach (var go in scene.GetRootGameObjects())

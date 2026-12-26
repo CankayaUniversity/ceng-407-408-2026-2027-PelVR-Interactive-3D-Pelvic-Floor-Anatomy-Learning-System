@@ -41,6 +41,14 @@ namespace PelVR.UI.Editor
             Debug.Log("PelVR room prefabs built: keyboard, settings panel, room nav bar.");
         }
 
+        [MenuItem("PelVR/Lobby/Build Room Nav Bar", priority = 42)]
+        public static void BuildRoomNavBar()
+        {
+            Save(BuildNavBar(), NavBarPrefabPath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("PelVR room nav bar built.");
+        }
+
         [MenuItem("PelVR/Lobby/Build Lobby and Room Scenes", priority = 41)]
         static void BuildScenesFromMenu()
         {
@@ -199,7 +207,7 @@ namespace PelVR.UI.Editor
         {
             var theme = Theme;
             var root = UIKitBuilder.NewUI("PelVR_RoomNavBar", null);
-            ((RectTransform)root.transform).sizeDelta = new Vector2(760f, 112f);
+            ((RectTransform)root.transform).sizeDelta = new Vector2(980f, 112f);
             root.transform.localScale = Vector3.one * theme.worldCanvasScale;
             root.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
             root.AddComponent<CanvasScaler>().dynamicPixelsPerUnit = 2f;
@@ -218,6 +226,9 @@ namespace PelVR.UI.Editor
             UIKitBuilder.Stretch(row.gameObject, 20f, 20f, 20f, 20f);
             row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
 
+            var mainMenu = Prefab(UIKitBuilder.SecondaryButtonPath, row, "MainMenu");
+            SetLabel(mainMenu, "Main menu");
+            mainMenu.AddComponent<RoomButton>().Room = Room.MainMenu;
             var lobby = Prefab(UIKitBuilder.SecondaryButtonPath, row, "Lobby");
             SetLabel(lobby, "Lobby");
             lobby.AddComponent<RoomButton>().Room = Room.Lobby;

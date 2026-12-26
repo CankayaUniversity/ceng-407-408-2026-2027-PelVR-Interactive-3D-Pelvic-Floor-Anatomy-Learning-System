@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace PelVR.UI
@@ -16,5 +17,10 @@ namespace PelVR.UI
         }
 
         void Awake() => GetComponent<Button>().onClick.AddListener(() => SceneNavigator.GoTo(room));
+
+        void Start()
+        {
+            if (SceneNavigator.SceneFor(room) == SceneManager.GetActiveScene().name) gameObject.SetActive(false);
+        }
     }
 }
