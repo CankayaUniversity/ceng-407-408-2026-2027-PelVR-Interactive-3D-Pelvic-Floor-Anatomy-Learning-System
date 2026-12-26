@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cfc87f2808c7804594da6479215b76b, type: 3}
+  m_Name: AtlasUIKit
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.Atlas.AtlasUIKit
+  sliderPrefab: {fileID: 7327275722307694395, guid: 62ba404a9faf0aa459e77b70f28c67be, type: 3}
+  inputPrefab: {fileID: 5585715544638630214, guid: 8905c399e963fb5469903f63c62649fa, type: 3}
+  scrollPrefab: {fileID: 7920138665856806275, guid: d3cb184edcbfd454493aeca966517403, type: 3}
+  icons:
+  - id: book
+    sprite: {fileID: 21300000, guid: 0f6e91b382fd99644a515d6da9616017, type: 3}
+  - id: check
+    sprite: {fileID: 21300000, guid: e2247e24b0d8272468a7a25784581e69, type: 3}
+  - id: clear
+    sprite: {fileID: 21300000, guid: 0ec559a8d3f0d04449dc2c5c582f493d, type: 3}
+  - id: down
+    sprite: {fileID: 21300000, guid: 560c607c3c92ef646b1028cd1c6c6d47, type: 3}
+  - id: eye
+    sprite: {fileID: 21300000, guid: 6a8ee8021b5f29e47910e056d0d59bd8, type: 3}
+  - id: eyeoff
+    sprite: {fileID: 21300000, guid: 618eb420c20f03142bcff0fabd5c9b65, type: 3}
+  - id: focus
+    sprite: {fileID: 21300000, guid: 3dd5fd02202d4354caf6b7a83e4d318e, type: 3}
+  - id: ghost
+    sprite: {fileID: 21300000, guid: 3d963168123e7154196cc0f07aec976d, type: 3}
+  - id: hand
+    sprite: {fileID: 21300000, guid: b137c77b1178da040b2d73f695b82763, type: 3}
+  - id: hide
+    sprite: {fileID: 21300000, guid: 1f0f53382ec286746b20dcc6ecba3ee7, type: 3}
+  - id: info
+    sprite: {fileID: 21300000, guid: 9dedf65e492cfd7498c9c86d330a71ee, type: 3}
+  - id: isolate
+    sprite: {fileID: 21300000, guid: e9fd7bc58a3309640b63d4d69b008069, type: 3}
+  - id: layers
+    sprite: {fileID: 21300000, guid: a969bdd2472c8274dbbb4e4dbd775ac2, type: 3}
+  - id: list
+    sprite: {fileID: 21300000, guid: f37661b557416064eba04ab383aaf2d8, type: 3}
+  - id: lock
+    sprite: {fileID: 21300000, guid: 15ca260a1aaaea64b9fbe50f921c56d6, type: 3}
+  - id: more
+    sprite: {fileID: 21300000, guid: e28d30e394e8834438493aa85605c056, type: 3}
+  - id: multi
+    sprite: {fileID: 21300000, guid: bb66347704cb6064fa6e394b62c66969, type: 3}
+  - id: parts
+    sprite: {fileID: 21300000, guid: e140c3a4f4ef21843ac9bafb2a3a017c, type: 3}
+  - id: redo
+    sprite: {fileID: 21300000, guid: a4e77534782142d499a3af7bab4521fd, type: 3}
+  - id: right
+    sprite: {fileID: 21300000, guid: 8799ecdd3801ccc438283b886cea64fd, type: 3}
+  - id: ruler
+    sprite: {fileID: 21300000, guid: 211d5755f2dec7b41846f9f70fbe2f1e, type: 3}
+  - id: undo
+    sprite: {fileID: 21300000, guid: 3323e87135d3fbe44956b060d868b644, type: 3}
+  - id: view
+    sprite: {fileID: 21300000, guid: e9e80923abaee6a469d95016963d2376, type: 3}
+  - id: views
+    sprite: {fileID: 21300000, guid: 9c74a24712d66e64fb187591c2bae3d2, type: 3}
+  - id: whole
+    sprite: {fileID: 21300000, guid: 043be828fdf1ab04c91a7f3d1222b15e, type: 3}
+  panelAlpha: 0.88
+  panelCorner: 0.9
+  controlCorner: 1
+  padding: 18
+  spacing: 8
+  titleSize: 38
+  headingSize: 30
+  bodySize: 27
+  buttonSize: 24
+  smallSize: 22
+  buttonHeight: 64
+  rowHeight: 56
+  toolSize: 126
+  toolHeight: 100
+  iconSize: 34

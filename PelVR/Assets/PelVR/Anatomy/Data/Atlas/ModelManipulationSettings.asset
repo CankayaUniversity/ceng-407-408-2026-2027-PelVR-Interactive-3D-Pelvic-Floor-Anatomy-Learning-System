@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb921719dc9888a418743cc033bbb97d, type: 3}
+  m_Name: ModelManipulationSettings
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.ModelManipulationSettings
+  inspectionSize: 2.15
+  minSize: 0.6
+  maxSize: 6
+  nearReach: 0.08
+  farGrab: 1
+  farDistance: 5
+  farMovement: 1.6
+  twoHandRotation: 1
+  minHandDistance: 0.05
+  followSharpness: 25
+  hapticStrength: 0.3
+  hapticSeconds: 0.06
+  viewSeconds: 0.5
+  focusedSize: 0.42
+  maxFocusSize: 5
