@@ -25,6 +25,7 @@ namespace PelVR.Anatomy.Modular
 
         void OnEnable()
         {
+            if (measurements == null || parts == null) return; // configured later, by the room
             if (tool != null) tool.Changed += Check;
             measurements.Changed += Check;
             parts.Changed += OnPartsChanged;
@@ -32,6 +33,7 @@ namespace PelVR.Anatomy.Modular
 
         void OnDisable()
         {
+            if (measurements == null || parts == null) return;
             if (tool != null) tool.Changed -= Check;
             measurements.Changed -= Check;
             parts.Changed -= OnPartsChanged;
@@ -51,7 +53,7 @@ namespace PelVR.Anatomy.Modular
             if (checking) return;
             checking = true;
             bool shown = MeasurementShown();
-            bool wasApart = parts.Separated;
+            bool wasApart = parts.Separated || !parts.IsAligned;
             parts.SetBlocked(shown);
             if (shown && wasApart)
             {
@@ -63,6 +65,6 @@ namespace PelVR.Anatomy.Modular
             checking = false;
         }
 
-        void OnPartsChanged() => measurements.enabled = !parts.Separated;
+        void OnPartsChanged() => measurements.enabled = !parts.Separated && parts.IsAligned;
     }
 }

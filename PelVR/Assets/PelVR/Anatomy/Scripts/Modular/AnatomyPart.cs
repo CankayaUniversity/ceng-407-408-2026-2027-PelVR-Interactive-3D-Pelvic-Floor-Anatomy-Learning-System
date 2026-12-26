@@ -17,6 +17,11 @@ namespace PelVR.Anatomy.Modular
         Quaternion homeRotation;
         int homeSibling;
 
+        bool gliding, glidingHome;
+        float glideTime, glideSeconds;
+        Vector3 glideFrom, glideTo;
+        Quaternion glideFromRotation, glideToRotation;
+
         public RegionMeshBinding Binding { get; private set; }
         public string Id => Binding.StructureId;
         public string Layer { get; private set; }
@@ -24,6 +29,9 @@ namespace PelVR.Anatomy.Modular
 
         public bool IsHeld => Grab != null && Grab.isSelected;
         public bool IsShown => Binding.Renderer.enabled && Binding.Collider.enabled;
+
+        /// <summary>True while the part moves by itself (snapping back or spreading out).</summary>
+        public bool IsGliding => gliding;
 
         /// <summary>True only for the exact original pose (Vector3's == would accept offsets of over a millimetre here).</summary>
         public bool IsHome => transform.parent == homeParent && transform.localPosition.Equals(homePosition)
@@ -65,11 +73,71 @@ namespace PelVR.Anatomy.Modular
             Grab.retainTransformParent = true;
         }
 
-        /// <summary>Lets go of the part and puts it back exactly where it belongs.</summary>
-        internal void ReturnHome()
+        internal void LetGo()
         {
             if (IsHeld && Grab.interactionManager != null)
                 Grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)Grab);
+        }
+
+        /// <summary>Lets go and moves back to its place within the given time; zero returns at once.</summary>
+        internal void GlideHome(float seconds)
+        {
+            LetGo();
+            if (seconds <= 0f || homeParent == null || transform.parent != homeParent || !gameObject.activeInHierarchy)
+            {
+                ReturnHome();
+                return;
+            }
+            StartGlide(homePosition, homeRotation, seconds);
+            glidingHome = true;
+        }
+
+        /// <summary>Moves the part away from its place by an offset in the space of its original parent.</summary>
+        internal void GlideFromHome(Vector3 offset, float seconds)
+        {
+            if (homeParent == null || transform.parent != homeParent) return;
+            StartGlide(homePosition + offset, homeRotation, seconds);
+        }
+
+        void StartGlide(Vector3 position, Quaternion rotation, float seconds)
+        {
+            gliding = true;
+            glidingHome = false;
+            glideTime = 0f;
+            glideSeconds = Mathf.Max(seconds, 0.0001f);
+            glideFrom = transform.localPosition;
+            glideFromRotation = transform.localRotation;
+            glideTo = position;
+            glideToRotation = rotation;
+        }
+
+        internal void StopGlide() => gliding = false;
+
+        /// <summary>Advances the movement; returns true in the frame it ends.</summary>
+        internal bool StepGlide(float deltaTime)
+        {
+            if (!gliding) return false;
+            glideTime += deltaTime;
+            float k = Mathf.SmoothStep(0f, 1f, glideTime / glideSeconds);
+            transform.localPosition = Vector3.Lerp(glideFrom, glideTo, k);
+            transform.localRotation = Quaternion.Slerp(glideFromRotation, glideToRotation, k);
+            if (glideTime < glideSeconds) return false;
+            if (glidingHome) ReturnHome();
+            gliding = false;
+            return true;
+        }
+
+        /// <summary>Middle of the part at its place, in world space.</summary>
+        internal Vector3 HomeCenter => homeParent.TransformPoint(homePosition + homeRotation * Vector3.Scale(homeScale, Binding.Renderer.localBounds.center));
+
+        /// <summary>A world direction in the space the part's place is given in.</summary>
+        internal Vector3 ToHomeSpace(Vector3 worldVector) => homeParent.InverseTransformVector(worldVector);
+
+        /// <summary>Lets go of the part and puts it back exactly where it belongs.</summary>
+        internal void ReturnHome()
+        {
+            LetGo();
+            gliding = false;
             if (homeParent == null) return;
             if (transform.parent != homeParent)
             {
@@ -85,9 +153,7 @@ namespace PelVR.Anatomy.Modular
         internal bool IsNearHome(float distance, float angle)
         {
             if (homeParent == null || Quaternion.Angle(transform.localRotation, homeRotation) > angle) return false;
-            var center = Binding.Renderer.localBounds.center;
-            var home = homeParent.TransformPoint(homePosition + homeRotation * Vector3.Scale(homeScale, center));
-            return Vector3.Distance(transform.TransformPoint(center), home) <= distance;
+            return Vector3.Distance(transform.TransformPoint(Binding.Renderer.localBounds.center), HomeCenter) <= distance;
         }
     }
 }

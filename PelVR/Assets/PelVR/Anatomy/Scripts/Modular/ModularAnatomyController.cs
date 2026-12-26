@@ -13,6 +13,8 @@ namespace PelVR.Anatomy.Modular
     /// <summary>
     /// Takes the anatomy model apart and puts it together again.
     /// Assembled (default): nothing can be grabbed and the model behaves as it always did (trigger selects, both grips zoom).
+    /// The parts may also stay where they are while grabbing is off (<see cref="StopGrabbing"/>), so the whole model can be
+    /// moved together with its detached parts.
     /// Separated: the grip picks up the bone, muscle or ligament the hand touches or points at; the trigger still selects
     /// regions. Two-handed zoom is off meanwhile because it uses the same grip buttons.
     /// Activities and measurements need the anatomical alignment, so they put the model together first.
@@ -28,6 +30,13 @@ namespace PelVR.Anatomy.Modular
         [Tooltip("A part let go this close to its place fits back in, in metres and degrees.")]
         [SerializeField] float fitDistance = 0.02f;
         [SerializeField] float fitAngle = 12f;
+        [Tooltip("Seconds a part takes to slide back into its place. Zero puts it back at once.")]
+        [SerializeField] float returnSeconds;
+        [Tooltip("How far the parts move away from the middle when the model is spread out, relative to their distance from it.")]
+        [SerializeField] float spread = 0.6f;
+        [SerializeField] float spreadSeconds = 0.6f;
+        [Tooltip("Haptic pulse (strength 0-1, seconds) when a part snaps back into its place.")]
+        [SerializeField] Vector2 fitHaptics = new Vector2(0.5f, 0.08f);
 
         struct HandSettings
         {
@@ -41,7 +50,9 @@ namespace PelVR.Anatomy.Modular
         readonly List<AnatomyPart> parts = new List<AnatomyPart>();
         readonly Dictionary<Collider, AnatomyPart> byCollider = new Dictionary<Collider, AnatomyPart>();
         readonly Dictionary<NearFarInteractor, HandSettings> hands = new Dictionary<NearFarInteractor, HandSettings>();
-        readonly HashSet<AnatomyPart> released = new HashSet<AnatomyPart>();
+        readonly Dictionary<AnatomyPart, XRBaseInputInteractor> released = new Dictionary<AnatomyPart, XRBaseInputInteractor>();
+        readonly List<AnatomyPart> moved = new List<AnatomyPart>(); // in the order they left their place
+        readonly List<AnatomyPart> gliding = new List<AnatomyPart>();
         readonly Collider[] reached = new Collider[96];
         CharacterController[] bodies = Array.Empty<CharacterController>();
         TwoHandZoom zoom;
@@ -57,8 +68,33 @@ namespace PelVR.Anatomy.Modular
         public IReadOnlyList<AnatomyPart> Parts => parts;
         public bool Separated { get; private set; }
 
-        /// <summary>The part picked up last, until it is back in place.</summary>
-        public AnatomyPart LastPart { get; private set; }
+        /// <summary>The part picked up last that is not back in place yet.</summary>
+        public AnatomyPart LastPart => moved.Count > 0 ? moved[moved.Count - 1] : null;
+
+        /// <summary>Raised when a part let go near its place snaps back in.</summary>
+        public event Action<AnatomyPart> Fitted;
+
+        /// <summary>Parts that are away from their place or in a hand.</summary>
+        public int DetachedCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var part in parts)
+                    if (!part.IsHome || part.IsHeld) n++;
+                return n;
+            }
+        }
+
+        public bool AnyHeld
+        {
+            get
+            {
+                foreach (var part in parts)
+                    if (part.IsHeld) return true;
+                return false;
+            }
+        }
 
         /// <summary>True when every part is exactly in its anatomical place.</summary>
         public bool IsAligned
@@ -120,7 +156,7 @@ namespace PelVR.Anatomy.Modular
             if (on == Separated) return true;
             if (on && !CanSeparate) return false;
             Separated = on;
-            if (zoom != null) zoom.enabled = !on;
+            UseClassroomZoom(!on);
             if (on)
             {
                 bodies = FindObjectsByType<CharacterController>();
@@ -138,12 +174,57 @@ namespace PelVR.Anatomy.Modular
             {
                 foreach (var part in parts) part.ReturnHome();
                 ReleaseHands();
-                released.Clear();
-                LastPart = null;
+                Forget();
             }
             RefreshGrabs();
             Changed?.Invoke();
             return true;
+        }
+
+        /// <summary>Lets go of every part and stops grabbing, but leaves the parts where they are.</summary>
+        public void StopGrabbing()
+        {
+            if (!Separated) return;
+            Separated = false;
+            foreach (var part in parts) part.LetGo();
+            ReleaseHands();
+            RefreshGrabs();
+            UseClassroomZoom(true);
+            Changed?.Invoke();
+        }
+
+        // Another owner of the model (the atlas) has its own zoom and keeps the viewer switched off meanwhile.
+        void UseClassroomZoom(bool on)
+        {
+            if (zoom != null && zoom.TryGetComponent<AnatomyModelViewer>(out var viewer) && viewer.enabled) zoom.enabled = on;
+        }
+
+        void Forget()
+        {
+            released.Clear();
+            moved.Clear();
+            gliding.Clear();
+        }
+
+        /// <summary>Moves every part that can be taken out away from the middle of the model.</summary>
+        [ContextMenu("Spread parts")]
+        public void SpreadParts()
+        {
+            if (!CanSeparate) return;
+            var middle = Vector3.zero;
+            int count = 0;
+            foreach (var part in parts)
+                if (part.IsShown) { middle += part.HomeCenter; count++; }
+            if (count == 0) return;
+            middle /= count;
+            foreach (var part in parts)
+            {
+                if (!part.IsShown || part.IsHeld || fixedLayers.Contains(part.Layer)) continue;
+                part.GlideFromHome(part.ToHomeSpace((part.HomeCenter - middle) * spread), spreadSeconds);
+                if (!gliding.Contains(part)) gliding.Add(part);
+                if (!moved.Contains(part)) moved.Add(part);
+            }
+            Changed?.Invoke();
         }
 
         /// <summary>Keeps the model together while something depends on the anatomical alignment.</summary>
@@ -152,16 +233,23 @@ namespace PelVR.Anatomy.Modular
             if (blocked == on) return;
             blocked = on;
             if (on && Separated) SetSeparated(false);
+            else if (on && !IsAligned) PutTogether(); // parts were left out with grabbing off
             else Changed?.Invoke();
         }
 
         public void ResetPart(AnatomyPart part)
         {
             if (part == null) return;
-            part.ReturnHome();
+            SendHome(part);
             released.Remove(part);
-            if (LastPart == part) LastPart = null;
+            moved.Remove(part);
             Changed?.Invoke();
+        }
+
+        void SendHome(AnatomyPart part)
+        {
+            part.GlideHome(returnSeconds);
+            if (part.IsGliding && !gliding.Contains(part)) gliding.Add(part);
         }
 
         [ContextMenu("Reset last part")]
@@ -170,9 +258,18 @@ namespace PelVR.Anatomy.Modular
         [ContextMenu("Reset all parts")]
         public void ResetAll()
         {
-            foreach (var part in parts) part.ReturnHome();
             released.Clear();
-            LastPart = null;
+            moved.Clear();
+            foreach (var part in parts)
+                if (!part.IsHome) SendHome(part);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Every part back in its exact place now, without sliding (for measurements and for handing the model over).</summary>
+        public void PutTogether()
+        {
+            foreach (var part in parts) part.ReturnHome();
+            Forget();
             Changed?.Invoke();
         }
 
@@ -181,6 +278,7 @@ namespace PelVR.Anatomy.Modular
 
         void Update()
         {
+            StepGlides();
             if (!Separated) return;
             if (ActivityRunning)
             {
@@ -192,14 +290,25 @@ namespace PelVR.Anatomy.Modular
             NarrowNearCasts();
 
             if (released.Count == 0) return;
-            foreach (var part in released)
+            foreach (var pair in released)
             {
+                var part = pair.Key;
                 if (part.IsHeld || !part.IsNearHome(fitDistance, fitAngle)) continue; // held: passed to the other hand
-                part.ReturnHome();
-                if (LastPart == part) LastPart = null;
+                SendHome(part);
+                moved.Remove(part);
+                if (pair.Value != null) pair.Value.SendHapticImpulse(fitHaptics.x, fitHaptics.y);
+                Fitted?.Invoke(part);
             }
             released.Clear();
             Changed?.Invoke();
+        }
+
+        void StepGlides()
+        {
+            if (gliding.Count == 0) return;
+            for (int i = gliding.Count - 1; i >= 0; i--)
+                if (gliding[i].StepGlide(Time.unscaledDeltaTime) || !gliding[i].IsGliding) gliding.RemoveAt(i);
+            if (gliding.Count == 0) Changed?.Invoke(); // the last one has arrived: the alignment is known again
         }
 
         // Only what is shown can be held; hiding a layer lets go of its parts.
@@ -224,14 +333,17 @@ namespace PelVR.Anatomy.Modular
 
         void OnPickedUp(SelectEnterEventArgs args)
         {
-            LastPart = args.interactableObject.transform.GetComponent<AnatomyPart>();
-            IgnoreBodies(LastPart);
+            var part = args.interactableObject.transform.GetComponent<AnatomyPart>();
+            part.StopGlide(); // caught on its way
+            moved.Remove(part);
+            moved.Add(part);
+            IgnoreBodies(part);
             Changed?.Invoke();
         }
 
         void OnLetGo(SelectExitEventArgs args)
         {
-            if (Separated) released.Add(args.interactableObject.transform.GetComponent<AnatomyPart>());
+            if (Separated) released[args.interactableObject.transform.GetComponent<AnatomyPart>()] = args.interactorObject as XRBaseInputInteractor;
         }
 
         // Near grabs normally go to the part whose origin is closest, but all soft-tissue meshes share one origin.
