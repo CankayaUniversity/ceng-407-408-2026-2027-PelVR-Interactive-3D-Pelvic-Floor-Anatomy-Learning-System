@@ -33,7 +33,28 @@ namespace PelVR.Anatomy.Explorer
         private readonly List<Transform> dots = new List<Transform>();
         private MaterialPropertyBlock mpb;
 
-        public void Initialize() => measurements.Initialize();
+        /// <summary>Line and dots keep their proportion to the model when it is shown enlarged (VR); off on the desktop, where the model is life-size.</summary>
+        public bool ScaleWithModel { get; set; }
+
+        private bool following;
+
+        public void Initialize()
+        {
+            measurements.Initialize();
+            if (following) return;
+            following = true;
+            measurements.PresentationMoved += FollowModel;
+            measurements.Changed += FollowModel;
+        }
+
+        private void OnDestroy() 
+        {
+            if (!following) return;
+            measurements.PresentationMoved -= FollowModel;
+            measurements.Changed -= FollowModel;
+        }
+
+        private void FollowModel() { if (Active && Current != null && Current.Supported) Draw(Current); }
 
         public void Enter()
         {
@@ -61,7 +82,17 @@ namespace PelVR.Anatomy.Explorer
             Current = s;
             if (s == null || !s.Supported) { Changed?.Invoke(); return false; }
             measurements.Recalculate();
+            Draw(s);
+            Changed?.Invoke();
+            return true;
+        }
+
+        private void Draw(AnatomyMeasurementSystem.MeasurementState s)
+        {
             EnsureVisuals();
+            float size = ScaleWithModel ? measurements.AnatomyRoot.lossyScale.x : 1f;
+            line.widthMultiplier = lineWidth * size;
+            arc.widthMultiplier = lineWidth * 0.8f * size;
             if (s.Record.isAngle && s.PointCount >= 3)
             {
                 line.positionCount = 3;
@@ -81,10 +112,10 @@ namespace PelVR.Anatomy.Explorer
             {
                 bool on = i < VisiblePointCount;
                 dots[i].gameObject.SetActive(on);
-                if (on) dots[i].position = s.World[i];
+                if (!on) continue;
+                dots[i].position = s.World[i];
+                dots[i].localScale = Vector3.one * (pointDiameter * size);
             }
-            Changed?.Invoke();
-            return true;
         }
 
         public void Clear() => Clear(true);
@@ -175,8 +206,14 @@ namespace PelVR.Anatomy.Explorer
                 arc.SetPosition(i, vertex + Vector3.Slerp(a.normalized, b.normalized, i / (float)n) * r);
         }
 
+/// <summary>Wires the service at runtime, before the object is first enabled (rooms that load the anatomy model at start).</summary>
+        public void Configure(AnatomyMeasurementSystem m, Material overlay)
+        {
+            measurements = m; overlayMaterial = overlay;
+        }
+
 #if UNITY_EDITOR
-        public void EditorSetup(AnatomyMeasurementSystem m, Material overlay) { measurements = m; overlayMaterial = overlay; }
+        public void EditorSetup(AnatomyMeasurementSystem m, Material overlay) => Configure(m, overlay);
 #endif
     }
 }

@@ -137,8 +137,14 @@ namespace PelVR.Anatomy.Explorer
             return any;
         }
 
+/// <summary>Wires the service at runtime, before the object is first enabled (rooms that load the anatomy model at start).</summary>
+        public void Configure(AnatomySelectionService s)
+        {
+            selection = s;
+        }
+
 #if UNITY_EDITOR
-        public void EditorSetup(AnatomySelectionService s) { selection = s; }
+        public void EditorSetup(AnatomySelectionService s) => Configure(s);
 #endif
     }
 }

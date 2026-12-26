@@ -12,7 +12,7 @@ namespace PelVR.Anatomy.Explorer
     /// superior +Y, anterior -Z, patient left +X (of the display root).
     /// </summary>
     [DisallowMultipleComponent]
-    public class AnatomyOrbitCamera : MonoBehaviour
+    public class AnatomyOrbitCamera : MonoBehaviour, IAnatomyViewRig
     {
         [SerializeField] private Camera viewCamera;
         [SerializeField] private Transform displayRoot;
@@ -53,6 +53,15 @@ namespace PelVR.Anatomy.Explorer
             if (toCamera.sqrMagnitude < 1e-8f) return;
             orientation = Quaternion.LookRotation(-toCamera.normalized, up);
             Apply();
+        }
+
+        public object CaptureView() => CaptureState();
+        public void RestoreView(object view) => RestoreState((OrbitState)view);
+
+        public void FocusOn(Bounds structure, Vector3 toViewer, Vector3 up)
+        {
+            LookFrom(toViewer, up);
+            Focus(structure, 1.45f);
         }
 
         /// <summary>Centres on bounds with an explicit radius margin (Focus uses 1.6).</summary>

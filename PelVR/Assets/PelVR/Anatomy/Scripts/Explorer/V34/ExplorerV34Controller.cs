@@ -55,12 +55,22 @@ namespace PelVR.Anatomy.Explorer
         public bool AllLandmarksShown { get; private set; }
         public bool Initialized { get; private set; }
 
+        /// <summary>What Focus, the view buttons and Reset act on: the desktop orbit camera unless a rig is set (VR turns the model instead).</summary>
+        public IAnatomyViewRig ViewRig
+        {
+            get => viewRig ?? explorer.Orbit;
+            set { viewRig = value; focus.Rig = value; }
+        }
+
+        private IAnatomyViewRig viewRig;
+        private bool defaultViewApplied;
+
         private readonly Dictionary<string, List<string>> conceptStructureCache = new Dictionary<string, List<string>>();
 
         private void Start()
         {
             Initialize();
-            ApplyDefaultView();
+            if (!defaultViewApplied) ApplyDefaultView();
         }
 
         private void OnDestroy() { ExplorerLanguage.Changed -= OnLanguage; }
@@ -104,6 +114,7 @@ namespace PelVR.Anatomy.Explorer
         public void ApplyDefaultView()
         {
             Initialize();
+            defaultViewApplied = true;
             pelvimetry.Exit();
             multi.Clear();
             explorer.Selection.ClearHover();
@@ -114,8 +125,8 @@ namespace PelVR.Anatomy.Explorer
             AllLandmarksShown = false;
             explorer.Measurements.HideAll();
             ApplyPreset(Config.defaultPreset, false);
-            explorer.Orbit.ResetView();
-            explorer.Orbit.SetView(ParseView(Config.defaultCamera), false);
+            ViewRig.ResetView();
+            ViewRig.SetView(ParseView(Config.defaultCamera), false);
             Category = null;
             ModeChanged?.Invoke(Mode);
             CategoryChanged?.Invoke(Category);
@@ -306,8 +317,8 @@ namespace PelVR.Anatomy.Explorer
         public void Redo() => viewState.Redo();
         public bool Focus() => focus.Focus();
         public void BackCamera() => focus.Back();
-        public void ResetCamera() { explorer.Orbit.ResetView(); }
-        public void SetCameraView(AnatomicalView v) => explorer.Orbit.SetView(v);
+        public void ResetCamera() { ViewRig.ResetView(); }
+        public void SetCameraView(AnatomicalView v) => ViewRig.SetView(v);
         public void ResetAll() => ApplyDefaultView();
 
         // ------------------------------------------------------------------ pelvimetry
@@ -317,7 +328,7 @@ namespace PelVR.Anatomy.Explorer
         public void ApplyMeasurementView()
         {
             var root = explorer.Measurements.AnatomyRoot != null ? explorer.Measurements.AnatomyRoot : transform;
-            explorer.Orbit.SetView(pelvimetry.SuggestedView(root));
+            ViewRig.SetView(pelvimetry.SuggestedView(root));
         }
 
         /// <summary>Atlas option: all landmarks (small neutral dots).</summary>
@@ -404,12 +415,14 @@ namespace PelVR.Anatomy.Explorer
             return list;
         }
 
-#if UNITY_EDITOR
-        public void EditorSetup(BoneAnatomyExplorer e, AnatomyEducationCatalog edu, AnatomyViewStateService v, AnatomyMultiSelection m, AnatomyFocusService f,
-            AnatomyLabelService l, PelvimetryTool p, Material marker)
+/// <summary>Wires the service at runtime, before the object is first enabled (rooms that load the anatomy model at start).</summary>
+        public void Configure(BoneAnatomyExplorer e, AnatomyEducationCatalog edu, AnatomyViewStateService v, AnatomyMultiSelection m, AnatomyFocusService f, AnatomyLabelService l, PelvimetryTool p, Material marker)
         {
             explorer = e; education = edu; viewState = v; multi = m; focus = f; labels = l; pelvimetry = p; markerMaterial = marker;
         }
+
+#if UNITY_EDITOR
+        public void EditorSetup(BoneAnatomyExplorer e, AnatomyEducationCatalog edu, AnatomyViewStateService v, AnatomyMultiSelection m, AnatomyFocusService f, AnatomyLabelService l, PelvimetryTool p, Material marker) => Configure(e, edu, v, m, f, l, p, marker);
 #endif
     }
 }

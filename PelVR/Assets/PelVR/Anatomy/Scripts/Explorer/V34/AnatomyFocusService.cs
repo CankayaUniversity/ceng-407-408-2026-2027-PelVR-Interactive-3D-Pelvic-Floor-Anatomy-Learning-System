@@ -7,8 +7,8 @@ namespace PelVR.Anatomy.Explorer
     /// <summary>
     /// Explicit Focus (never automatic on selection): picks the view direction from which most of the selection is visible,
     /// frames it in the free viewport, and if the selection is still mostly covered makes the covering meshes temporarily
-    /// transparent and non-pickable. "Previous camera" restores the view before focusing. Desktop camera only; an XR rig can use
-    /// BestDirection/Occluders without moving the user.
+    /// transparent and non-pickable. "Previous camera" restores the view before focusing. With a <see cref="Rig"/> (VR) the model is
+    /// turned towards the user instead of moving the camera.
     /// </summary>
     [DisallowMultipleComponent]
     public class AnatomyFocusService : MonoBehaviour
@@ -27,7 +27,11 @@ namespace PelVR.Anatomy.Explorer
         public FocusResult Last { get; private set; }
         public bool CanGoBack => history.Count > 0;
 
-        private readonly List<AnatomyOrbitCamera.OrbitState> history = new List<AnatomyOrbitCamera.OrbitState>();
+        private readonly List<object> history = new List<object>();
+        private IAnatomyViewRig ActiveRig => Rig ?? orbit;
+
+        /// <summary>Replaces the desktop orbit camera when set.</summary>
+        public IAnatomyViewRig Rig { get; set; }
         private readonly List<Vector3> pts = new List<Vector3>();
         private readonly List<Vector3> extentPts = new List<Vector3>();   // denser set for on-screen size
         private readonly List<(RegionMeshBinding b, bool col)> saved = new List<(RegionMeshBinding, bool)>();
@@ -151,16 +155,18 @@ namespace PelVR.Anatomy.Explorer
         public bool Focus()
         {
             if (multi.Items.Count == 0 || !multi.TryGetBounds(out var bounds)) return false;
-            history.Add(orbit.CaptureState());
+            history.Add(ActiveRig.CaptureView());
             if (history.Count > 10) history.RemoveAt(0);
             viewState.ClearFocusOccluders();
             var occ = new HashSet<string>(StringComparer.Ordinal);
             var r = Evaluate(occ);
             var up = Mathf.Abs(Vector3.Dot(r.Direction, Root.up)) > 0.9f ? -Root.forward : Root.up;
-            orbit.LookFrom(r.Direction, up);
-            orbit.Focus(bounds, 1.45f);
-            FitToFraction(targetScreenFraction);
-            r.ScreenFraction = ProjectedFraction();
+            ActiveRig.FocusOn(bounds, r.Direction, up);
+            if (Rig == null)
+            {
+                FitToFraction(targetScreenFraction);
+                r.ScreenFraction = ProjectedFraction();
+            }
             if (r.VisibleFraction < occlusionThreshold && occ.Count > 0) viewState.SetFocusOccluders(occ);
             Last = r;
             Changed?.Invoke();
@@ -198,20 +204,25 @@ namespace PelVR.Anatomy.Explorer
             }
         }
 
+        public void ClearHistory() => history.Clear();
+
         public void Back()
         {
             viewState.ClearFocusOccluders();
             if (history.Count == 0) return;
-            orbit.RestoreState(history[history.Count - 1]);
+            ActiveRig.RestoreView(history[history.Count - 1]);
             history.RemoveAt(history.Count - 1);
             Changed?.Invoke();
         }
 
-#if UNITY_EDITOR
-        public void EditorSetup(AnatomySelectionService s, AnatomyMultiSelection m, AnatomyViewStateService v, AnatomyOrbitCamera o, Transform root)
+/// <summary>Wires the service at runtime, before the object is first enabled (rooms that load the anatomy model at start).</summary>
+        public void Configure(AnatomySelectionService s, AnatomyMultiSelection m, AnatomyViewStateService v, AnatomyOrbitCamera o, Transform root)
         {
             selection = s; multi = m; viewState = v; orbit = o; displayRoot = root;
         }
+
+#if UNITY_EDITOR
+        public void EditorSetup(AnatomySelectionService s, AnatomyMultiSelection m, AnatomyViewStateService v, AnatomyOrbitCamera o, Transform root) => Configure(s, m, v, o, root);
 #endif
     }
 }

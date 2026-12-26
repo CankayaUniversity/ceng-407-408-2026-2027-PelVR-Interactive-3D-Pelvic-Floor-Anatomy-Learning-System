@@ -43,11 +43,14 @@ namespace PelVR.Anatomy.Explorer
             orbit.ResetView();
         }
 
-#if UNITY_EDITOR
-        public void EditorSetup(AnatomySelectionService s, AnatomyVisibilityController v, AnatomyMeasurementSystem m, AnatomyOrbitCamera o)
+/// <summary>Wires the service at runtime, before the object is first enabled (rooms that load the anatomy model at start).</summary>
+        public void Configure(AnatomySelectionService s, AnatomyVisibilityController v, AnatomyMeasurementSystem m, AnatomyOrbitCamera o)
         {
             selection = s; visibility = v; measurements = m; orbit = o;
         }
+
+#if UNITY_EDITOR
+        public void EditorSetup(AnatomySelectionService s, AnatomyVisibilityController v, AnatomyMeasurementSystem m, AnatomyOrbitCamera o) => Configure(s, v, m, o);
 #endif
     }
 }
