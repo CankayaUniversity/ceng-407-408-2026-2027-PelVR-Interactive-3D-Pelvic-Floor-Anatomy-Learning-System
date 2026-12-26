@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7274d723267861d40be1abe1dbf39398, type: 3}
+  m_Name: AtlasSettings
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.Atlas.AtlasSettings
+  bookOpenSeconds: 1.4
+  bookCloseSeconds: 1.1
+  bookMotion:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  bookHoverGlow: {r: 0.2, g: 0.15, b: 0.34, a: 1}
+  hoverFadeSpeed: 6
+  promptSeconds: 1.5
+  pointDistance: 5
+  roomBrightness: 0.6
+  dimSeconds: 0.7
+  inspectionDistance: 0.89
+  inspectionHeight: -0.16
+  minHeightAboveTable: 0.42
+  modelMoveSeconds: 0.8
+  userDistance: {x: 0.75, y: 1.35}
+  eyeHeight: {x: 1.15, y: 1.85}
+  switchDelay: 0.06
+  releaseDelay: 0.12
+  selectHapticStrength: 0.25
+  selectHapticSeconds: 0.05
+  labelInterval: 0.15
+  labelReach: 1.15
+  labelScale: 0.85
+  valueInFront: 0.3
+  leaderWidth: 0.0016
+  anchorDotSize: 0.008
