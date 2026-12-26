@@ -54,6 +54,7 @@ namespace PelVR.Lobby
                 var bar = GameObject.Find("RoomNavBar");
                 if (bar != null) navBar = bar.transform;
             }
+            if (navBar != null && navBar.TryGetComponent<HideWhileTyping>(out var hide)) hide.enabled = false;
         }
 
         IEnumerator Start()
