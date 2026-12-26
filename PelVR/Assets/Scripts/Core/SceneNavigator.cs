@@ -43,7 +43,7 @@ namespace PelVR
                 UIAudio.Play(UISound.Error);
                 return;
             }
-            if (room != Room.Lobby) GameState.Instance.SetMode(ModeFor(room));
+            if (room != Room.Lobby && room != Room.MainMenu) GameState.Instance.SetMode(ModeFor(room));
             SceneLoader.Load(scene);
         }
     }
