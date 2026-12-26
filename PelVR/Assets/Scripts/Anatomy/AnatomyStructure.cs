@@ -64,12 +64,25 @@ namespace PelVR.Anatomy
         void OnEnable() => AnatomySelection.Register(this);
         void OnDisable() => AnatomySelection.Unregister(this);
 
-        public void OnPointerEnter(PointerEventData eventData) => AnatomySelection.Instance?.SetHovered(Id, true);
-        public void OnPointerExit(PointerEventData eventData) => AnatomySelection.Instance?.SetHovered(Id, false);
+        /// <summary>
+        /// False when something else already handles pointing and clicking. Reacting to Unity's pointer events as well
+        /// would count one trigger press twice and undo the selection.
+        /// </summary>
+        protected virtual bool UsesPointerEvents => true;
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            if (UsesPointerEvents) AnatomySelection.Instance?.SetHovered(Id, true);
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            if (UsesPointerEvents) AnatomySelection.Instance?.SetHovered(Id, false);
+        }
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (eventData.button != PointerEventData.InputButton.Left) return;
+            if (!UsesPointerEvents || eventData.button != PointerEventData.InputButton.Left) return;
             AnatomySelection.Instance?.Click(Id);
         }
 
