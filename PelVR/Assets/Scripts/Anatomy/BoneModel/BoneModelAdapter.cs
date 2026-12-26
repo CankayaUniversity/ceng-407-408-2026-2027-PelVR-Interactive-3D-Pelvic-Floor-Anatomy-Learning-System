@@ -114,6 +114,17 @@ namespace PelVR.Anatomy
             }
         }
 
+        // The atlas switches the adapter off while it uses the model; coming back, everything is drawn again.
+        void OnEnable() => allDirty = true;
+
+        void OnDisable()
+        {
+            pointings.Clear();
+            leading = null;
+            if (hovered != null && AnatomySelection.Instance != null) AnatomySelection.Instance.SetHovered(hovered.Id, false);
+            hovered = null;
+        }
+
         void AddStructure(string id, string layer, List<ConceptEntry> entries, List<RegionMeshBinding> movable)
         {
             var go = new GameObject("Region_" + id);
