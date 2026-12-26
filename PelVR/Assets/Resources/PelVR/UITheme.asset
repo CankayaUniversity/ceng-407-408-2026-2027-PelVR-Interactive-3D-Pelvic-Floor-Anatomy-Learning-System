@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67c5a6f613432bb46a18a3dde13a004d, type: 3}
+  m_Name: UITheme
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.UI.UITheme
+  navy: {r: 0.1412, g: 0.1176, b: 0.2118, a: 1}
+  navyStrong: {r: 0.2118, g: 0.1804, b: 0.3098, a: 1}
+  panelBackground: {r: 0.1412, g: 0.1176, b: 0.2118, a: 0.94}
+  panelBackgroundStrong: {r: 0.1686, g: 0.1412, b: 0.2510, a: 0.97}
+  teal: {r: 0.5451, g: 0.4353, b: 0.8392, a: 1}
+  tealHover: {r: 0.6275, g: 0.5412, b: 0.8784, a: 1}
+  tealPressed: {r: 0.4471, g: 0.3490, b: 0.7529, a: 1}
+  softCyan: {r: 0.7804, g: 0.7216, b: 0.9412, a: 1}
+  offWhite: {r: 0.9529, g: 0.9412, b: 0.9804, a: 1}
+  lightGray: {r: 0.8627, g: 0.8353, b: 0.9333, a: 1}
+  mutedText: {r: 0.6627, g: 0.6235, b: 0.7686, a: 1}
+  disabled: {r: 0.3686, g: 0.3373, b: 0.4588, a: 1}
+  divider: {r: 1, g: 1, b: 1, a: 0.12}
+  success: {r: 0.29803923, g: 0.6862745, b: 0.47843137, a: 1}
+  error: {r: 0.8784314, g: 0.41960785, b: 0.41960785, a: 1}
+  font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  displaySize: 72
+  titleSize: 52
+  headingSize: 38
+  bodySize: 30
+  captionSize: 24
+  buttonSize: 30
+  panelSprite: {fileID: 21300000, guid: 568a4c6084b6bb0498e729451e98800f, type: 3}
+  controlSprite: {fileID: 21300000, guid: 951a6c9317f973246b7d917a4ca9b26c, type: 3}
+  smallSprite: {fileID: 21300000, guid: 73e69b1408ae7994c90fbf71cdbd9c34, type: 3}
+  pillSprite: {fileID: 21300000, guid: 604776f62973f9540a0d6360841f3099, type: 3}
+  barSprite: {fileID: 21300000, guid: 21c523621893d43429c8ccbd71167750, type: 3}
+  circleSprite: {fileID: 21300000, guid: 73eaec9f87047464bb5378ce484cd2cc, type: 3}
+  outlineSprite: {fileID: 21300000, guid: 5edf4d8333000034387815a528d60ebf, type: 3}
+  panelFadeDuration: 0.18
+  panelScaleFrom: 0.96
+  hoverScale: 1.03
+  pressScale: 0.97
+  selectableScaleDuration: 0.08
+  colorFadeDuration: 0.08
+  worldCanvasScale: 0.001
+  panelPadding: 32
+  spacing: 16
+  controlHeight: 72
+  headerHeight: 88

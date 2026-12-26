@@ -10,6 +10,7 @@ namespace PelVR.Core
     {
         public static float FadeSeconds = 0.4f;
         public static bool IsLoading { get; private set; }
+        public static string PreviousScene { get; private set; }
 
         public static void LoadMode(LearningMode mode) => Load(SceneNames.ForMode(mode));
 
@@ -25,6 +26,7 @@ namespace PelVR.Core
                 return;
             }
 
+            PreviousScene = SceneManager.GetActiveScene().name;
             GameState.Instance.StartCoroutine(LoadRoutine(sceneName));
         }
 
@@ -44,6 +46,10 @@ namespace PelVR.Core
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => IsLoading = false;
+        static void ResetStatics()
+        {
+            IsLoading = false;
+            PreviousScene = null;
+        }
     }
 }

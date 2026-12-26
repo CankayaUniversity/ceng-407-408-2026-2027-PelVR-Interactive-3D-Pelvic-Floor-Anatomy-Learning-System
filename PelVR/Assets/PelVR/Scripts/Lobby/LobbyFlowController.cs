@@ -1,9 +1,11 @@
 using System.Collections;
+using System.Linq;
 using PelVR.Core;
 using PelVR.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 
 namespace PelVR.Lobby
 {
@@ -12,7 +14,8 @@ namespace PelVR.Lobby
         [Header("Scene references")]
         [SerializeField] ReceptionistAvatar receptionist;
         [SerializeField] GameObject namePanel;
-        [SerializeField] VirtualKeyboard keyboard;
+        [Tooltip("Name field; selecting it opens the scene's VirtualKeyboard, whose Done key submits the name.")]
+        [SerializeField] TMP_InputField nameField;
         [SerializeField] GameObject menuPanel;
         [SerializeField] TMP_Text menuTitle;
         [SerializeField] Button testButton;
@@ -33,6 +36,10 @@ namespace PelVR.Lobby
 
         [SerializeField] float startDelaySeconds = 1f;
 
+        [SerializeField] Transform navBar;
+        [SerializeField] float navBarNameY = 60f;
+        [SerializeField] float navBarMenuY = -385f;
+
         bool busy;
 
         void Awake()
@@ -41,7 +48,13 @@ namespace PelVR.Lobby
             learnAnatomyButton.onClick.AddListener(() => Choose(LearningMode.LearnAnatomy));
             caseSimulationButton.onClick.AddListener(() => Choose(LearningMode.CaseSimulation));
             changeNameButton.onClick.AddListener(OnChangeName);
-            keyboard.onSubmit.AddListener(OnNameSubmitted);
+            nameField.onSubmit.AddListener(OnNameSubmitted);
+            if (navBar == null)
+            {
+                var bar = GameObject.Find("RoomNavBar");
+                if (bar != null) navBar = bar.transform;
+            }
+            if (navBar != null && navBar.TryGetComponent<HideWhileTyping>(out var hide)) hide.enabled = false;
         }
 
         IEnumerator Start()
@@ -49,7 +62,13 @@ namespace PelVR.Lobby
             busy = true;
             namePanel.SetActive(false);
             menuPanel.SetActive(false);
+            bool showGuide = string.IsNullOrEmpty(SceneLoader.PreviousScene) || SceneLoader.PreviousScene == SceneNames.MainMenu;
+            var guide = FindAnyObjectByType<OnboardingGuide>(FindObjectsInactive.Include);
+            if (guide != null) guide.gameObject.SetActive(false);
             yield return new WaitForSeconds(startDelaySeconds);
+
+            if (guide != null && showGuide)
+                yield return RunGuide(guide);
 
             if (GameState.Instance.HasName)
             {
@@ -68,9 +87,11 @@ namespace PelVR.Lobby
         IEnumerator AskName()
         {
             menuPanel.SetActive(false);
-            keyboard.Clear();
+            nameField.text = string.Empty;
             yield return receptionist.Say(Format(askNameLine));
             namePanel.SetActive(true);
+            PlaceNavBar(navBarNameY);
+            OpenKeyboard();
         }
 
         void OnChangeName()
@@ -90,10 +111,11 @@ namespace PelVR.Lobby
             if (string.IsNullOrWhiteSpace(typedName))
             {
                 yield return receptionist.Say(Format(emptyNameLine));
+                OpenKeyboard();
                 yield break;
             }
 
-            GameState.Instance.SetPlayerName(typedName);
+            GameState.Instance.SetPlayerName(typedName.Trim());
             namePanel.SetActive(false);
             yield return receptionist.Say(Format(niceToMeetYouLine));
             ShowMenu();
@@ -120,11 +142,56 @@ namespace PelVR.Lobby
             SceneLoader.LoadMode(mode);
         }
 
+        void OpenKeyboard()
+        {
+            var binder = nameField.GetComponent<KeyboardInputBinder>();
+            if (binder != null) binder.OpenKeyboard();
+        }
+
         void ShowMenu()
         {
             menuTitle.text = Format(menuTitleText);
             SetMenuInteractable(true);
             menuPanel.SetActive(true);
+            PlaceNavBar(navBarMenuY);
+        }
+
+        IEnumerator RunGuide(OnboardingGuide guide)
+        {
+            var head = Camera.main != null ? Camera.main.transform : null;
+            if (head == null)
+            {
+                guide.gameObject.SetActive(true);
+                yield break;
+            }
+
+            var panel = guide.GetComponent<UIPanel>();
+            var close = guide.transform.Find("Header/CloseButton");
+            var movers = FindObjectsByType<LocomotionProvider>(FindObjectsSortMode.None).Where(m => m.enabled).ToArray();
+            foreach (var mover in movers) mover.enabled = false;
+            if (close != null) close.gameObject.SetActive(false);
+            if (navBar != null) navBar.gameObject.SetActive(false);
+
+            Vector3 forward = Vector3.ProjectOnPlane(head.forward, Vector3.up);
+            if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
+            forward.Normalize();
+            panel.Open();
+            guide.transform.SetPositionAndRotation(head.position + forward * 1.3f + Vector3.down * 0.1f,
+                Quaternion.LookRotation(forward, Vector3.up));
+            guide.Restart();
+
+            while (panel.IsOpen) yield return null;
+
+            foreach (var mover in movers) if (mover != null) mover.enabled = true;
+            if (close != null) close.gameObject.SetActive(true);
+            if (navBar != null) navBar.gameObject.SetActive(true);
+        }
+
+        void PlaceNavBar(float y)
+        {
+            if (navBar == null) return;
+            var panel = namePanel.transform;
+            navBar.SetPositionAndRotation(panel.TransformPoint(new Vector3(0f, y, -20f)), panel.rotation);
         }
 
         void SetMenuInteractable(bool interactable)

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: ischium
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: ischium
+  layer: bones
+  displayName:
+    tr: "\u0130skium"
+    en: Ischium
+    pt: "\xCDsquio"
+  latinName: Os ischii
+  location:
+    tr: "Kal\xE7a kemi\u011Finin asetabulumun alt\u0131nda kalan alt-arka b\xF6l\xFCm\xFCd\xFCr. Spina iskiadika ve tuber iskiadikumu i\xE7erir."
+    en: The lower, back part of the hip bone, below the acetabulum. It includes the ischial spine and the ischial tuberosity.
+    pt: "A parte inferior e posterior do osso do quadril, abaixo do acet\xE1bulo. Inclui a espinha isqui\xE1tica e a tuberosidade isqui\xE1tica."
+  function:
+    tr: "Otururken v\xFCcut a\u011F\u0131rl\u0131\u011F\u0131n\u0131 ta\u015F\u0131r (tuber iskiadikum). Spina iskiadika, sakrospin\xF6z ba\u011Fa ve koksigeus kas\u0131na tutunma yeri sa\u011Flar."
+    en: Bears body weight when sitting (ischial tuberosity). The ischial spine anchors the sacrospinous ligament and the coccygeus muscle.
+    pt: "Suporta o peso corporal na posi\xE7\xE3o sentada (tuberosidade isqui\xE1tica). A espinha isqui\xE1tica ancora o ligamento sacroespinal e o m\xFAsculo cocc\xEDgeo."
+  clinicalRelevance:
+    tr: "Spina iskiadikalar do\u011Fum s\u0131ras\u0131nda fet\xFCs\xFCn ini\u015Fini (station) de\u011Ferlendirmede referans al\u0131n\u0131r; pudendal sinir hemen arkalar\u0131ndan ge\xE7er (pudendal blok b\xF6lgesi)."
+    en: The ischial spines are the reference for fetal station during labour, and the pudendal nerve passes just behind them (site of a pudendal block).
+    pt: "As espinhas isqui\xE1ticas s\xE3o a refer\xEAncia para a altura da apresenta\xE7\xE3o fetal no trabalho de parto, e o nervo pudendo passa logo atr\xE1s delas (local do bloqueio pudendo)."
+  status: 0
+  source: Starter draft written during UI development. Check against the ESEP course material, then set Status to Reviewed.

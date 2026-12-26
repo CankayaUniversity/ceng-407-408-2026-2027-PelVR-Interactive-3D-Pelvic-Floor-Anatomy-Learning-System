@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: l5
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: l5
+  layer: bones
+  displayName:
+    tr: 5. bel omuru
+    en: Fifth lumbar vertebra
+    pt: "Quinta v\xE9rtebra lombar"
+  latinName: Vertebra lumbalis V
+  location:
+    tr: "En alttaki bel omuru olan L5, L4 ile sakrumun ilk segmenti (S1) aras\u0131nda yer al\u0131r."
+    en: L5 is the lowest lumbar vertebra. It lies between L4 and the first segment of the sacrum (S1).
+    pt: "L5 \xE9 a \xFAltima v\xE9rtebra lombar. Situa-se entre L4 e o primeiro segmento do sacro (S1)."
+  function:
+    tr: "L5, lumbosakral eklemde g\xF6vdenin y\xFCk\xFCn\xFC sakruma, oradan da pelvise aktar\u0131r."
+    en: At the lumbosacral joint, L5 transfers the weight of the trunk to the sacrum and through it to the pelvis.
+    pt: "Na articula\xE7\xE3o lombossacral, L5 transmite o peso do tronco ao sacro e, atrav\xE9s deste, \xE0 pelve."
+  clinicalRelevance:
+    tr: "L5\u2019in hemen alt\u0131nda, S1\u2019in \xF6ne \xE7\u0131k\u0131nt\u0131 yapan \xFCst kenar\u0131 sakral promontoriumu olu\u015Fturur. Bu nokta pelvis giri\u015Finin arka s\u0131n\u0131r\u0131n\u0131 belirler."
+    en: Just below L5, the projecting upper front edge of S1 forms the sacral promontory. It marks the back of the pelvic inlet.
+    pt: "Logo abaixo de L5, o bordo anterossuperior de S1 forma o promont\xF3rio sacral. Este ponto marca o limite posterior do estreito superior da pelve."
+  status: 0
+  source: ESEP I pp. 18-19 (promontory and joint), StatPearls NBK557616 and NBK519068

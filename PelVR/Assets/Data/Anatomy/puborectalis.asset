@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: puborectalis
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: puborectalis
+  layer: pelvic_floor
+  displayName:
+    tr: Puborektal kas
+    en: Puborectalis
+    pt: "M\xFAsculo puborretal"
+  latinName: M. puborectalis
+  location:
+    tr: "Levator aninin en i\xE7 k\u0131sm\u0131d\u0131r: sa\u011F ve sol pubis kemiklerinden ba\u015Flay\u0131p anorektal bile\u015Fkenin arkas\u0131n\u0131 dolanan U bi\xE7imli bir ask\u0131d\u0131r."
+    en: 'The innermost part of the levator ani: a U-shaped sling from the left and right pubic bones around the back of the anorectal junction.'
+    pt: "A parte mais interna do levantador do \xE2nus: uma al\xE7a em forma de U que parte dos ossos p\xFAbicos direito e esquerdo e contorna a parte posterior da jun\xE7\xE3o anorretal."
+  function:
+    tr: "Anorektal bile\u015Fkeyi \xF6ne \xE7ekerek gaita kontinans\u0131nda temel olan anorektal a\xE7\u0131y\u0131 olu\u015Fturur. Defekasyon s\u0131ras\u0131nda gev\u015Fer."
+    en: Pulls the anorectal junction forward to form the anorectal angle, which is key for faecal continence. It relaxes during defecation.
+    pt: "Puxa a jun\xE7\xE3o anorretal para a frente, formando o \xE2ngulo anorretal, essencial para a contin\xEAncia fecal. Relaxa durante a defeca\xE7\xE3o."
+  clinicalRelevance:
+    tr: "Zay\u0131fl\u0131\u011F\u0131 veya yaralanmas\u0131 gaita inkontinans\u0131na katk\u0131da bulunur; gev\u015Feyememesi (dissinerjik defekasyon) obstr\xFCktif defekasyona neden olur."
+    en: Weakness or injury contributes to faecal incontinence; failure to relax (dyssynergic defecation) causes obstructed defecation.
+    pt: "A fraqueza ou les\xE3o contribui para a incontin\xEAncia fecal; a incapacidade de relaxar (defeca\xE7\xE3o dissin\xE9rgica) causa defeca\xE7\xE3o obstru\xEDda."
+  status: 0
+  source: Starter draft written during UI development. Check against the ESEP course material, then set Status to Reviewed.

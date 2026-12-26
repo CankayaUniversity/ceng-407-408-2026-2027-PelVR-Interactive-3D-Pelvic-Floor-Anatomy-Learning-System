@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: femur
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: femur
+  layer: bones
+  displayName:
+    tr: "Uyluk kemi\u011Fi (proksimal)"
+    en: Femur (proximal part)
+    pt: "F\xE9mur (parte proximal)"
+  latinName: Femur
+  location:
+    tr: "Femurun \xFCst ucundaki yuvarlak ba\u015F, kal\xE7a kemi\u011Finin asetabulum denen yuvas\u0131na oturur."
+    en: The rounded head at the upper end of the femur fits into the acetabulum, a socket in the hip bone.
+    pt: "A cabe\xE7a arredondada do f\xE9mur encaixa no acet\xE1bulo, uma cavidade do osso do quadril."
+  function:
+    tr: "Kal\xE7a ekleminde v\xFCcut a\u011F\u0131rl\u0131\u011F\u0131n\u0131 pelvisten uylu\u011Fa aktar\u0131r ve uylu\u011Fun farkl\u0131 y\xF6nlerde hareket etmesini sa\u011Flar."
+    en: At the hip, the femur transfers weight from the pelvis to the thigh and allows the thigh to move in several directions.
+    pt: "No quadril, o f\xE9mur transmite o peso da pelve \xE0 coxa e permite que a coxa se mova em v\xE1rias dire\xE7\xF5es."
+  clinicalRelevance:
+    tr: "Do\u011Fum pozisyonlar\u0131n\u0131 incelerken uylu\u011Fun orta hattan uzakla\u015Fmas\u0131na (abd\xFCksiyon) ve tekrar yakla\u015Fmas\u0131na (add\xFCksiyon) dikkat edin."
+    en: When comparing labour positions, notice how the thigh moves away from the midline (abduction) or towards it (adduction).
+    pt: "Ao comparar posi\xE7\xF5es durante o trabalho de parto, observe como a coxa se afasta da linha m\xE9dia (abdu\xE7\xE3o) ou se aproxima dela (adu\xE7\xE3o)."
+  status: 0
+  source: ESEP IV p. 30 (movement), OpenStax A&P 9.6 (hip joint)

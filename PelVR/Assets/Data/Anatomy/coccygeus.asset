@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e265b4cb8dff2d249bbb2a859da31b9e, type: 3}
+  m_Name: coccygeus
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.AnatomyStructureInfo
+  id: coccygeus
+  layer: pelvic_floor
+  displayName:
+    tr: "Koksigeus kas\u0131"
+    en: Coccygeus
+    pt: "M\xFAsculo cocc\xEDgeo"
+  latinName: M. coccygeus (M. ischiococcygeus)
+  location:
+    tr: "Levator aninin hemen arkas\u0131nda yer alan \xFC\xE7gen bi\xE7imli kast\u0131r; spina iskiadikadan alt sakrum ve koksiksin yan kenar\u0131na uzan\u0131r. Sakrospin\xF6z ba\u011F\u0131n \xFCzerinde bulunur."
+    en: Triangular muscle just behind the levator ani, from the ischial spine to the side of the lower sacrum and coccyx. It lies on the sacrospinous ligament.
+    pt: "M\xFAsculo triangular logo atr\xE1s do levantador do \xE2nus, da espinha isqui\xE1tica \xE0 margem lateral da parte inferior do sacro e do c\xF3ccix. Repousa sobre o ligamento sacroespinal."
+  function:
+    tr: "Pelvik taban\u0131n arka k\u0131sm\u0131n\u0131 tamamlar ve koksiksi destekleyerek \xF6ne do\u011Fru \xE7eker."
+    en: Completes the back of the pelvic floor and supports the coccyx, pulling it forward.
+    pt: "Completa a parte posterior do assoalho p\xE9lvico e sustenta o c\xF3ccix, puxando-o para a frente."
+  clinicalRelevance:
+    tr: "Sakrospin\xF6z ba\u011F ile birlikte, vajinal kubbe prolapsusu i\xE7in yap\u0131lan sakrospin\xF6z fiksasyon ameliyat\u0131n\u0131n uygulama yeridir."
+    en: Together with the sacrospinous ligament it is the site of sacrospinous fixation, an operation for vaginal vault prolapse.
+    pt: "Juntamente com o ligamento sacroespinal, \xE9 o local da fixa\xE7\xE3o sacroespinal, uma cirurgia para o prolapso da c\xFApula vaginal."
+  status: 0
+  source: Starter draft written during UI development. Check against the ESEP course material, then set Status to Reviewed.
