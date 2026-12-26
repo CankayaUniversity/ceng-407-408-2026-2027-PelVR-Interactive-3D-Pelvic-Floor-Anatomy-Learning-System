@@ -70,3 +70,8 @@ Desktop.ini
 .env.*
 !.env.example
 UpgradeLog*.htm
+
+# AI assistant (local env and downloaded speech models)
+/ai-entegration/.venv/
+/ai-entegration/models/
+__pycache__/

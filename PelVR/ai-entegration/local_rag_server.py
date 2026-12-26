@@ -1,13 +1,26 @@
+"""PelVR yerel asistan: İngilizce JSON dataset + Ollama ile TR / EN / PT soru-cevap.
+
+    .venv\\Scripts\\python local_rag_server.py   ->  http://127.0.0.1:8000
+"""
+import ctypes
 import json
 import os
-from pathlib import Path
 import re
+import threading
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Literal
+
 import requests
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from fastapi.responses import FileResponse, Response
+from pydantic import BaseModel, Field
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+
+import local_speech
+from medical_glossary import english_terms_in, fold, terminology_for
 
 # --- AYARLAR ---
 DATA_DIR = Path(__file__).resolve().parent
@@ -15,22 +28,51 @@ JSON_FILES = [
     "pelvis_dataset.json",
     "pelvis_dataset2.json",
     "pelvis_dataset3.json",
-    "pelvis_dataset4.json"
+    "pelvis_dataset4.json",
 ]
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
+# "localhost" Windows'ta önce IPv6 dener ve her isteğe ~2 sn ekler; 127.0.0.1 kullanın.
+OLLAMA_BASE = os.getenv("PELVR_OLLAMA_URL", "http://127.0.0.1:11434")
 
-# Kullanılabilir Model Profilleri (İstediğin zaman tek satırla değiştirebilirsin)
 MODEL_PROFILES = {
-    "light": "qwen2.5:3b",    # 8 GB RAM / Unity VR ile aynı anda kullanım için ideal
-    "ultra_light": "qwen2.5:1.5b", # Çok düşük sistem yükü için
-    "heavy": "qwen2.5:7b"     # Güçlü laboratuvar PC'si ve detaylı analiz için
+    "multilingual": "gemma3:4b",   # TR/EN/PT demo
+    "light": "qwen2.5:3b",         # Yalnızca İngilizce için yeterli; Türkçesi güvenilir değil
+    "ultra_light": "qwen2.5:1.5b",
+    "heavy": "qwen2.5:7b",
 }
+DEFAULT_PROFILE = os.getenv("PELVR_PROFILE", "multilingual")
 
-DEFAULT_PROFILE = "light"  # Varsayılan olarak hafif Qwen 3B çalışır
+Language = Literal["tr", "en", "pt"]
+LANGUAGE_NAMES = {"tr": "Turkish", "en": "English", "pt": "Brazilian Portuguese"}
+NOT_COVERED = {
+    "tr": "Bu konu onaylı ders materyallerinde yer almıyor.",
+    "en": "This topic is not covered in the approved course materials.",
+    "pt": "Este tema não é abordado nos materiais aprovados do curso.",
+}
+SOURCE_LABELS = {
+    "muscles-of-the-pelvic-floor": "Kenhub – Muscles of the pelvic floor",
+    "library/anatomy/the-pelvis": "Kenhub – The pelvis",
+    "Physiopedia": "Physiopedia – Pelvic Floor Anatomy",
+    "Solace": "Solace – Pelvic floor muscles",
+}
+MIN_SIMILARITY = 0.05
+# İlaç/doz soruları modele bırakılmaz: asistan kişisel tedavi önermemeli.
+MEDICATION = re.compile(r"\b(drugs?|medications?|medicines?|remed(y|ies)|pills?|dos(e|es|age)|prescri\w+)\b", re.I)
+NUM_CTX = 3072
+# Ollama 4 GB'lık kartta modelin bir kısmını CPU'da bırakıyor (~9 token/sn). Tüm katmanları
+# GPU'ya zorlamak ~33 token/sn veriyor. Sığmayan makinede: PELVR_NUM_GPU=auto
+NUM_GPU = os.getenv("PELVR_NUM_GPU", "99")
 
-app = FastAPI(title="PelVR Offline JSON + Qwen RAG API")
 
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Ses modelleri, dil modeli belleği doldurmadan önce yerini alsın.
+    threading.Thread(target=local_speech.preload, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="PelVR Offline JSON + Ollama RAG API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -38,189 +80,328 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# --- JSON VERİLERİNİ BELLEĞE YÜKLE (ChromaDB'siz Hafif Yapı) ---
+# --- JSON VERİLERİNİ BELLEĞE YÜKLE (ChromaDB'siz hafif yapı) ---
 knowledge_base = []
 for file_name in JSON_FILES:
     file_path = DATA_DIR / file_name
-    if os.path.exists(file_path):
-        with open(file_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            knowledge_base.extend(data)
-            print(f"Yüklendi: {file_name} ({len(data)} parça)")
+    if file_path.exists():
+        knowledge_base.extend(json.loads(file_path.read_text(encoding="utf-8")))
     else:
         print(f"UYARI: {file_name} bulunamadı.")
-
 if not knowledge_base:
     raise RuntimeError("Hiçbir JSON veri dosyası yüklenemedi!")
 
-# TF-IDF Vektörleştiriciyi hazırla (RAM dostu, milisaniyelik arama)
-corpus = [item["content"] for item in knowledge_base]
-vectorizer = TfidfVectorizer(stop_words="english")
-tfidf_matrix = vectorizer.fit_transform(corpus)
+# Quiz reklamı, kaynakça ve menü paragrafları cevap içermez ama aramada öne çıkıyor.
+# JSON dosyaları değişmez; yalnızca bellekteki kopyadan bu paragraflar çıkarılır.
+BOILERPLATE = re.compile(
+    r"want to learn more|\bquiz|video tutorial|study units|Kenhub cut|prefer to learn|Reviewer:"
+    r"|\(\d{4}\)\. |^Functions Weight-bearing|^Clinical relations Pelvic|^Weight-bearing and ambulation$"
+    r"|^Blood supply and innervation of the pelvis Arterial|^Greater pelvis .* Pelvic diameters$|^Hip bone anatomy"
+    r"| - (Liene Znotina|Yousun Koh)$",
+    re.I,
+)
+
+
+def clean_chunk(item: dict) -> dict | None:
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", item["content"])]
+    text = "\n\n".join(p for p in paragraphs if p and not BOILERPLATE.search(p))
+    return {**item, "content": text} if len(text) >= 60 else None
+
+
+knowledge_base = [cleaned for item in knowledge_base if (cleaned := clean_chunk(item))]
+
+vectorizer = TfidfVectorizer(stop_words="english", sublinear_tf=True, ngram_range=(1, 2))
+tfidf_matrix = vectorizer.fit_transform(item["content"] for item in knowledge_base)
 
 
 class QuestionRequest(BaseModel):
-    question: str
-    top_k: int = 4
-    profile: str = DEFAULT_PROFILE  # İstek atarken "light" veya "heavy" seçilebilir
+    question: str = Field(max_length=1000)
+    top_k: int = Field(default=4, ge=1, le=6)
+    language: Language | None = None  # Verilmezse sorudan tahmin edilir
+    profile: str = DEFAULT_PROFILE
+
+
+class Evidence(BaseModel):
+    source: str
+    text: str
 
 
 class AnswerResponse(BaseModel):
     answer: str
     sources: list[str]
     model_used: str
+    language: Language
+    covered: bool
+    evidence: list[Evidence] = []
+
+
+answer_cache: dict[tuple, AnswerResponse] = {}
+
+
+def source_label(source: str) -> str:
+    return next((label for key, label in SOURCE_LABELS.items() if key in source), source)
+
+
+def detect_language(question: str) -> Language:
+    lowered = question.replace("I", "ı").replace("İ", "i").lower()
+    tokens = set(re.findall(r"\w+", lowered))
+    if re.search(r"[ğışİ]", lowered.replace("ı", "")) or tokens & {
+        "nedir", "nelerdir", "nasıl", "nasil", "hangi", "kaç", "kac", "nerede", "neden",
+        "için", "icin", "neresidir", "vardır", "vardir", "midir", "açıkla", "acikla", "anlat", "pelvik", "kasları", "kaslari",
+    }:
+        return "tr"
+    if re.search(r"[ãõáéíóúâêô]", lowered) or tokens & {
+        "que", "qual", "quais", "como", "onde", "quantos", "quantas", "são", "sao",
+        "músculos", "musculos", "assoalho", "pelve", "explique",
+    }:
+        return "pt"
+    return "en"
 
 
 def retrieve_from_json(query: str, top_k: int) -> list[dict]:
-    """ChromaDB olmadan doğrudan JSON parçaları arasından en alakalıları bulur."""
-    query_vec = vectorizer.transform([query])
-    similarities = cosine_similarity(query_vec, tfidf_matrix).flatten()
-    top_indices = similarities.argsort()[::-1][:top_k]
+    """En alakalı parçalar; dataset 1 ve 3'te tekrar eden metinler bir kez alınır."""
+    scores = cosine_similarity(vectorizer.transform([query]), tfidf_matrix).flatten()
+    chosen: list[int] = []
+    for index in scores.argsort()[::-1]:
+        if scores[index] <= MIN_SIMILARITY or len(chosen) == top_k:
+            break
+        if chosen and cosine_similarity(tfidf_matrix[index], tfidf_matrix[chosen]).max() > 0.8:
+            continue
+        chosen.append(int(index))
+    # Metindeki sıra korunur: tanım, alt türlerden ve ayrıntılardan önce okunur.
+    return [knowledge_base[i] for i in sorted(chosen)]
 
-    results = []
-    for idx in top_indices:
-        if similarities[idx] > 0.05:  # Tamamen alakasız parçaları ele
-            results.append(knowledge_base[idx])
-    return results
+
+def free_commit_gb() -> float:
+    """Windows'ta ayrılabilir bellek (RAM + sayfa dosyası); başka sistemde sınırsız sayılır."""
+    if os.name != "nt":
+        return float("inf")
+
+    class Status(ctypes.Structure):
+        _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+            (name, ctypes.c_ulonglong)
+            for name in ("phys", "phys_free", "commit", "commit_free", "virt", "virt_free", "ext")
+        ]
+
+    status = Status(length=ctypes.sizeof(Status))
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+    return status.commit_free / 1024**3
 
 
-def translate_query_for_retrieval(query: str, model: str) -> str:
+def release_model_if_memory_low(model: str) -> None:
+    """Ollama her yeni soruda önbellek biriktirir (12 GB'ı aştığı görüldü); azalınca modeli yeniler."""
+    if free_commit_gb() < 2:
+        print("Bellek azaldı, model yeniden yükleniyor (~15 sn).")
+        try:
+            requests.post(f"{OLLAMA_BASE}/api/generate", json={"model": model, "keep_alive": 0}, timeout=30)
+        except requests.RequestException as error:
+            print(f"UYARI: model boşaltılamadı: {error}")
+
+
+def ollama_chat(model: str, system: str, user: str, schema: dict | None = None, max_tokens: int = 400) -> str:
+    options = {"temperature": 0, "num_ctx": NUM_CTX, "num_predict": max_tokens}
+    if NUM_GPU != "auto":
+        options["num_gpu"] = int(NUM_GPU)
     payload = {
         "model": model,
         "stream": False,
-        "options": {"temperature": 0},
-        "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "Translate Turkish medical-anatomy questions into English for document search. "
-                    "Glossary: pelvik taban = pelvic floor; kas = muscle; kasları = muscles; "
-                    "rahim = uterus; mesane = bladder; vajina = vagina. "
-                    "Preserve anatomical meaning; do not answer the question. "
-                    "Return only the English translation."
-                )
-            },
-            {"role": "user", "content": query}
-        ]
+        "keep_alive": "30m",
+        "options": options,
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+    }
+    if schema:
+        payload["format"] = schema
+    try:
+        response = requests.post(f"{OLLAMA_BASE}/api/chat", json=payload, timeout=120)
+        if response.status_code == 500 and "repeat" in response.text:
+            options.update(temperature=0.3, repeat_penalty=1.15)
+            response = requests.post(f"{OLLAMA_BASE}/api/chat", json=payload, timeout=120)
+        response.raise_for_status()
+        return response.json()["message"]["content"].strip()
+    except requests.RequestException as error:
+        raise HTTPException(503, f"Ollama ({model}): {error}") from error
+    except (ValueError, KeyError) as error:
+        raise HTTPException(502, "Ollama: invalid response") from error
+
+
+def ollama_json(*args, **kwargs) -> dict:
+    try:
+        return json.loads(ollama_chat(*args, **kwargs))
+    except json.JSONDecodeError as error:  # num_predict sınırında kesilmiş cevap
+        raise HTTPException(502, "Ollama: incomplete response") from error
+
+
+def translate_query_for_retrieval(query: str, model: str, hints: list[str]) -> str:
+    system = (
+        "Translate the student's pelvic-anatomy question into English for document search. "
+        "Keep it a complete question with its question word (which, what, how, how many, why). "
+        "Do not answer it. Return only the English question."
+    )
+    if hints:
+        system += " It mentions these terms: " + ", ".join(hints) + "."
+    return ollama_chat(model, system, query, max_tokens=80)
+
+
+CHECK_SCHEMA = {
+    "type": "object",
+    "properties": {"supported": {"type": "boolean"}},
+    "required": ["supported"],
+}
+
+
+def tutor_system(context: str) -> str:
+    """Cevap ve kontrol çağrılarında aynı önek: Ollama bağlamı ikinci kez işlemez."""
+    return (
+        "You work for an anatomy course for nursing and midwifery students. "
+        "The approved course context below is your only source of facts. "
+        "Never add outside knowledge and never guess.\n\nContext:\n" + context
+    )
+
+
+def generate_answer(question: str, context: str, model: str) -> str | None:
+    """Bağlama dayalı İngilizce cevap; bağlamda cevap yoksa None."""
+    user = (
+        f"Question: {question}\n\n"
+        "If the context does not answer the question, or the question asks for a personal diagnosis, medication "
+        "or dose, reply with exactly NOT_COVERED. "
+        "Otherwise answer in 1-3 short, simple sentences, staying close to the wording "
+        "of the context. "
+        "State only what answers this exact question; leave out side topics. "
+        "Never present a fact about one subtype or example as the definition of the whole. "
+        "Do not mention the context. Plain text, no markdown."
+    )
+    # JSON şeması kullanılmaz: gemma3 bazı sorularda şemayla tekrar döngüsüne giriyor.
+    answer = ollama_chat(model, tutor_system(context), user, max_tokens=250)
+    return None if not answer or "NOT_COVERED" in answer.upper().replace(" ", "_") else answer
+
+
+def translate_answer(answer: str, language: Language, model: str) -> str:
+    name = LANGUAGE_NAMES[language]
+    system = (
+        f"You are a medical translator. Translate the anatomy text into natural, correct {name} for nursing students. "
+        "Keep every fact and number, add nothing, leave nothing out. Return only the translation."
+    )
+    terms = terminology_for(answer, language)
+    if terms:
+        system += f" Use these terms, inflected as needed: {terms}."
+    return ollama_chat(model, system, answer, max_tokens=400)
+
+
+def is_supported(answer: str, english_question: str, context: str, model: str) -> bool:
+    """İkinci kontrol: cevaptaki sayılar bağlamda olmalı ve model iddiaları onaylamalı."""
+    if set(re.findall(r"\d+", answer)) - set(re.findall(r"\d+", context + english_question)) - {
+        str(n) for n, word in enumerate(
+            "zero one two three four five six seven eight nine ten".split())
+        if re.search(rf"\b{word}\b", fold(context))
+    }:
+        return False
+    user = (
+        f"Question: {english_question}\nProposed answer: {answer}\n\n"
+        "Check this answer against the context. Set supported to false if it contradicts the context, "
+        "states a fact that is not in it, or does not address the question. Otherwise set supported to true."
+    )
+    return bool(ollama_json(model, tutor_system(context), user, CHECK_SCHEMA, 20).get("supported"))
+
+
+@app.get("/", include_in_schema=False)
+def demo_page():
+    return FileResponse(DATA_DIR / "presentation_demo.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/health")
+def health():
+    model = MODEL_PROFILES.get(DEFAULT_PROFILE, DEFAULT_PROFILE)
+    try:
+        tags = requests.get(f"{OLLAMA_BASE}/api/tags", timeout=3).json().get("models", [])
+        ready = any(tag["name"] == model for tag in tags)
+    except (requests.RequestException, ValueError):
+        ready = False
+    return {
+        "model": model,
+        "model_ready": ready,
+        "chunks": len(knowledge_base),
+        "stt": local_speech.stt_available(),
+        "tts": local_speech.tts_languages(),
     }
 
-    try:
-        res = requests.post(OLLAMA_URL, json=payload, timeout=60)
-        res.raise_for_status()
-    except requests.RequestException as e:
-        raise HTTPException(
-            status_code=503,
-            detail=f"Ollama servisine bağlanılamadı ({model}). Hata: {e}"
-        )
 
-    try:
-        response_data = res.json()
-    except ValueError as e:
-        raise HTTPException(status_code=502, detail="Ollama geçerli bir JSON yanıtı döndürmedi.") from e
-
-    message = response_data.get("message") if isinstance(response_data, dict) else None
-    translated_query = message.get("content") if isinstance(message, dict) else None
-    if not isinstance(translated_query, str) or not translated_query.strip():
-        raise HTTPException(status_code=502, detail="Ollama geçerli bir çeviri döndürmedi.")
-    return translated_query.strip()
-
-
-def is_turkish_question(question: str) -> bool:
-    if any(character in question.casefold() for character in "çğıöşü"):
-        return True
-
-    tokens = set(re.findall(r"\w+", question.casefold()))
-    turkish_tokens = {
-        "açıkla", "anlat", "bulunur", "destekler", "görevleri", "hangi",
-        "hangileri", "için", "işlevleri", "kaslari", "nedir", "nelerdir", "pelvik",
-        "nasıl", "neden", "nerede", "oluşur", "yapar"
-    }
-    return bool(tokens & turkish_tokens)
-
-
+# Uç noktalar bilerek "def": FastAPI bunları thread'de çalıştırır, uzun model çağrısı sunucuyu kilitlemez.
 @app.post("/ask", response_model=AnswerResponse)
-async def ask_pelvr(req: QuestionRequest):
-    if not req.question.strip():
-        raise HTTPException(status_code=400, detail="Soru boş olamaz.")
+def ask_pelvr(req: QuestionRequest):
+    question = re.sub(r"\s+", " ", req.question).strip()
+    if not question:
+        raise HTTPException(400, "Question is empty.")
+    language = req.language or detect_language(question)
+    model = MODEL_PROFILES.get(req.profile, MODEL_PROFILES["multilingual"])
 
-    selected_model = MODEL_PROFILES.get(req.profile, MODEL_PROFILES[DEFAULT_PROFILE])
+    cache_key = (language, question.lower(), req.top_k, model)
+    if cache_key in answer_cache:
+        return answer_cache[cache_key]
 
-    # 1. Doğrudan JSON listesinden en alakalı parçaları çek
-    matched_chunks = retrieve_from_json(req.question, req.top_k)
-    if not matched_chunks and is_turkish_question(req.question):
-        translated_query = translate_query_for_retrieval(req.question, selected_model)
-        matched_chunks = retrieve_from_json(translated_query, req.top_k)
+    release_model_if_memory_low(model)
+    # Dataset İngilizce: soru İngilizceye çevrilir, sözlükteki terimler sorguya eklenir.
+    asked_in = detect_language(question)
+    if language == "en" and asked_in == "en":
+        english_question, query = question, question
+    else:
+        source_language = asked_in if language == "en" else language
+        hints = english_terms_in(question, source_language)
+        english_question = translate_query_for_retrieval(question, model, hints)
+        query = " ".join([english_question, *hints])
 
-    if not matched_chunks:
-        return AnswerResponse(
-            answer=(
-                "Bu konu onaylı ders materyallerinde yer almıyor."
-                if is_turkish_question(req.question)
-                else "This topic is not covered in the approved course materials."
-            ),
-            sources=[],
-            model_used=selected_model
+    chunks = [] if MEDICATION.search(english_question) else retrieve_from_json(query, req.top_k)
+    context = "\n\n---\n\n".join(chunk["content"] for chunk in chunks)
+    answer = generate_answer(english_question, context, model) if chunks else None
+    if answer and not is_supported(answer, english_question, context, model):
+        print(f"Desteklenmeyen cevap elendi [{language}] {question!r}: {answer!r}")
+        answer = None
+    if answer and language != "en":
+        answer = translate_answer(answer, language, model)
+
+    if answer:
+        evidence = [Evidence(source=source_label(c.get("source", "")), text=c["content"]) for c in chunks]
+        response = AnswerResponse(
+            answer=answer,
+            sources=list(dict.fromkeys(e.source for e in evidence)),
+            model_used=model,
+            language=language,
+            covered=True,
+            evidence=evidence,
         )
+    else:
+        response = AnswerResponse(
+            answer=NOT_COVERED[language], sources=[], model_used=model, language=language, covered=False
+        )
+    if len(answer_cache) >= 500:
+        answer_cache.clear()
+    answer_cache[cache_key] = response
+    return response
 
-    context_blocks = []
-    unique_sources = []
-    for item in matched_chunks:
-        src = item.get("source", "Approved Course Material")
-        context_blocks.append(f"[{src}]\n{item['content']}")
-        if src not in unique_sources:
-            unique_sources.append(src)
 
-    context_text = "\n\n---\n\n".join(context_blocks)
-
-    # 2. Lokal Qwen Modeline Gönder
-    language_instruction = (
-        "Answer in Turkish."
-        if is_turkish_question(req.question)
-        else "Answer in the same language as the student's question."
-    )
-    system_prompt = (
-        "You are an AI medical anatomy tutor inside a VR nursing and midwifery training simulation (PelVR). "
-        "Answer the student's question STRICTLY using ONLY the provided medical context below. "
-        "Do NOT use outside knowledge, do NOT guess, and do NOT hallucinate. "
-        "If the answer is not explicitly contained in the context, state clearly: "
-        "'This topic is not covered in the approved course materials.' "
-        f"{language_instruction} "
-        "Keep explanations clear, accurate, and concise (3-5 sentences) so they are easy to read in VR."
-    )
-
-    user_prompt = f"Approved Medical Context:\n{context_text}\n\nStudent Question: {req.question}"
-
-    payload = {
-        "model": selected_model,
-        "stream": False,
-        "options": {
-            "temperature": 0.1,
-            "num_ctx": 2048  # 8 GB RAM'i yormamak için bağlam penceresini optimize et
-        },
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt}
-        ]
-    }
-
+@app.post("/stt")
+def speech_to_text(audio: UploadFile = File(...), language: Language = Form("tr")):
+    if not local_speech.stt_available():
+        raise HTTPException(503, "Whisper is not installed.")
     try:
-        res = requests.post(OLLAMA_URL, json=payload, timeout=60)
-        res.raise_for_status()
-        answer_text = res.json()["message"]["content"].strip()
-    except requests.RequestException as e:
-        raise HTTPException(
-            status_code=503,
-            detail=f"Ollama servisine bağlanılamadı ({selected_model}). Ollama'nın arka planda açık olduğundan emin olun. Hata: {e}"
-        )
+        text = local_speech.transcribe(audio.file, language)
+    except Exception as error:
+        raise HTTPException(400, f"Audio could not be decoded: {error}") from error
+    return {"text": text}
 
-    return AnswerResponse(
-        answer=answer_text,
-        sources=unique_sources,
-        model_used=selected_model
-    )
+
+class SpeechRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=3000)
+    language: Language = "tr"
+
+
+@app.post("/tts")
+def text_to_speech(req: SpeechRequest):
+    if req.language not in local_speech.tts_languages():
+        raise HTTPException(503, f"No Piper voice installed for '{req.language}'.")
+    return Response(local_speech.synthesize(req.text, req.language), media_type="audio/wav")
 
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("local_rag_server:app", host="127.0.0.1", port=8000, reload=True)
-    
+
+    uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("PELVR_PORT", "8000")))

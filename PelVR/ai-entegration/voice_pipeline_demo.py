@@ -98,7 +98,7 @@ async def ask_voice(
     if not question:
         raise HTTPException(status_code=400, detail="Speech could not be transcribed")
 
-    rag = await call_rag(question)
+    rag = await call_rag(question, language)
     return {
         "transcribed_question": question,
         "answer": rag["answer"],
@@ -107,10 +107,13 @@ async def ask_voice(
     }
 
 
-async def call_rag(question: str) -> dict:
+async def call_rag(question: str, language: str) -> dict:
+    payload = {"question": question}
+    if language in {"tr", "en", "pt"}:
+        payload["language"] = language
     async with httpx.AsyncClient(timeout=120) as client:
         try:
-            response = await client.post(RAG_URL, json={"question": question})
+            response = await client.post(RAG_URL, json=payload)
             response.raise_for_status()
             return response.json()
         except (httpx.HTTPError, httpx.DecodingError) as exc:
@@ -155,7 +158,7 @@ async def voice_turn(
         if not question:
             raise HTTPException(status_code=400, detail="Speech could not be transcribed")
 
-        rag = await call_rag(question)
+        rag = await call_rag(question, language)
         answer = rag["answer"]
 
         mp3 = tempfile.NamedTemporaryFile(delete=False, suffix=".mp3")
