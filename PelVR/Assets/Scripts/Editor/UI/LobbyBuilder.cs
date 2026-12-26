@@ -409,9 +409,7 @@ namespace PelVR.UI.Editor
         internal static void UpdateBuildScenes()
         {
             // The hospital rooms are the app; the UI's own room scenes stay in the project but out of the build.
-            // The app opens on the lobby (its own UI replaces the hospital main menu, which stays last in the list).
-            var names = PelVR.Core.SceneNames.All.Where(n => n != PelVR.Core.SceneNames.MainMenu)
-                .Append(PelVR.Core.SceneNames.MainMenu);
+            var names = PelVR.Core.SceneNames.All;
             var ordered = names.Select(n => $"{HospitalRoomsBuilder.SceneFolder}/{n}.unity").ToArray();
             var scenes = ordered.Where(File.Exists).Select(p => new EditorBuildSettingsScene(p, true)).ToList();
             foreach (var existing in EditorBuildSettings.scenes)
