@@ -12,6 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5ba80956210e6543930a135de0e9ae5, type: 3}
   m_Name: AtlasLayout_ImmersiveLab
   m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.Atlas.AtlasLayout
+  arrangeInterval: 0.12
+  arrangeSpeed: 6
+  clearance: 0.04
+  nearestPanel: 0.45
+  crowdedDelay: 0.6
   panels:
   - id: topbar
     yaw: 0
@@ -21,6 +26,7 @@ MonoBehaviour:
     width: 0
     maxHeight: 900
     aboveTable: 0.12
+    give: {x: 0, y: 7}
   - id: navigation
     yaw: -36
     distance: 1.12
@@ -29,6 +35,7 @@ MonoBehaviour:
     width: 0
     maxHeight: 900
     aboveTable: 0.12
+    give: {x: -10, y: 0}
   - id: section
     yaw: 0
     distance: 0
@@ -37,6 +44,7 @@ MonoBehaviour:
     width: 520
     maxHeight: 560
     aboveTable: 0.12
+    give: {x: 0, y: 0}
   - id: card
     yaw: 37
     distance: 1.12
@@ -45,6 +53,7 @@ MonoBehaviour:
     width: 540
     maxHeight: 470
     aboveTable: 0.12
+    give: {x: 10, y: 0}
   - id: cardtab
     yaw: 34
     distance: 1.12
@@ -53,6 +62,7 @@ MonoBehaviour:
     width: 0
     maxHeight: 900
     aboveTable: 0.12
+    give: {x: 10, y: 0}
   - id: toolbar
     yaw: 0
     distance: 0.66
@@ -61,6 +71,7 @@ MonoBehaviour:
     width: 0
     maxHeight: 900
     aboveTable: 0.06
+    give: {x: 0, y: 0}
   - id: tray
     yaw: 0
     distance: 0.72
@@ -69,6 +80,7 @@ MonoBehaviour:
     width: 0
     maxHeight: 900
     aboveTable: 0.06
+    give: {x: 0, y: 0}
   - id: settings
     yaw: 22
     distance: 0.74
@@ -77,3 +89,13 @@ MonoBehaviour:
     width: 560
     maxHeight: 900
     aboveTable: 0.12
+    give: {x: 0, y: 0}
+  - id: hint
+    yaw: 0
+    distance: 0.66
+    height: -0.44
+    fromTop: 0
+    width: 520
+    maxHeight: 900
+    aboveTable: 0.06
+    give: {x: 0, y: 0}

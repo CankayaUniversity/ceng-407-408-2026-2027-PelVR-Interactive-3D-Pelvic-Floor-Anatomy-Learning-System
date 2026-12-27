@@ -44,8 +44,10 @@ namespace PelVR.Anatomy.Atlas.EditorTools
         {
             var settings = Asset<AtlasSettings>("AtlasSettings", null);
             var manipulation = Asset<ModelManipulationSettings>("ModelManipulationSettings", null);
-            var layout = Asset<AtlasLayout>("AtlasLayout_ImmersiveLab", FillLayout);
-            var kit = Asset<AtlasUIKit>("AtlasUIKit", FillKit);
+            var layout = Asset<AtlasLayout>("AtlasLayout_ImmersiveLab", null);
+            AddMissing(layout);
+            var kit = Asset<AtlasUIKit>("AtlasUIKit", null);
+            AddMissing(kit);
             var book = BuildBookPrefab(settings);
             if (AssetDatabase.LoadAssetAtPath<AnatomyEducationCatalog>(AtlasSetup.CorePath) == null) AtlasSetup.UpdateCore();
             AtlasSetup.EnsureCredits();
@@ -121,6 +123,8 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             BuildPrompt(root.transform, settings, atlas, station.GetComponentInChildren<AtlasBook>(), hands);
             atlas.Configure(settings, shared, hands, session, pointer, labels, ui, station.GetComponentInChildren<AtlasBook>(), dimmer, classroom, top);
 
+            root.AddComponent<AtlasPanelSwitch>().Configure(atlas);
+
             if (Object.FindAnyObjectByType<VirtualKeyboard>(FindObjectsInactive.Include) == null)
             {
                 var keyboard = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(KeyboardPath), lab);
@@ -171,28 +175,36 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             return material;
         }
 
-        static void FillLayout(AtlasLayout layout)
+        // Panels and icons the assets don't have yet; what is there stays as it was tuned.
+        static void AddMissing(AtlasLayout layout)
         {
-            void Add(string id, float yaw, float distance, float height, bool top, float width, float max = 900f, float clear = 0.12f) =>
-                layout.panels.Add(new AtlasLayout.PanelPose { id = id, yaw = yaw, distance = distance, height = height, fromTop = top, width = width, maxHeight = max, aboveTable = clear });
+            void Add(string id, float yaw, float distance, float height, bool top, float width, float max = 900f, float clear = 0.12f, float giveSide = 0f, float giveUp = 0f)
+            {
+                if (layout.panels.Exists(p => p.id == id)) return;
+                layout.panels.Add(new AtlasLayout.PanelPose { id = id, yaw = yaw, distance = distance, height = height, fromTop = top, width = width, maxHeight = max, aboveTable = clear, give = new Vector2(giveSide, giveUp) });
+                EditorUtility.SetDirty(layout);
+            }
             // From concept C: eyes at 1.55 m, model in the middle, panels outside its outline.
-            Add("topbar", 0f, 1.01f, 0.31f, false, 0f);
-            Add("navigation", -36f, 1.12f, 0.19f, true, 0f);
+            Add("topbar", 0f, 1.01f, 0.31f, false, 0f, giveUp: 7f);
+            Add("navigation", -36f, 1.12f, 0.19f, true, 0f, giveSide: -10f);
             Add("section", 0f, 0f, 0f, false, 520f, 560f); // the open part of the navigation: width and list height
-            Add("card", 37f, 1.12f, 0.19f, true, 540f, 470f);
-            Add("cardtab", 34f, 1.12f, 0.15f, true, 0f);
+            Add("card", 37f, 1.12f, 0.19f, true, 540f, 470f, giveSide: 10f);
+            Add("cardtab", 34f, 1.12f, 0.15f, true, 0f, giveSide: 10f);
             Add("toolbar", 0f, 0.66f, -0.50f, false, 0f, 900f, 0.06f);
             Add("tray", 0f, 0.72f, -0.32f, false, 0f, 900f, 0.06f);
             Add("settings", 22f, 0.74f, 0.17f, true, 560f);
+            Add("hint", 0f, 0.66f, -0.44f, false, 520f, 900f, 0.06f);
         }
 
-        static void FillKit(AtlasUIKit kit)
+        static void AddMissing(AtlasUIKit kit)
         {
             kit.sliderPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(UIKitBuilder.SliderPath);
             kit.inputPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(UIKitBuilder.InputFieldPath);
             kit.scrollPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(UIKitBuilder.ScrollViewPath);
             foreach (var path in Directory.GetFiles(Art + "/Icons", "*.png").Select(p => p.Replace('\\', '/')).OrderBy(p => p))
             {
+                string id = Path.GetFileNameWithoutExtension(path).Substring("Atlas_".Length);
+                if (kit.GetIcon(id) != null) continue;
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
@@ -200,7 +212,8 @@ namespace PelVR.Anatomy.Atlas.EditorTools
                 importer.mipmapEnabled = true; // small in the headset
                 importer.wrapMode = TextureWrapMode.Clamp;
                 importer.SaveAndReimport();
-                kit.icons.Add(new AtlasUIKit.Icon { id = Path.GetFileNameWithoutExtension(path).Substring("Atlas_".Length), sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path) });
+                kit.icons.Add(new AtlasUIKit.Icon { id = id, sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path) });
+                EditorUtility.SetDirty(kit);
             }
         }
 

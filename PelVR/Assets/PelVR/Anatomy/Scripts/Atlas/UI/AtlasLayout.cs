@@ -22,7 +22,16 @@ namespace PelVR.Anatomy.Atlas
             [Tooltip("Width in canvas units (mm); 0 fits the content.")] public float width;
             [Tooltip("Tallest the panel may get, in canvas units; longer lists scroll.")] public float maxHeight = 900f;
             [Tooltip("Lowest height above the table top, metres.")] public float aboveTable = 0.12f;
+            [Tooltip("How far the panel may move aside (degrees to the right and up) when the model comes in front of it.")] public Vector2 give;
         }
+
+        [Header("When the model comes in front of a panel")]
+        [Tooltip("Seconds between checks.")] public float arrangeInterval = 0.12f;
+        [Tooltip("How quickly a panel follows (per second).")] public float arrangeSpeed = 6f;
+        [Tooltip("Space kept between the model and a panel in front of it, metres.")] public float clearance = 0.04f;
+        [Tooltip("A panel never comes nearer to the eyes than this, metres.")] public float nearestPanel = 0.45f;
+        [Tooltip("The panels turn small when the model covers at least this many of them.")] public int crowdedPanels = 2;
+        [Tooltip("Seconds the model must cover panels before they turn small, and be clear of them before they grow again.")] public float crowdedDelay = 0.6f;
 
         public List<PanelPose> panels = new List<PanelPose>();
 

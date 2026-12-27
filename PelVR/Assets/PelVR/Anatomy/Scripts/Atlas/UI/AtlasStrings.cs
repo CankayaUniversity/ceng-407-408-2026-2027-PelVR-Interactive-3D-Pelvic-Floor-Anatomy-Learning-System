@@ -15,6 +15,13 @@ namespace PelVR.Anatomy.Atlas
             ["labels"] = new LocalizedText("Etiketler", "Labels", "Etiquetas"),
             ["language"] = new LocalizedText("Dil", "Language", "Idioma"),
             ["assembly"] = new LocalizedText("Parçalar", "Assembly", "Montagem"),
+            ["hide_panels"] = new LocalizedText("Panelleri gizle", "Hide panels", "Ocultar painéis"),
+            ["small_panels"] = new LocalizedText("Küçük paneller", "Small panels", "Painéis pequenos"),
+            ["large_panels"] = new LocalizedText("Panelleri büyüt", "Large panels", "Painéis grandes"),
+            ["panels_hint"] = new LocalizedText(
+                "Paneller gizlendi. Geri getirmek için sol kumandada Y, sağ kumandada B düğmesine basın.",
+                "Panels hidden. Press Y on the left or B on the right controller to bring them back.",
+                "Painéis ocultos. Prima Y no comando esquerdo ou B no direito para os mostrar."),
             ["explore"] = new LocalizedText("İncele", "Explore", "Explorar"),
             ["disassemble"] = new LocalizedText("Parçala", "Disassemble", "Desmontar"),
             ["spread"] = new LocalizedText("Modeli parçalara ayır", "Disassemble model", "Desmontar modelo"),

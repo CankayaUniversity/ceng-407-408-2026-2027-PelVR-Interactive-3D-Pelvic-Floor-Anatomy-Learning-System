@@ -295,6 +295,8 @@ namespace PelVR.Anatomy.Atlas
             Check(explorer.Selection.Hovered == null, "a panel in front takes the ray");
             hands.Right.OverUI = false;
 
+            yield return RoomForTheModel(explorer, model);
+            yield return HiddenPanels(explorer, model);
             yield return Measurements(explorer, model);
             yield return WholeModel(explorer, model);
             yield return SingleParts(explorer, parts, model);
@@ -450,6 +452,111 @@ namespace PelVR.Anatomy.Atlas
                 if (text.isTextTruncated && !string.IsNullOrEmpty(text.text)) list.Add(text.text);
             bad = list.Count > 0 ? "(cut: " + string.Join(" / ", list.Distinct().Take(5)) + ")" : "";
             return list.Count == 0;
+        }
+
+        // ------------------------------------------------------------------ panels and a large model
+
+        /// <summary>Panels the model covers: a part is in the same direction and nearer than the panel.</summary>
+        List<string> Covered(SharedAnatomyModel model)
+        {
+            var sight = new AtlasSight(atlas.UI.Eyes, atlas.UI.Facing);
+            var found = new List<string>();
+            foreach (var panel in atlas.UI.Panels)
+            {
+                if (!panel.IsShown) continue;
+                var area = sight.Area(panel.Root);
+                float distance = Vector3.Distance(panel.Root.position, atlas.UI.Eyes);
+                foreach (var b in model.Selection.Bindings)
+                {
+                    if (!b.Renderer.enabled || !sight.Area(b.Renderer.bounds, out float nearest).Overlaps(area) || nearest >= distance - 0.005f) continue;
+                    // Boxes are generous: only a real surface in front counts.
+                    for (float x = 0.05f; x < 1f; x += 0.1f)
+                        for (float y = 0.1f; y < 1f; y += 0.2f)
+                        {
+                            var ray = new Ray(atlas.UI.Eyes, sight.Direction(new Vector2(Mathf.Lerp(area.xMin, area.xMax, x), Mathf.Lerp(area.yMin, area.yMax, y))));
+                            if (b.Collider.Raycast(ray, out var hit, 5f) && hit.distance < distance - 0.01f && !found.Contains(panel.Id)) found.Add(panel.Id);
+                        }
+                }
+            }
+            return found;
+        }
+
+        IEnumerator RoomForTheModel(ExplorerV34Controller explorer, SharedAnatomyModel model)
+        {
+            var place = atlas.Presenter.Current;
+            explorer.SelectEntry(explorer.Selection.Catalog.GetWhole("OsCoxa_R"));
+            atlas.UI.Section = AtlasSection.Layers;
+            yield return Wait(0.6f);
+            var bar = atlas.UI.Panel<AtlasTopBar>();
+            Vector3 home = bar.Root.position;
+            Check(!atlas.UI.Compact && Covered(model).Count == 0, "normal size: large panels, none covered");
+            foreach (float size in new[] { 3.4f, 5f })
+            {
+                atlas.Presenter.Place(new AnatomyModelPresenter.Placement { Center = place.Center + Vector3.up * 0.05f, Rotation = place.Rotation, Size = size });
+                yield return Wait(2.2f);
+                var covered = Covered(model);
+                Check(covered.Count == 0, $"model at {size} x: no panel covered {string.Join(", ", covered)}");
+                Check(Mathf.Abs(atlas.Presenter.Current.Size - size) < 0.001f, $"model at {size} x: its size is not limited");
+                yield return Shot("21_large_model_" + size.ToString("0", System.Globalization.CultureInfo.InvariantCulture), Eyes, Eyes + new Vector3(0f, -0.15f, 1f), 88f);
+            }
+            log.AppendLine($"small panels at 5 x: {atlas.UI.Compact}");
+            Check(bar.IsShown && ShownTexts().Contains(atlas.UI.Text("close_book")) && atlas.UI.Compact && ShownTexts().Contains(atlas.UI.Text("reset_view")), "reset view and close book stay within reach");
+            atlas.UI.ResetView();
+            yield return Wait(3f);
+            Check(!atlas.UI.Compact && Vector3.Distance(bar.Root.position, home) < 0.01f, "after reset the panels are back in their places");
+            atlas.UI.SmallPanels = true;
+            yield return Wait(0.5f);
+            yield return Shot("22_small_panels", Eyes, Eyes + new Vector3(0f, -0.23f, 1f), 88f);
+            atlas.UI.SmallPanels = false;
+            atlas.UI.Section = AtlasSection.None;
+            explorer.ClearSelection();
+        }
+
+        IEnumerator HiddenPanels(ExplorerV34Controller explorer, SharedAnatomyModel model)
+        {
+            explorer.SelectConcept("sacrum");
+            explorer.SetLayerOpacity("Muscles", 0.5f);
+            atlas.UI.Section = AtlasSection.Assembly;
+            atlas.SetDisassembling(true);
+            yield return Wait(0.5f);
+            string Now() => $"{atlas.UI.Section} {atlas.UI.Tray} {atlas.UI.CardOpen} {explorer.Multi.Primary?.Key} {explorer.View.GetLayer("Muscles").opacity} {atlas.Disassembling} {atlas.Presenter.Current.Center} {atlas.Presenter.Current.Size} {explorer.Mode} {explorer.Selection.Level}";
+            string before = Now();
+            var toggle = FindAnyObjectByType<AtlasPanelSwitch>().Action;
+            Check(toggle.enabled, "the panel button listens while the atlas is open");
+            var shared = UnityEngine.InputSystem.InputSystem.ListEnabledActions().Where(a => a != toggle && a.actionMap?.name != "Player" && a.name != "Haptic Device" // Unity's template map, which nothing reads, and an output
+                && a.controls.Any(c => c is UnityEngine.InputSystem.Controls.ButtonControl && toggle.controls.Contains(c))).Select(a => a.actionMap?.name + "/" + a.name).ToList();
+            Check(shared.Count == 0, $"no other action uses its buttons ({toggle.controls.Count} found) {string.Join(", ", shared)}");
+            if (toggle.controls.Count > 0) yield return Press(toggle.controls[0]);
+            else atlas.UI.PanelsHidden = true;
+            Check(atlas.UI.PanelsHidden, "one press hides the panels");
+            yield return Wait(0.5f);
+            Check(atlas.UI.Panels.Where(p => p.IsShown).All(p => p is AtlasHint), "all panels are gone, only the note is there");
+            yield return Shot("23_panels_hidden", Eyes, Eyes + new Vector3(0f, -0.23f, 1f), 88f);
+            yield return Wait(atlas.UI.Kit.hintSeconds + 0.5f);
+            Check(!atlas.UI.Panels.Any(p => p.IsShown), "the note goes away by itself");
+            if (toggle.controls.Count > 0) yield return Press(toggle.controls[0]);
+            else atlas.UI.PanelsHidden = false;
+            yield return Wait(0.5f);
+            Check(!atlas.UI.PanelsHidden && Now() == before, "panels, section, selection, layers, grip mode and model are as before");
+            atlas.SetDisassembling(false);
+            explorer.SetLayerOpacity("Muscles", 1f);
+            atlas.UI.Section = AtlasSection.None;
+            explorer.ClearSelection();
+            yield return Wait(0.3f);
+        }
+
+        static IEnumerator Press(UnityEngine.InputSystem.InputControl button)
+        {
+            foreach (float value in new[] { 1f, 0f })
+            {
+                using (UnityEngine.InputSystem.LowLevel.StateEvent.From(button.device, out var state))
+                {
+                    UnityEngine.InputSystem.InputControlExtensions.WriteValueIntoEvent((UnityEngine.InputSystem.InputControl<float>)button, value, state);
+                    UnityEngine.InputSystem.InputSystem.QueueEvent(state);
+                }
+                yield return null;
+                yield return null;
+            }
         }
 
         // ------------------------------------------------------------------ measuring does not depend on the presentation

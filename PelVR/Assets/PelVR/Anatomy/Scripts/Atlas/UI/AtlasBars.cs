@@ -14,6 +14,14 @@ namespace PelVR.Anatomy.Atlas
         protected override void Build()
         {
             Label(Root, "PelVR", Kit.headingSize * 1.15f, ThemeColor.TextPrimary, FontStyles.Bold).textWrappingMode = TextWrappingModes.NoWrap;
+            if (UI.Compact)
+            {
+                Button(Root, Ui("reset_view"), UI.ResetView, "reset");
+                if (UI.SmallPanels) Button(Root, Ui("large_panels"), () => UI.SmallPanels = false, "expand");
+                Button(Root, Ui("hide_panels"), () => UI.PanelsHidden = true, "panels");
+                Button(Root, Ui("close_book"), UI.Atlas.Close, "book");
+                return;
+            }
             var modes = Row(Root, 6f);
             foreach (var mode in new[] { ExplorerMode.Learning, ExplorerMode.Atlas })
             {
@@ -32,8 +40,20 @@ namespace PelVR.Anatomy.Atlas
             var settings = Button(Root, ExplorerLanguage.Code(Language) + " · " + Ui(AtlasTrayPanel.LabelKey(labels)),
                 () => UI.Tray = UI.Tray == AtlasTray.Settings ? AtlasTray.None : AtlasTray.Settings, "down");
             Bind(settings.Button, () => settings.SetOn(UI.Tray == AtlasTray.Settings));
+            var room = Row(Root, 6f);
+            Button(room, null, UI.ResetView, "reset");
+            Button(room, null, () => UI.SmallPanels = true, "compact");
+            Button(room, null, () => UI.PanelsHidden = true, "panels");
             Button(Root, Ui("close_book"), UI.Atlas.Close, "book");
         }
+    }
+
+    /// <summary>Shown for a moment after the panels were hidden: how to get them back.</summary>
+    public class AtlasHint : AtlasPanel
+    {
+        public AtlasHint(AtlasUI ui) : base(ui, "hint") { }
+        public override bool Wanted => UI.HintWanted;
+        protected override void Build() => Label(Root, Ui("panels_hint"), Kit.bodySize, ThemeColor.TextPrimary, alignment: TextAlignmentOptions.Center);
     }
 
     /// <summary>Tools for the selection and the view. Selection tools appear only while something is selected.</summary>
@@ -150,7 +170,7 @@ namespace PelVR.Anatomy.Atlas
             var last = EqualRow(Root);
             var back = Button(last, Ui("previous_view"), Explorer.BackCamera);
             Bind(back.Button, () => back.SetEnabled(Explorer.FocusService.CanGoBack));
-            Button(last, Ui("reset_view"), () => { UI.SetView(AnatomicalView.Anterior); Explorer.ResetCamera(); UI.Tray = AtlasTray.None; });
+            Button(last, Ui("reset_view"), () => { UI.ResetView(); UI.Tray = AtlasTray.None; });
         }
 
         void BuildMore()
@@ -160,6 +180,10 @@ namespace PelVR.Anatomy.Atlas
             Bind(show.Button, () => show.SetEnabled(Explorer.Multi.Items.Count > 0));
             var restore = Button(first, Ui("restore_view"), Explorer.RestorePreviousVisibility, width: 270f);
             Bind(restore.Button, () => restore.SetEnabled(Explorer.View.ActiveOverlay != AnatomyViewStateService.Overlay.None || Explorer.View.HasFocusOccluders));
+            var panels = EqualRow(Root);
+            Button(panels, Ui("hide_panels"), () => { UI.Tray = AtlasTray.None; UI.PanelsHidden = true; }, "panels", width: 270f);
+            var small = Button(panels, Ui("small_panels"), () => UI.SmallPanels = !UI.SmallPanels, "compact", width: 270f);
+            Bind(small.Button, () => small.SetOn(UI.SmallPanels));
             var second = EqualRow(Root);
             Button(second, Ui("show_all"), Explorer.ShowAll, width: 270f);
             Button(second, Ui("reset_all"), () => { UI.Atlas.Model.Parts.PutTogether(); Explorer.ResetAll(); UI.SetView(AnatomicalView.Anterior); UI.Tray = AtlasTray.None; }, width: 270f);

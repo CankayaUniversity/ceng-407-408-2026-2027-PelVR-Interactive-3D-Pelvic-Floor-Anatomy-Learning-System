@@ -32,6 +32,34 @@ namespace PelVR.Anatomy.Atlas
         public Vector3 Facing { get; private set; }
         public float TableHeight { get; private set; }
         public bool IsOpen => open;
+        public IReadOnlyList<AtlasPanel> Panels => panels;
+
+        readonly AtlasPanelArranger arranger = new AtlasPanelArranger();
+        bool hidden, small, wasCompact;
+        float hintUntil;
+
+        /// <summary>
+        /// Puts all panels away for a look at the model alone, and back as they were: open section, selection, layers, what the grip does and
+        /// the model's place are not touched. A short note says how to get them back.
+        /// </summary>
+        public bool PanelsHidden
+        {
+            get => hidden;
+            set
+            {
+                if (hidden == value) return;
+                hidden = value;
+                hintUntil = value ? Time.unscaledTime + kit.hintSeconds : 0f;
+                if (value) CloseKeyboard();
+                MarkChanged();
+            }
+        }
+
+        public bool HintWanted => hidden && Time.unscaledTime < hintUntil;
+
+        /// <summary>Small panels: the bar keeps only reset, panels and close, the navigation only its icons. Chosen by the user or because the model needs the room.</summary>
+        public bool Compact => small || arranger.Crowded;
+        public bool SmallPanels { get => small; set { small = value; MarkChanged(); } }
 
         /// <summary>Concept shown in the card without a selection (structures the model doesn't have).</summary>
         public EducationConcept InfoOnly { get; private set; }
@@ -71,6 +99,7 @@ namespace PelVR.Anatomy.Atlas
             explorer = controller; Atlas = atlas; Eyes = eyes; Facing = facing; TableHeight = tableHeight;
             if (panels.Count == 0)
             {
+                panels.Add(new AtlasHint(this));
                 panels.Add(new AtlasTopBar(this));
                 panels.Add(new AtlasNavigation(this));
                 panels.Add(new AtlasInfoCard(this));
@@ -86,6 +115,8 @@ namespace PelVR.Anatomy.Atlas
             InfoOnly = null;
             CardOpen = true;
             View = AnatomicalView.Anterior;
+            hidden = small = false;
+            arranger.Reset();
             open = true;
             explorer.ModeChanged += OnMode;
             explorer.CategoryChanged += OnCategory;
@@ -120,6 +151,11 @@ namespace PelVR.Anatomy.Atlas
 #if UNITY_EDITOR
             layout.Edited -= InvalidateAll;
 #endif
+            CloseKeyboard();
+        }
+
+        static void CloseKeyboard()
+        {
             if (VirtualKeyboard.Active != null && VirtualKeyboard.Active.Target != null
                 && VirtualKeyboard.Active.TryGetComponent<UIPanel>(out var keyboard)) keyboard.Close();
         }
@@ -136,7 +172,29 @@ namespace PelVR.Anatomy.Atlas
         {
             bool refresh = changed;
             changed = false;
-            foreach (var panel in panels) panel.Step(open, refresh);
+            foreach (var panel in panels) panel.Step(open && (!hidden || panel is AtlasHint), refresh);
+            if (!open) return;
+            arranger.Step(panels, Atlas.Model, layout, Eyes, Facing, PointedAt);
+            if (Compact == wasCompact) return;
+            wasCompact = Compact;
+            Invalidate<AtlasTopBar>();
+            Invalidate<AtlasNavigation>();
+        }
+
+        // A panel stays where it is while a hand points at one, so buttons don't slip away under the ray.
+        bool PointedAt
+        {
+            get
+            {
+                foreach (var hand in Atlas.Source.Hands) if (hand.IsActive && hand.IsBlockedByUI(float.MaxValue)) return true;
+                return false;
+            }
+        }
+
+        public void ResetView()
+        {
+            SetView(AnatomicalView.Anterior);
+            explorer.ResetCamera();
         }
 
         /// <summary>Colours, texts and enabled states are refreshed at the end of the frame.</summary>

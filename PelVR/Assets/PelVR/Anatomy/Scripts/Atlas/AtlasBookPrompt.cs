@@ -30,8 +30,9 @@ namespace PelVR.Anatomy.Atlas
         void Update()
         {
             bool available = atlas.State == AtlasState.Classroom && !ActivityMode.Active;
+            bool waiting = atlas.State == AtlasState.Atlas && atlas.UI.PanelsHidden; // the open book also brings hidden panels back
             bool pointed = false, onPanel = false, pressed = false;
-            if (available)
+            if (available || waiting)
                 foreach (var hand in (Source ?? hands).Hands)
                 {
                     if (!hand.IsActive) continue;
@@ -49,7 +50,9 @@ namespace PelVR.Anatomy.Atlas
             if (pointed || onPanel) leaveAt = Time.unscaledTime + settings.promptSeconds;
             bool show = available && (pointed || onPanel || Time.unscaledTime < leaveAt);
             if (show != panel.IsOpen) panel.SetOpen(show);
-            if (pressed) atlas.Open();
+            if (!pressed) return;
+            if (waiting) atlas.UI.PanelsHidden = false;
+            else atlas.Open();
         }
 
         bool OverPanel(Ray ray)

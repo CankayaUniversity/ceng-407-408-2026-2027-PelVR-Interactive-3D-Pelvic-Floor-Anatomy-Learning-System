@@ -39,7 +39,7 @@ namespace PelVR.Anatomy.Atlas
             foreach (var (section, key, icon) in Sections)
             {
                 var s = section;
-                var b = Open
+                var b = Open || UI.Compact
                     ? Button(rail, null, () => Choose(s), icon, 72f, 76f)
                     : Button(rail, Ui(key), () => Choose(s), icon, 140f, 104f, stacked: true);
                 Bind(b.Button, () => b.SetOn(UI.Section == s || (s == AtlasSection.Assembly && UI.Atlas.Disassembling)));

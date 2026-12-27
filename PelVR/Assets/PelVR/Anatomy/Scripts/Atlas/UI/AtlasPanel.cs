@@ -45,6 +45,7 @@ namespace PelVR.Anatomy.Atlas
         protected virtual bool Horizontal => false;
 
         public void Invalidate() => dirty = true;
+        public bool IsShown => Root != null && Root.gameObject.activeSelf && Group.blocksRaycasts;
 
         /// <summary>Called once per frame by the UI: rebuilds if needed, refreshes and fades.</summary>
         public void Step(bool open, bool refresh)
@@ -66,6 +67,8 @@ namespace PelVR.Anatomy.Atlas
         public void HideNow()
         {
             fade = 0f;
+            aside = asideGoal = Vector2.zero;
+            nearness = nearnessGoal = 1f;
             if (Root != null) Root.gameObject.SetActive(false);
         }
 
@@ -145,9 +148,45 @@ namespace PelVR.Anatomy.Atlas
             position.y += raise;
             float room = pose.fromTop ? position.y - lowest : height;
             float shrink = Mathf.Clamp(room / Mathf.Max(0.01f, height), 0.75f, 1f);
-            Root.localScale = Vector3.one * (unit * shrink);
             Vector3 middle = position + (pose.fromTop ? Vector3.down * (height * shrink * 0.5f) : Vector3.zero);
-            Root.SetPositionAndRotation(position, Quaternion.LookRotation(middle - UI.Eyes, Vector3.up));
+            home = new Pose(position, Quaternion.LookRotation(middle - UI.Eyes, Vector3.up));
+            homeScale = unit * shrink;
+            Root.SetPositionAndRotation(home.position, home.rotation);
+            Root.localScale = Vector3.one * homeScale;
+            HomeArea = new AtlasSight(UI.Eyes, UI.Facing).Area(Root);
+            HomeDistance = Vector3.Distance(middle, UI.Eyes);
+            Give = pose.give;
+            Apply();
+        }
+
+        // ------------------------------------------------------------------ making room for the model (see AtlasPanelArranger)
+
+        Pose home;
+        float homeScale;
+        Vector2 aside, asideGoal;
+        float nearness = 1f, nearnessGoal = 1f;
+
+        public Rect HomeArea { get; private set; }
+        public float HomeDistance { get; private set; }
+        public Vector2 Give { get; private set; }
+
+        /// <summary>Degrees to the side and up from its own place, and its distance as a share of the normal one.</summary>
+        public void SetGoal(Vector2 degrees, float distance) { asideGoal = degrees; nearnessGoal = distance; }
+
+        public void Follow(float share)
+        {
+            if (Root == null || ((asideGoal - aside).sqrMagnitude < 1e-4f && Mathf.Abs(nearnessGoal - nearness) < 1e-4f)) return;
+            aside = Vector2.Lerp(aside, asideGoal, share);
+            nearness = Mathf.Lerp(nearness, nearnessGoal, share);
+            Apply();
+        }
+
+        // Turned around the eyes and moved along the line of sight, so the panel looks the same from there.
+        void Apply()
+        {
+            var turn = Quaternion.AngleAxis(aside.x, Vector3.up) * Quaternion.AngleAxis(-aside.y, Vector3.Cross(Vector3.up, UI.Facing));
+            Root.SetPositionAndRotation(UI.Eyes + turn * (home.position - UI.Eyes) * nearness, turn * home.rotation);
+            Root.localScale = Vector3.one * (homeScale * nearness);
         }
 
         // ------------------------------------------------------------------ building blocks

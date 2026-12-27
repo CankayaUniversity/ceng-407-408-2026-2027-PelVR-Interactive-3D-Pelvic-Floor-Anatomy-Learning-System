@@ -34,6 +34,8 @@ namespace PelVR.Anatomy.Atlas
         public float bodyLineSpacing = 10f;
         [Tooltip("Space between the parts of the info card.")]
         public float sectionSpacing = 18f;
+        [Tooltip("How long the note about bringing hidden panels back stays, seconds.")]
+        public float hintSeconds = 4f;
 
         [Header("Controls (mm)")]
         public float buttonHeight = 64f;

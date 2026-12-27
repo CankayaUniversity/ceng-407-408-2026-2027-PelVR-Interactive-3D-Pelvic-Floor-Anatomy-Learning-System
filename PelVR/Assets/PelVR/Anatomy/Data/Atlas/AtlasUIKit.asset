@@ -66,6 +66,14 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 9c74a24712d66e64fb187591c2bae3d2, type: 3}
   - id: whole
     sprite: {fileID: 21300000, guid: 043be828fdf1ab04c91a7f3d1222b15e, type: 3}
+  - id: compact
+    sprite: {fileID: 21300000, guid: 9e452235576b7ef4fa75a17948363d24, type: 3}
+  - id: expand
+    sprite: {fileID: 21300000, guid: 33b1f211452d6cb47b40f9fef55062d9, type: 3}
+  - id: panels
+    sprite: {fileID: 21300000, guid: 5fc5a4681eae8da4a8159074db496285, type: 3}
+  - id: reset
+    sprite: {fileID: 21300000, guid: 6dc6ca3582977c848b11c6027356dc47, type: 3}
   panelAlpha: 0.88
   panelCorner: 0.9
   controlCorner: 1
@@ -76,6 +84,9 @@ MonoBehaviour:
   bodySize: 27
   buttonSize: 24
   smallSize: 22
+  bodyLineSpacing: 10
+  sectionSpacing: 18
+  hintSeconds: 4
   buttonHeight: 64
   rowHeight: 56
   toolSize: 126
