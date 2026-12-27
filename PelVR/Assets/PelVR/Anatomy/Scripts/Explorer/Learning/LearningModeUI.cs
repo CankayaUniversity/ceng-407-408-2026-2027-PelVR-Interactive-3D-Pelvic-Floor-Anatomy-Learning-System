@@ -37,6 +37,8 @@ namespace PelVR.Anatomy.Explorer
         private readonly List<(AnatomyLanguage lang, (Button, Text, Image) btn)> langButtons = new List<(AnatomyLanguage, (Button, Text, Image))>();
         private (Button, Text, Image) learnBtn, atlasBtn, resetBtn, techBtn;
         private readonly List<(SelectionLevel level, (Button, Text, Image) btn)> levelButtons = new List<(SelectionLevel, (Button, Text, Image))>();
+        [Tooltip("Offers ids, meshes and review states. For development; students don't see them.")]
+        [SerializeField] private bool developerDetails;
         private bool showTechnical;
         private readonly List<(EducationConcept c, (Button, Text, Image) btn)> listItems = new List<(EducationConcept, (Button, Text, Image))>();
         private int lastW, lastH;
@@ -245,7 +247,7 @@ namespace PelVR.Anatomy.Explorer
                 SetActive(btn, level == lvl);
             }
             ((Text)search.placeholder).text = Ui("search");
-            hintText.text = Ui("pending_review");
+            hintText.text = "";
             RefreshList();
             RefreshInfo();
         }
@@ -301,6 +303,7 @@ namespace PelVR.Anatomy.Explorer
             for (int i = relatedRoot.childCount - 1; i >= 0; i--) Kill(relatedRoot.GetChild(i).gameObject);
             var entry = controller.Explorer.Selection.Selected;
             var c = entry != null ? controller.SelectedConcept : controller.InfoOnlyConcept;
+            techBtn.Item1.gameObject.SetActive(developerDetails);
             techBtn.Item2.text = Ui("show_technical") + (showTechnical ? " ✓" : "");
             if (entry == null && c == null)
             {
@@ -314,33 +317,16 @@ namespace PelVR.Anatomy.Explorer
             infoLatin.text = L != AnatomyLanguage.Latin && !string.IsNullOrEmpty(latin) ? latin : "";
             bool whole = entry != null && entry.Kind == ConceptEntryKind.WholeBone;
             infoWhole.text = whole ? WholeLabel() : "";
-            infoStatus.text = Ui("pending_review");
-            if (c != null && !c.IsAvailable) infoStatus.text += "\n" + Ui("not_in_model");
+            infoStatus.text = c != null && !c.IsAvailable ? Ui("not_in_model") : "";
             infoDesc.text = c != null && c.hasInfoText ? c.infoText.Get(L) : Ui("no_description");
             if (c != null && c.role == "measurement")
             {
                 var m = controller.DescribeMeasurement(c.conceptId);
-                if (!string.IsNullOrEmpty(m)) infoDesc.text = m + "\n\n" + infoDesc.text;
+                if (!string.IsNullOrEmpty(m)) infoDesc.text = LearnerText.WithoutPages(m) + "\n\n" + infoDesc.text;
             }
-            var notes = new List<string>();
-            if (c != null && c.licenseStatus == "license_pending") notes.Add(controller.Explorer.Selection.Database.Ui("license_pending", L));
-            if (c != null && showTechnical && !string.IsNullOrEmpty(c.infoNote)) notes.Add(c.infoNote);
-            infoNote.text = string.Join("\n", notes);
-            infoCourse.text = c != null && !string.IsNullOrEmpty(c.coursePages) ? Ui("course_pages") + ": " + c.coursePages : "";
-            infoSources.text = "";
-            if (c != null && c.hasInfoText && c.sources.Length > 0)
-            {
-                var lines = new List<string>();
-                foreach (var s in c.sources)
-                {
-                    var src = Edu.GetSource(s);
-                    var page = s.Contains(":") ? " (" + s.Substring(s.IndexOf(':') + 1) + ")" : "";
-                    lines.Add("• " + (src != null ? src.title : s) + page);
-                }
-                infoSources.text = Ui("sources") + ":\n" + string.Join("\n", lines);
-            }
+            infoNote.text = infoCourse.text = infoSources.text = ""; // review notes, course pages and sources stay in the data
             if (c != null) AddRelated(c);
-            infoTech.text = showTechnical
+            infoTech.text = developerDetails && showTechnical
                 ? "concept_id: " + (c != null ? c.conceptId : entry.ConceptId) + (entry != null ? "\nselection: " + entry.Key + "\nmesh: " + string.Join(", ", controller.Explorer.Selection.StructuresOf(entry)) : "") +
                   (c != null ? "\nmodel: " + c.modelStatus + " | licence: " + c.licenseStatus + " | " + c.reviewStatus : "")
                 : "";

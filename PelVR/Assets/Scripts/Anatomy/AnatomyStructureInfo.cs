@@ -26,7 +26,7 @@ namespace PelVR.Anatomy
         public LocalizedText clinicalRelevance;
 
         [Header("Review")]
-        [Tooltip("Draft content shows a notice to students until an instructor marks it Reviewed.")]
+        [Tooltip("Draft until an instructor marks it Reviewed. Kept for the team; not shown to students.")]
         public ContentStatus status = ContentStatus.Draft;
         [Tooltip("Where the content was checked, e.g. ESEP lecture notes, chapter 3.")]
         public string source;

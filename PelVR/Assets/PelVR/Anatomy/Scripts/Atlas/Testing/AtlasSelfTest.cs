@@ -253,6 +253,13 @@ namespace PelVR.Anatomy.Atlas
                 yield return Wait(0.2f);
                 Check(TextsFit(out string bad), $"{language}: panel texts fit {bad}");
             }
+            atlas.UI.Section = AtlasSection.None;
+            atlas.UI.Tray = AtlasTray.Credits;
+            yield return Wait(0.4f);
+            Check(ShownTexts().Any(t => t.Contains("CC BY-NC-SA")), "model credits and licences can be opened");
+            yield return Shot("07_credits", Eyes, Eyes + new Vector3(0f, -0.23f, 1f), 88f);
+            atlas.UI.Tray = AtlasTray.None;
+            yield return LearnerTexts(explorer);
             explorer.SetLanguage(AnatomyLanguage.Turkish);
             explorer.SelectConcept(explorer.BuildTree("muscles")[0].Concept.conceptId);
             atlas.UI.Tray = AtlasTray.View;
@@ -369,6 +376,44 @@ namespace PelVR.Anatomy.Atlas
             yield return Until(() => atlas.State == AtlasState.Classroom);
             yield return Wait(1f);
             CheckRestored(classroom, "after closing");
+        }
+
+        IEnumerable<string> ShownTexts() => atlas.UI.GetComponentsInChildren<TMPro.TMP_Text>().Select(t => t.text);
+
+        // Working notes of the data: never in the panels, in any language.
+        static readonly System.Text.RegularExpressions.Regex Internal = new System.Text.RegularExpressions.Regex(
+            @"draft|taslak|rascunho|expert review|uzman onay|revisão especializada|course material pages|ders materyali sayfa|ESEP|\b[IVX]+:\d|Parte I|pending|concept_id|proposed|unverified|registered|TODO|translation",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        IEnumerator LearnerTexts(ExplorerV34Controller explorer)
+        {
+            var found = new HashSet<string>();
+            int cards = 0;
+            var ids = explorer.Education.concepts.Where(c => AnatomyEducationCatalog.IsLearningItem(c)).ToList();
+            foreach (AnatomyLanguage language in Enum.GetValues(typeof(AnatomyLanguage)))
+            {
+                explorer.SetLanguage(language);
+                foreach (var concept in ids)
+                {
+                    var entry = explorer.ResolveConcept(concept, null);
+                    if (entry != null) explorer.SelectEntry(entry); else atlas.UI.ShowInfo(concept);
+                    yield return null;
+                    yield return null;
+                    cards++;
+                    foreach (var text in ShownTexts().Where(t => Internal.IsMatch(t))) found.Add(text);
+                }
+                atlas.UI.Section = AtlasSection.Pelvimetry;
+                foreach (var state in explorer.Pelvimetry.States)
+                {
+                    explorer.ShowMeasurement(state.Record.id);
+                    yield return null;
+                    yield return null;
+                    foreach (var text in ShownTexts().Where(t => Internal.IsMatch(t))) found.Add(text);
+                }
+                atlas.UI.Section = AtlasSection.None;
+            }
+            Check(found.Count == 0, $"no review states, course pages or ids in {cards} cards {string.Join(" / ", found.Take(6))}");
+            explorer.ClearSelection();
         }
 
         bool PointAtModel(Hand hand)

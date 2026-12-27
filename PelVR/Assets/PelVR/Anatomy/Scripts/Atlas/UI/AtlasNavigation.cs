@@ -286,7 +286,7 @@ namespace PelVR.Anatomy.Atlas
         }
 
         void EntryRow(ConceptEntry entry, int depth) =>
-            ListRow(list, entry.GetName(Language) + (UI.ShowTechnical ? "  [" + entry.Key + "]" : ""), () => Explorer.SelectEntry(entry), depth, () => Explorer.Multi.Contains(entry));
+            ListRow(list, entry.GetName(Language), () => Explorer.SelectEntry(entry), depth, () => Explorer.Multi.Contains(entry));
 
         void AtlasEntries()
         {
@@ -346,10 +346,9 @@ namespace PelVR.Anatomy.Atlas
             if (current != null)
             {
                 Label(content, current.Record.name.Get(Language), Kit.bodySize, ThemeColor.TextPrimary, FontStyles.Bold);
-                Label(content, current.Supported ? $"{Ui("model_value")}: {tool.ValueText(Language)}" : Ui("measurement_not_computed"), Kit.bodySize, ThemeColor.TextPrimary);
-                if (!string.IsNullOrEmpty(current.Record.textbookReference))
-                    Label(content, $"{Ui("textbook_reference")}: {current.Record.textbookReference}", Kit.smallSize, ThemeColor.TextMuted);
-                Label(content, Ui("pending_review"), Kit.smallSize, ThemeColor.AccentSoft, FontStyles.Bold);
+                Label(content, current.Supported ? $"{LearnerText.WithoutNote(Ui("model_value"))}: {tool.ValueText(Language)}" : Ui("measurement_not_computed"), Kit.bodySize, ThemeColor.TextPrimary);
+                string reference = LearnerText.WithoutPages(current.Record.textbookReference);
+                if (reference.Length > 0) Label(content, $"{Ui("reference_value")}: {reference}", Kit.smallSize, ThemeColor.TextMuted);
                 if (current.Supported) Button(content, Ui("suitable_view"), Explorer.ApplyMeasurementView, "view");
             }
             Button(content, Ui("exit_pelvimetry"), () => UI.Section = AtlasSection.None, "clear");

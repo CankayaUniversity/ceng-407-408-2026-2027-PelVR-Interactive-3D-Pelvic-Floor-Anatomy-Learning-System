@@ -93,6 +93,7 @@ namespace PelVR.Anatomy.Atlas
         protected override void Build()
         {
             if (tray == AtlasTray.Settings) BuildSettings();
+            else if (tray == AtlasTray.Credits) BuildCredits();
             else if (tray == AtlasTray.View) BuildViews();
             else BuildMore();
         }
@@ -115,12 +116,22 @@ namespace PelVR.Anatomy.Atlas
                 var b = Button(labels, Ui(LabelKey(m)), () => { Explorer.SetLabelMode(m); UI.Invalidate<AtlasTopBar>(); });
                 Bind(b.Button, () => b.SetOn(Explorer.Labels.Mode == m));
             }
+            if (AnatomyCredits.Current != null) Button(Root, Ui("model_info"), () => UI.Tray = AtlasTray.Credits, "info", height: Kit.rowHeight, ghost: true);
             if (Explorer.Mode != ExplorerMode.Atlas) return;
-            var extra = EqualRow(Root);
-            var landmarks = Button(extra, Ui("show_all_landmarks"), () => Explorer.ShowAllLandmarks(!Explorer.AllLandmarksShown));
+            var landmarks = Button(Root, Ui("show_all_landmarks"), () => Explorer.ShowAllLandmarks(!Explorer.AllLandmarksShown));
             Bind(landmarks.Button, () => landmarks.SetOn(Explorer.AllLandmarksShown));
-            var technical = Button(extra, Ui("show_technical"), () => UI.SetTechnical(!UI.ShowTechnical));
-            Bind(technical.Button, () => technical.SetOn(UI.ShowTechnical));
+        }
+
+        void BuildCredits()
+        {
+            var header = Row(Root);
+            Size(Label(header, Ui("model_info"), Kit.headingSize, ThemeColor.TextPrimary, FontStyles.Bold).gameObject, flexible: 1f);
+            Button(header, null, () => UI.Tray = AtlasTray.None, "clear", 60f, 60f, ghost: true);
+            foreach (var entry in AnatomyCredits.Current.For(Explorer.Selection.Database))
+            {
+                Label(Root, entry.title, Kit.smallSize, ThemeColor.TextPrimary, FontStyles.Bold);
+                Label(Root, $"{entry.creator}\n{entry.link}\n{entry.licence}. {entry.changes}", Kit.smallSize * 0.86f, ThemeColor.TextMuted);
+            }
         }
 
         void BuildViews()

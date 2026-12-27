@@ -41,6 +41,8 @@ namespace PelVR.Anatomy.Explorer
         private Text title, tooltip, hoverText, measureLabel;
         private RectTransform tooltipBox;
         private Selectable tooltipOwner;
+        [Tooltip("Offers ids, meshes and review states in Atlas mode. For development; students don't see them.")]
+        [SerializeField] private bool developerDetails;
         private bool leftOpen = true, rightOpen = true, extraOpen, showTechnical, presetsOpen = true, layersOpen = true;
         private EducationConcept infoOnly;
         private readonly HashSet<string> expanded = new HashSet<string>();
@@ -157,7 +159,7 @@ namespace PelVR.Anatomy.Explorer
             var lm = Btn(row, "", () => controller.ShowAllLandmarks(!controller.AllLandmarksShown), 170, 34);
             Bind(() => { lm.Item1.gameObject.SetActive(controller.Mode == ExplorerMode.Atlas); lm.Item2.text = Ui("show_all_landmarks"); SetActive(lm, controller.AllLandmarksShown); });
             var tech = Btn(row, "", () => { showTechnical = !showTechnical; RefreshCard(); }, 150, 34);
-            Bind(() => { tech.Item1.gameObject.SetActive(controller.Mode == ExplorerMode.Atlas); tech.Item2.text = Ui("show_technical"); SetActive(tech, showTechnical); });
+            Bind(() => { tech.Item1.gameObject.SetActive(developerDetails && controller.Mode == ExplorerMode.Atlas); tech.Item2.text = Ui("show_technical"); SetActive(tech, showTechnical); });
         }
 
         private void BuildLeft()
@@ -606,7 +608,6 @@ namespace PelVR.Anatomy.Explorer
             }
             if (c != null)
             {
-                Flow(cardRoot, Ui("pending_review"), 12, Warning, FontStyle.Bold);
                 bool any = false;
                 if (c.hasDefinition) { Field("definition", c.definition.Get(L)); any = true; }
                 if (c.hasLocation) { Field("location", c.location.Get(L)); any = true; }
@@ -621,27 +622,15 @@ namespace PelVR.Anatomy.Explorer
                 foreach (var id in c.children) { var x = Edu.Get(id); if (x != null && AnatomyEducationCatalog.IsLearningItem(x)) rel.Add(x); }
                 foreach (var id in c.modelContacts) { var x = Edu.Get(id); if (x != null && AnatomyEducationCatalog.IsLearningItem(x) && !rel.Contains(x)) rel.Add(x); }
                 RelatedBlock("related", rel);
-                if (!string.IsNullOrEmpty(c.coursePages)) Flow(cardRoot, Ui("course_pages") + ": " + c.coursePages, 13, TextDark, FontStyle.Normal);
-                if (c.sources.Length > 0)
-                {
-                    var lines = new List<string>();
-                    foreach (var s in c.sources) { var src = Edu.GetSource(s); lines.Add("• " + (src != null ? src.title : s) + (s.Contains(":") ? " (" + s.Substring(s.IndexOf(':') + 1) + ")" : "")); }
-                    Collapsible("sources", string.Join("\n", lines));
-                }
-                var model = new List<string>();
-                if (primary != null)
-                {
-                    var mesh = controller.Selection.Database.GetMesh(primary.PrimaryStructureId ?? (primary.Parts.Count > 0 ? primary.Parts[0].StructureId : ""));
-                    if (mesh != null && !string.IsNullOrEmpty(mesh.geometrySource)) model.Add(mesh.geometrySource);
-                    if (mesh != null && mesh.licensePending) model.Add(controller.Selection.Database.Ui("license_pending", L));
-                }
-                if (c.modelContacts.Length > 0) model.Add(Ui("model_contacts_note"));
-                if (model.Count > 0) Collapsible("model_info", string.Join("\n", model));
-                if (controller.Mode == ExplorerMode.Atlas && showTechnical)
+                var mesh = primary != null ? controller.Selection.Database.GetMesh(primary.PrimaryStructureId ?? (primary.Parts.Count > 0 ? primary.Parts[0].StructureId : "")) : null;
+                var credit = mesh != null && mesh.geometrySource != null && AnatomyCredits.Current != null
+                    ? AnatomyCredits.Current.entries.Find(x => mesh.geometrySource.IndexOf(x.source, StringComparison.OrdinalIgnoreCase) >= 0) : null;
+                if (credit != null) Collapsible("model_info", AnatomyCredits.Describe(credit));
+                if (developerDetails && controller.Mode == ExplorerMode.Atlas && showTechnical)
                     Collapsible("show_technical", "concept_id: " + c.conceptId + (primary != null ? "\nselection: " + primary.Key + "\nmesh: " + string.Join(", ", controller.Selection.StructuresOf(primary)) : "") +
                         "\nmodel: " + c.modelStatus + " | " + c.licenseStatus + " | " + c.reviewStatus + (string.IsNullOrEmpty(c.infoNote) ? "" : "\n" + c.infoNote), true);
             }
-            else if (controller.Mode == ExplorerMode.Atlas && showTechnical && primary != null)
+            else if (developerDetails && controller.Mode == ExplorerMode.Atlas && showTechnical && primary != null)
                 Collapsible("show_technical", "selection: " + primary.Key + "\nkind: " + primary.Kind + "\nmesh: " + string.Join(", ", controller.Selection.StructuresOf(primary)), true);
         }
 
@@ -729,10 +718,10 @@ namespace PelVR.Anatomy.Explorer
             var cur = tool.Current;
             if (cur == null) return;
             Flow(pelvRoot, cur.Record.name.Get(L), 17, TextDark, FontStyle.Bold);
-            Flow(pelvRoot, Ui("pending_review"), 12, Warning, FontStyle.Bold);
-            if (cur.Supported) Flow(pelvRoot, Ui("model_value") + ": " + tool.ValueText(L), 15, TextDark, FontStyle.Normal);
+            if (cur.Supported) Flow(pelvRoot, LearnerText.WithoutNote(Ui("model_value")) + ": " + tool.ValueText(L), 15, TextDark, FontStyle.Normal);
             else Flow(pelvRoot, Ui("measurement_not_computed"), 14, TextGrey, FontStyle.Italic);
-            if (!string.IsNullOrEmpty(cur.Record.textbookReference)) Flow(pelvRoot, Ui("textbook_reference") + ": " + cur.Record.textbookReference, 13, TextDark, FontStyle.Normal);
+            var reference = LearnerText.WithoutPages(cur.Record.textbookReference);
+            if (reference.Length > 0) Flow(pelvRoot, Atlas.AtlasStrings.Get("reference_value", L) + ": " + reference, 13, TextDark, FontStyle.Normal);
             if (cur.Supported) Btn(pelvRoot, Ui("suitable_view"), () => controller.ApplyMeasurementView(), 0, 26);
         }
 

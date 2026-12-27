@@ -48,6 +48,7 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             var kit = Asset<AtlasUIKit>("AtlasUIKit", FillKit);
             var book = BuildBookPrefab(settings);
             if (AssetDatabase.LoadAssetAtPath<AnatomyEducationCatalog>(AtlasSetup.CorePath) == null) AtlasSetup.UpdateCore();
+            AtlasSetup.EnsureCredits();
 
             if (File.Exists(ScenePath)) File.Copy(LabScene, ScenePath, true); // keeps the scene's GUID
             else if (!AssetDatabase.CopyAsset(LabScene, ScenePath)) throw new IOException("Could not copy " + LabScene);

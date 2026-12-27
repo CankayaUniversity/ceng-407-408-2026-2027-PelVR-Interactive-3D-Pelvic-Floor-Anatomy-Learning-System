@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace PelVR.Anatomy.Atlas
 {
-    /// <summary>What is known about the selected structure, with the same fields and draft notice as the desktop explorer.</summary>
+    /// <summary>What is known about the selected structure, as far as the data has it. Review states, course pages and sources stay in the data.</summary>
     public class AtlasInfoCard : AtlasPanel
     {
         readonly HashSet<string> open = new HashSet<string>();
@@ -42,8 +42,6 @@ namespace PelVR.Anatomy.Atlas
 
             var body = Scroll(Root, UI.Layout.Get(Id).maxHeight);
             if (concept != null) Concept(body, primary, concept);
-            else if (UI.ShowTechnical && Explorer.Mode == ExplorerMode.Atlas)
-                Collapsible(body, "show_technical", $"selection: {primary.Key}\nkind: {primary.Kind}\nmesh: {string.Join(", ", Explorer.Selection.StructuresOf(primary))}");
             Selected(body);
             FitScroll(body);
         }
@@ -59,7 +57,6 @@ namespace PelVR.Anatomy.Atlas
 
         void Concept(RectTransform body, ConceptEntry primary, EducationConcept concept)
         {
-            Label(body, Ui("pending_review"), Kit.smallSize, ThemeColor.AccentSoft, FontStyles.Bold);
             bool any = false;
             void Field(bool has, string key, LocalizedName text)
             {
@@ -96,33 +93,6 @@ namespace PelVR.Anatomy.Atlas
             Relate(concept.children);
             Relate(concept.modelContacts);
             Links(body, "related", related);
-            if (!string.IsNullOrEmpty(concept.coursePages)) Label(body, $"{Ui("course_pages")}: {concept.coursePages}", Kit.smallSize, ThemeColor.TextMuted);
-
-            if (concept.sources.Length > 0)
-            {
-                var lines = new List<string>();
-                foreach (var s in concept.sources)
-                {
-                    var source = education.GetSource(s);
-                    int colon = s.IndexOf(':');
-                    lines.Add("• " + (source != null ? source.title : s) + (colon >= 0 ? " (" + s.Substring(colon + 1) + ")" : ""));
-                }
-                Collapsible(body, "sources", string.Join("\n", lines));
-            }
-            var model = new List<string>();
-            if (primary != null)
-            {
-                var mesh = Explorer.Selection.Database.GetMesh(primary.PrimaryStructureId ?? (primary.Parts.Count > 0 ? primary.Parts[0].StructureId : ""));
-                if (mesh != null && !string.IsNullOrEmpty(mesh.geometrySource)) model.Add(mesh.geometrySource);
-                if (mesh != null && mesh.licensePending) model.Add(Explorer.Selection.Database.Ui("license_pending", Language));
-            }
-            if (concept.modelContacts.Length > 0) model.Add(Ui("model_contacts_note"));
-            if (model.Count > 0) Collapsible(body, "model_info", string.Join("\n", model));
-            if (Explorer.Mode == ExplorerMode.Atlas && UI.ShowTechnical)
-                Collapsible(body, "show_technical", "concept_id: " + concept.conceptId
-                    + (primary != null ? "\nselection: " + primary.Key + "\nmesh: " + string.Join(", ", Explorer.Selection.StructuresOf(primary)) : "")
-                    + $"\nmodel: {concept.modelStatus} | {concept.licenseStatus} | {concept.reviewStatus}"
-                    + (string.IsNullOrEmpty(concept.infoNote) ? "" : "\n" + concept.infoNote));
         }
 
         const int ShownLinks = 4;
@@ -142,13 +112,6 @@ namespace PelVR.Anatomy.Atlas
                 if (entry == null) b.Label.fontStyle = FontStyles.Italic;
             }
             if (!all) Button(body, "+" + (concepts.Count - ShownLinks), () => { open.Add(key); Invalidate(); }, height: Kit.rowHeight);
-        }
-
-        void Collapsible(RectTransform body, string key, string text)
-        {
-            bool shown = open.Contains(key);
-            Button(body, Ui(key), () => { if (!open.Remove(key)) open.Add(key); Invalidate(); }, shown ? "down" : "right", height: Kit.rowHeight, alignment: TextAlignmentOptions.MidlineLeft);
-            if (shown) Label(body, text, Kit.smallSize, ThemeColor.TextMuted);
         }
 
         void Selected(RectTransform body)

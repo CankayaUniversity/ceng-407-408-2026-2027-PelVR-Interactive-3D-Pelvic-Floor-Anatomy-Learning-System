@@ -75,6 +75,26 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             Debug.Log(Report(Inspect()));
         }
 
+        const string CreditsPath = "Assets/Resources/" + AnatomyCredits.ResourcePath + ".asset";
+
+        /// <summary>From the ThirdPartyAttribution files of the models. Created once; edit the asset afterwards.</summary>
+        public static void EnsureCredits()
+        {
+            if (AssetDatabase.LoadAssetAtPath<AnatomyCredits>(CreditsPath) != null) return;
+            var credits = ScriptableObject.CreateInstance<AnatomyCredits>();
+            void Add(string source, string title, string creator, string link, string licence, string changes) =>
+                credits.entries.Add(new AnatomyCredits.Entry { source = source, title = title, creator = creator, link = link, licence = licence, changes = changes });
+            Add("3DPX-014841", "Pelvis Bone Set, Adult Female, Anatomical, Whole/Articulated", "MakerDoc20852, NIH 3D 3DPX-014841", "https://3d.nih.gov/entries/3DPX-014841",
+                "CC BY-NC-SA 4.0", "Changed for PelVR: units, artifact cleanup, region data and pivots.");
+            Add("Ligaments of the Female Pelvis", "Ligaments of the Female Pelvis", "University of Dundee School of Medicine",
+                "https://sketchfab.com/3d-models/ligaments-of-the-female-pelvis-34f74adaf3ec4105b987f6162ed85eef",
+                "CC BY 4.0", "Changed for PelVR: fitted to the bone model, simplified, region data and names added.");
+            Add("Pelvic Visualiser v3", "Female Pelvic Floor Visualiser v3", "A. Talimian, H. Čechová, M. Jansová, L. Hynčík, University of West Bohemia in Pilsen", "https://doi.org/10.5281/zenodo.17423100",
+                "MIT (licence of the Zenodo record)", "Changed for PelVR: units, fitted to the bone model, contact repairs, region data and names added.");
+            AssetDatabase.CreateAsset(credits, CreditsPath);
+            AssetDatabase.SaveAssetIfDirty(credits);
+        }
+
         /// <summary>Batch: prepares the local model from the imported package and reports; exit code 1 if something required is missing.</summary>
         public static void PrepareBatch()
         {

@@ -29,6 +29,7 @@ namespace PelVR.Anatomy.Atlas
                 "Yan tuş (grip) yalnızca işaret ettiğiniz parçayı tutar. Her elinizle ayrı bir parça tutabilirsiniz; yerine yaklaştırınca parça oturur.",
                 "The grip takes only the part you point at. Each hand can hold its own part; near its place a part snaps back in.",
                 "O botão lateral pega apenas na peça apontada. Cada mão pode segurar uma peça; perto do seu lugar, a peça encaixa."),
+            ["reference_value"] = new LocalizedText("Referans değer", "Reference value", "Valor de referência"),
             ["no_descriptions"] = new LocalizedText(
                 "Açıklama metinleri bu bilgisayarda yüklü değil. Yapı adları ve model araçları kullanılabilir.",
                 "The descriptions are not installed on this computer. Structure names and model tools work.",

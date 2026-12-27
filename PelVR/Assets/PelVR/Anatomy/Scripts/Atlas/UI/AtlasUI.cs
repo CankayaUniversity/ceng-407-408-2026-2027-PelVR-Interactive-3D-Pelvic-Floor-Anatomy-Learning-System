@@ -6,7 +6,7 @@ using UnityEngine;
 namespace PelVR.Anatomy.Atlas
 {
     public enum AtlasSection { None, Layers, Views, Structures, Pelvimetry, Assembly }
-    public enum AtlasTray { None, Settings, View, More }
+    public enum AtlasTray { None, Settings, View, More, Credits }
 
     /// <summary>
     /// The immersive lab interface: top bar, compact navigation with one section open at a time, info card for the selection and a
@@ -36,7 +36,6 @@ namespace PelVR.Anatomy.Atlas
         /// <summary>Concept shown in the card without a selection (structures the model doesn't have).</summary>
         public EducationConcept InfoOnly { get; private set; }
         public bool CardOpen { get; private set; } = true;
-        public bool ShowTechnical { get; private set; }
         public AnatomicalView View { get; private set; }
 
         public AtlasSection Section
@@ -78,6 +77,7 @@ namespace PelVR.Anatomy.Atlas
                 panels.Add(new AtlasInfoTab(this));
                 panels.Add(new AtlasToolbar(this));
                 panels.Add(new AtlasTrayPanel(this, AtlasTray.Settings, "settings"));
+                panels.Add(new AtlasTrayPanel(this, AtlasTray.Credits, "settings"));
                 panels.Add(new AtlasTrayPanel(this, AtlasTray.View, "tray"));
                 panels.Add(new AtlasTrayPanel(this, AtlasTray.More, "tray"));
             }
@@ -195,7 +195,6 @@ namespace PelVR.Anatomy.Atlas
         }
 
         public void SetCard(bool on) { CardOpen = on; MarkChanged(); }
-        public void SetTechnical(bool on) { ShowTechnical = on; InvalidateAll(); }
 
         public void SetView(AnatomicalView view)
         {

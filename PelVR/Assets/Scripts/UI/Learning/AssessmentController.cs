@@ -156,7 +156,7 @@ namespace PelVR.UI
                 bool hasModel = AnatomySelection.Structures.Count > 0;
                 introText.text = hasModel
                     ? string.Format(LabStrings.Get("assess.intro"), FindCount, PlaceCount) + "\n\n" +
-                      LabStrings.Get("assess.draft") + " " + LabStrings.Get("assess.local")
+                      LabStrings.Get("assess.local")
                     : LabStrings.Get("assess.empty");
                 if (startButton != null) startButton.interactable = hasModel;
                 recordText.text = BestScore >= 0 ? string.Format(LabStrings.Get("assess.best"), BestScore, LastScore) : string.Empty;

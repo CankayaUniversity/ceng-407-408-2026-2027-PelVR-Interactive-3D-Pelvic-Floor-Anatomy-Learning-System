@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 781cac2eca2f7674e8d397258a76d60e, type: 3}
+  m_Name: AnatomyCredits
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.Explorer.AnatomyCredits
+  entries:
+  - source: 3DPX-014841
+    title: Pelvis Bone Set, Adult Female, Anatomical, Whole/Articulated
+    creator: MakerDoc20852, NIH 3D 3DPX-014841
+    link: https://3d.nih.gov/entries/3DPX-014841
+    licence: CC BY-NC-SA 4.0
+    changes: 'Changed for PelVR: units, artifact cleanup, region data and pivots.'
+  - source: Ligaments of the Female Pelvis
+    title: Ligaments of the Female Pelvis
+    creator: University of Dundee School of Medicine
+    link: https://sketchfab.com/3d-models/ligaments-of-the-female-pelvis-34f74adaf3ec4105b987f6162ed85eef
+    licence: CC BY 4.0
+    changes: 'Changed for PelVR: fitted to the bone model, simplified, region data and names added.'
+  - source: Pelvic Visualiser v3
+    title: Female Pelvic Floor Visualiser v3
+    creator: "A. Talimian, H. \u010Cechov\xE1, M. Jansov\xE1, L. Hyn\u010D\xEDk, University of West Bohemia in Pilsen"
+    link: https://doi.org/10.5281/zenodo.17423100
+    licence: MIT (licence of the Zenodo record)
+    changes: 'Changed for PelVR: units, fitted to the bone model, contact repairs, region data and names added.'

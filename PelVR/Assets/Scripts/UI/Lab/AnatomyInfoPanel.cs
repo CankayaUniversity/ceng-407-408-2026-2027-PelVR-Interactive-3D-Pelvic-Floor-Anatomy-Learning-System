@@ -154,7 +154,7 @@ namespace PelVR.UI
                 Set(functionBody, info.function.Get(lang));
                 Set(clinicalBody, info.clinicalRelevance.Get(lang));
             }
-            if (draftNotice != null) draftNotice.SetActive(found && info.status == ContentStatus.Draft);
+            if (draftNotice != null) draftNotice.SetActive(false); // the review state stays in the data; students don't see it
         }
 
         static void Set(TMP_Text text, string value)
