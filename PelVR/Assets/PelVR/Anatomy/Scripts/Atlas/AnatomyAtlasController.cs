@@ -72,12 +72,6 @@ namespace PelVR.Anatomy.Atlas
         public void Open()
         {
             if (State != AtlasState.Classroom || ActivityMode.Active) return;
-            if (!session.HasContent)
-            {
-                Debug.LogWarning("PelVR atlas: the Education_v1 catalog is not on this computer, so the atlas can't open. Import the team's V3.4 explorer package.", this);
-                UIAudio.Play(UISound.Error);
-                return;
-            }
             closeRequested = false;
             transition = StartCoroutine(OpenRoutine());
         }

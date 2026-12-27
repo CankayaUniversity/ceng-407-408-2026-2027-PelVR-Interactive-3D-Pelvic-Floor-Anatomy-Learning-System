@@ -77,7 +77,7 @@ namespace PelVR.Anatomy.Atlas
                 Label(body, concept.infoText.Get(Language), Kit.bodySize, ThemeColor.TextPrimary);
                 any = true;
             }
-            if (!any) Label(body, Ui("no_description"), Kit.bodySize, ThemeColor.TextMuted, FontStyles.Italic);
+            if (!any) Label(body, Ui(UI.Atlas.Session.HasDescriptions ? "no_description" : "no_descriptions"), Kit.bodySize, ThemeColor.TextMuted, FontStyles.Italic);
             if (!concept.IsAvailable) Label(body, Ui("not_in_model"), Kit.smallSize, ThemeColor.TextMuted, FontStyles.Italic);
 
             var education = Explorer.Education;

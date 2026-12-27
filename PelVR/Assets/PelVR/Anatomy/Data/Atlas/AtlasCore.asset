@@ -1,0 +1,935 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db13f464a08fa164c8187fc7061ced2d, type: 3}
+  m_Name: AtlasCore
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.Explorer.AnatomyEducationCatalog
+  version: Education_v1_core
+  reviewStatus: pending_expert_review (no content is verified)
+  categories:
+  - id: bones
+    order: 1
+    active: 1
+    view: anterior
+    showLandmarks: 0
+    name:
+      en: Bones
+      tr: Kemikler
+      pt: Ossos
+      la: Ossa
+    selectableLayers:
+    - Bones
+    visibleLayers:
+    - Bones
+    referenceLayers: []
+  - id: joints
+    order: 2
+    active: 1
+    view: anterior
+    showLandmarks: 0
+    name:
+      en: Joints
+      tr: Eklemler
+      pt: "Articula\xE7\xF5es"
+      la: Articulationes
+    selectableLayers:
+    - Joints
+    visibleLayers:
+    - Joints
+    referenceLayers:
+    - Bones
+  - id: muscles
+    order: 3
+    active: 1
+    view: superior
+    showLandmarks: 0
+    name:
+      en: Muscles
+      tr: Kaslar
+      pt: "M\xFAsculos"
+      la: Musculi
+    selectableLayers:
+    - Muscles
+    visibleLayers:
+    - Muscles
+    referenceLayers:
+    - Bones
+  - id: ligaments_support
+    order: 4
+    active: 1
+    view: anterior
+    showLandmarks: 0
+    name:
+      en: Ligaments & Supporting Structures
+      tr: "Ba\u011Flar ve Destek Yap\u0131lar\u0131"
+      pt: Ligamentos e Estruturas de Suporte
+      la: Ligamenta et structurae sustentantes
+    selectableLayers:
+    - Ligaments
+    - ConnectiveTissue
+    visibleLayers:
+    - Ligaments
+    - ConnectiveTissue
+    referenceLayers:
+    - Bones
+  - id: pelvimetry
+    order: 5
+    active: 1
+    view: superior
+    showLandmarks: 1
+    name:
+      en: Pelvimetry
+      tr: Pelvimetri
+      pt: Pelvimetria
+      la: Pelvimetria
+    selectableLayers:
+    - Bones
+    visibleLayers:
+    - Bones
+    referenceLayers: []
+  - id: organs
+    order: 6
+    active: 0
+    view: anterior
+    showLandmarks: 0
+    name:
+      en: Organs
+      tr: Organlar
+      pt: "\xD3rg\xE3os"
+      la: Organa
+    selectableLayers: []
+    visibleLayers:
+    - Bones
+    referenceLayers: []
+  concepts: []
+  sources: []
+  uiStrings:
+  - key: learning_mode
+    text:
+      en: Learning
+      tr: "\xD6\u011Frenme"
+      pt: Aprendizagem
+      la: Learning
+  - key: atlas_mode
+    text:
+      en: Atlas
+      tr: Atlas
+      pt: Atlas
+      la: Atlas
+  - key: related
+    text:
+      en: Related structures
+      tr: "\u0130li\u015Fkili yap\u0131lar"
+      pt: Estruturas relacionadas
+      la: Related structures
+  - key: sources
+    text:
+      en: Sources
+      tr: Kaynaklar
+      pt: Fontes
+      la: Sources
+  - key: pending_review
+    text:
+      en: "Draft \u2014 awaiting expert review"
+      tr: "Taslak \u2014 uzman onay\u0131 bekliyor"
+      pt: "Rascunho \u2014 a aguardar revis\xE3o especializada"
+      la: "Draft \u2014 awaiting expert review"
+  - key: no_description
+    text:
+      en: No description yet
+      tr: "Hen\xFCz a\xE7\u0131klama yok"
+      pt: "Ainda sem descri\xE7\xE3o"
+      la: No description yet
+  - key: whole_model
+    text:
+      en: Whole model
+      tr: "T\xFCm model"
+      pt: Modelo completo
+      la: Whole model
+  - key: layers
+    text:
+      en: Layers
+      tr: Katmanlar
+      pt: Camadas
+      la: Layers
+  - key: views
+    text:
+      en: Views
+      tr: "Haz\u0131r g\xF6r\xFCn\xFCmler"
+      pt: Vistas
+      la: Views
+  - key: structures
+    text:
+      en: Structures
+      tr: "Anatomik yap\u0131lar"
+      pt: Estruturas
+      la: Structures
+  - key: extra_info
+    text:
+      en: Additional information (not in the 3D model)
+      tr: Ek bilgiler (3B modelde yok)
+      pt: "Informa\xE7\xE3o adicional (fora do modelo 3D)"
+      la: Additional information
+  - key: custom_view
+    text:
+      en: Custom view
+      tr: "\xD6zel g\xF6r\xFCn\xFCm"
+      pt: Vista personalizada
+      la: Custom view
+  - key: save_custom
+    text:
+      en: Save current as custom
+      tr: "Ge\xE7erli g\xF6r\xFCn\xFCm\xFC kaydet"
+      pt: Guardar vista atual
+      la: Save current as custom
+  - key: category_view
+    text:
+      en: Suggested view
+      tr: "\xD6nerilen g\xF6r\xFCn\xFCm"
+      pt: Vista sugerida
+      la: Suggested view
+  - key: focus
+    text:
+      en: Focus
+      tr: Odaklan
+      pt: Focar
+      la: Focus
+  - key: hide
+    text:
+      en: Hide
+      tr: Gizle
+      pt: Ocultar
+      la: Hide
+  - key: show
+    text:
+      en: Show
+      tr: "G\xF6ster"
+      pt: Mostrar
+      la: Show
+  - key: isolate
+    text:
+      en: Isolate
+      tr: "\u0130zole et"
+      pt: Isolar
+      la: Isolate
+  - key: ghost_others
+    text:
+      en: Others transparent
+      tr: "Di\u011Ferlerini saydamla\u015Ft\u0131r"
+      pt: Outros transparentes
+      la: Others transparent
+  - key: show_all
+    text:
+      en: Show all
+      tr: "T\xFCm\xFCn\xFC g\xF6ster"
+      pt: Mostrar tudo
+      la: Show all
+  - key: restore_view
+    text:
+      en: Restore visibility
+      tr: "\xD6nceki g\xF6r\xFCn\xFCrl\xFCk"
+      pt: Repor visibilidade
+      la: Restore visibility
+  - key: back_view
+    text:
+      en: Previous camera
+      tr: "\xD6nceki kamera"
+      pt: "C\xE2mara anterior"
+      la: Previous camera
+  - key: reset_camera
+    text:
+      en: Reset camera
+      tr: "Kameray\u0131 s\u0131f\u0131rla"
+      pt: "Repor c\xE2mara"
+      la: Reset camera
+  - key: reset_all
+    text:
+      en: Reset all
+      tr: "T\xFCm\xFCn\xFC s\u0131f\u0131rla"
+      pt: Repor tudo
+      la: Reset all
+  - key: clear_selection
+    text:
+      en: Clear selection
+      tr: "Se\xE7imi temizle"
+      pt: "Limpar sele\xE7\xE3o"
+      la: Clear selection
+  - key: undo
+    text:
+      en: Undo
+      tr: Geri al
+      pt: Anular
+      la: Undo
+  - key: redo
+    text:
+      en: Redo
+      tr: "\u0130leri al"
+      pt: Refazer
+      la: Redo
+  - key: multi_select
+    text:
+      en: Multi-select
+      tr: "\xC7oklu se\xE7im"
+      pt: "Sele\xE7\xE3o m\xFAltipla"
+      la: Multi-select
+  - key: selected_items
+    text:
+      en: Selected
+      tr: "Se\xE7ilenler"
+      pt: Selecionados
+      la: Selected
+  - key: hidden_items
+    text:
+      en: Hidden structures
+      tr: "Gizlenen yap\u0131lar"
+      pt: Estruturas ocultas
+      la: Hidden structures
+  - key: show_all_hidden
+    text:
+      en: Show all hidden
+      tr: "T\xFCm\xFCn\xFC geri getir"
+      pt: Mostrar todas
+      la: Show all hidden
+  - key: labels_off
+    text:
+      en: Labels off
+      tr: Etiket yok
+      pt: Sem etiquetas
+      la: Labels off
+  - key: labels_selected
+    text:
+      en: Selected label
+      tr: "Se\xE7ili etiket"
+      pt: Etiqueta selecionada
+      la: Selected label
+  - key: labels_basic
+    text:
+      en: Basic labels
+      tr: Temel etiketler
+      pt: "Etiquetas b\xE1sicas"
+      la: Basic labels
+  - key: both_sides
+    text:
+      en: Both sides
+      tr: "\u0130ki taraf"
+      pt: Ambos os lados
+      la: Both sides
+  - key: left
+    text:
+      en: Left
+      tr: Sol
+      pt: Esquerdo
+      la: Sinister
+  - key: right
+    text:
+      en: Right
+      tr: "Sa\u011F"
+      pt: Direito
+      la: Dexter
+  - key: side
+    text:
+      en: Side
+      tr: Taraf
+      pt: Lado
+      la: Side
+  - key: definition
+    text:
+      en: Definition
+      tr: "Tan\u0131m"
+      pt: "Defini\xE7\xE3o"
+      la: Definition
+  - key: location
+    text:
+      en: Location
+      tr: Konum
+      pt: "Localiza\xE7\xE3o"
+      la: Location
+  - key: function
+    text:
+      en: Function / significance
+      tr: "Fonksiyon / \xF6nem"
+      pt: "Fun\xE7\xE3o / import\xE2ncia"
+      la: Function
+  - key: group
+    text:
+      en: Group
+      tr: "Ba\u011Fl\u0131 oldu\u011Fu grup"
+      pt: Grupo
+      la: Group
+  - key: model_info
+    text:
+      en: Model and licence
+      tr: Model ve lisans
+      pt: "Modelo e licen\xE7a"
+      la: Model and licence
+  - key: pelvimetry_tool
+    text:
+      en: Pelvimetry
+      tr: Pelvimetri
+      pt: Pelvimetria
+      la: Pelvimetria
+  - key: exit_pelvimetry
+    text:
+      en: Exit pelvimetry
+      tr: "Pelvimetriden \xE7\u0131k"
+      pt: Sair da pelvimetria
+      la: Exit pelvimetry
+  - key: measurement_not_computed
+    text:
+      en: Not computed in this model
+      tr: "Bu modelde hesaplanmad\u0131"
+      pt: "N\xE3o calculado neste modelo"
+      la: Not computed
+  - key: suitable_view
+    text:
+      en: Suggested camera
+      tr: Uygun kamera
+      pt: "C\xE2mara sugerida"
+      la: Suggested camera
+  - key: show_all_landmarks
+    text:
+      en: Show all landmarks
+      tr: "T\xFCm landmark'lar\u0131 g\xF6ster"
+      pt: Mostrar todos os pontos
+      la: Show all landmarks
+  - key: region_hide_note
+    text:
+      en: Hides only this region of the bone
+      tr: "Kemi\u011Fin yaln\u0131zca bu b\xF6lgesi gizlenir"
+      pt: "Oculta apenas esta regi\xE3o do osso"
+      la: Region only
+  - key: mesh_hide_note
+    text:
+      en: Hides the whole structure
+      tr: "Yap\u0131n\u0131n tamam\u0131 gizlenir"
+      pt: Oculta a estrutura completa
+      la: Whole structure
+  - key: opacity
+    text:
+      en: Opacity
+      tr: "Opakl\u0131k"
+      pt: Opacidade
+      la: Opacity
+  - key: selectable
+    text:
+      en: Selectable
+      tr: "Se\xE7ilebilir"
+      pt: "Selecion\xE1vel"
+      la: Selectable
+  - key: atlas_entries
+    text:
+      en: All model entries
+      tr: "T\xFCm model giri\u015Fleri"
+      pt: Todas as entradas
+      la: All entries
+  - key: measurements
+    text:
+      en: Measurements
+      tr: "\xD6l\xE7\xFCmler"
+      pt: "Medi\xE7\xF5es"
+      la: Measurements
+  - key: coming_later
+    text:
+      en: Coming in a later phase
+      tr: "Sonraki a\u015Famada eklenecek"
+      pt: "Dispon\xEDvel numa fase posterior"
+      la: Coming in a later phase
+  - key: level_whole
+    text:
+      en: Whole structure
+      tr: "Yap\u0131n\u0131n tamam\u0131"
+      pt: Estrutura completa
+      la: Structura tota
+  - key: level_region
+    text:
+      en: Region
+      tr: "B\xF6lge"
+      pt: "Regi\xE3o"
+      la: Regio
+  - key: level_detail
+    text:
+      en: Detail
+      tr: Detay
+      pt: Detalhe
+      la: Detail
+  - key: model_value
+    text:
+      en: Model value (provisional)
+      tr: "Model de\u011Feri (ge\xE7ici)"
+      pt: "Valor no modelo (provis\xF3rio)"
+      la: Model value (provisional)
+  - key: textbook_reference
+    text:
+      en: Course reference
+      tr: "Ders referans\u0131"
+      pt: "Refer\xEAncia da disciplina"
+      la: Course reference
+  - key: not_in_model
+    text:
+      en: Not in the 3D model yet
+      tr: "Hen\xFCz 3B modelde yok"
+      pt: "Ainda n\xE3o existe no modelo 3D"
+      la: Not in the 3D model yet
+  - key: search
+    text:
+      en: Search
+      tr: Ara
+      pt: Pesquisar
+      la: Search
+  - key: show_technical
+    text:
+      en: Technical details
+      tr: "Teknik ayr\u0131nt\u0131lar"
+      pt: "Detalhes t\xE9cnicos"
+      la: Technical details
+  - key: reset_view
+    text:
+      en: Reset view
+      tr: "G\xF6r\xFCn\xFCm\xFC s\u0131f\u0131rla"
+      pt: Repor vista
+      la: Reset view
+  - key: model_contacts
+    text:
+      en: Touches in the model
+      tr: "Modelde temas etti\u011Fi yap\u0131lar"
+      pt: Contactos no modelo
+      la: Touches in the model
+  - key: course_pages
+    text:
+      en: Course material pages
+      tr: "Ders materyali sayfalar\u0131"
+      pt: "P\xE1ginas do material da disciplina"
+      la: Course material pages
+  - key: model_contacts_note
+    text:
+      en: Geometric contact in the 3D model, not an anatomical attachment statement.
+      tr: "3B modeldeki geometrik temas; anatomik tutunma bilgisi de\u011Fildir."
+      pt: "Contacto geom\xE9trico no modelo 3D, n\xE3o uma afirma\xE7\xE3o de inser\xE7\xE3o anat\xF3mica."
+      la: Geometric contact in the 3D model, not an anatomical attachment statement.
+  - key: parent
+    text:
+      en: Part of
+      tr: "Ba\u011Fl\u0131 oldu\u011Fu yap\u0131"
+      pt: Faz parte de
+      la: Part of
+  - key: children
+    text:
+      en: Contains
+      tr: "\u0130\xE7erdi\u011Fi yap\u0131lar"
+      pt: "Cont\xE9m"
+      la: Contains
+  explorer:
+    defaultPreset: bones_muscles
+    defaultCamera: anterior
+    defaultMode: learning
+    defaultLabels: selected
+    layers:
+    - id: Bones
+      name:
+        en: Bones
+        tr: Kemikler
+        pt: Ossos
+        la: Ossa
+      active: 1
+    - id: Muscles
+      name:
+        en: Muscles
+        tr: Kaslar
+        pt: "M\xFAsculos"
+        la: Musculi
+      active: 1
+    - id: Ligaments
+      name:
+        en: Ligaments
+        tr: "Ba\u011Flar"
+        pt: Ligamentos
+        la: Ligamenta
+      active: 1
+    - id: ConnectiveTissue
+      name:
+        en: Connective tissue
+        tr: "Ba\u011F dokusu"
+        pt: Tecido conjuntivo
+        la: Textus connectivus
+      active: 1
+    - id: Joints
+      name:
+        en: Joints
+        tr: Eklemler
+        pt: "Articula\xE7\xF5es"
+        la: Articulationes
+      active: 1
+    - id: Organs
+      name:
+        en: Organs
+        tr: Organlar
+        pt: "\xD3rg\xE3os"
+        la: Organa
+      active: 0
+    presets:
+    - id: whole_model
+      name:
+        en: Whole model
+        tr: "T\xFCm model"
+        pt: Modelo completo
+        la: Whole model
+      layers:
+      - layer: Bones
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Muscles
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Ligaments
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: ConnectiveTissue
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Joints
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      opensTool: 
+    - id: bones_only
+      name:
+        en: Bones only
+        tr: "Yaln\u0131zca kemikler"
+        pt: Apenas ossos
+        la: Bones only
+      layers:
+      - layer: Bones
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Muscles
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Ligaments
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: ConnectiveTissue
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Joints
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      opensTool: 
+    - id: bones_muscles
+      name:
+        en: Bones and muscles
+        tr: Kemikler ve kaslar
+        pt: "Ossos e m\xFAsculos"
+        la: Bones and muscles
+      layers:
+      - layer: Bones
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Muscles
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Ligaments
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: ConnectiveTissue
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Joints
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      opensTool: 
+    - id: pelvic_floor_muscles
+      name:
+        en: Pelvic floor muscles
+        tr: "Pelvik taban kaslar\u0131"
+        pt: "M\xFAsculos do pavimento p\xE9lvico"
+        la: Pelvic floor muscles
+      layers:
+      - layer: Bones
+        visible: 1
+        opacity: 0.35
+        selectable: 0
+        concepts: []
+      - layer: Muscles
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts:
+        - pelvic_diaphragm
+        - superficial_perineal_muscles
+      - layer: Ligaments
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: ConnectiveTissue
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Joints
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      opensTool: 
+    - id: bones_joints
+      name:
+        en: Bones and joints
+        tr: Kemikler ve eklemler
+        pt: "Ossos e articula\xE7\xF5es"
+        la: Bones and joints
+      layers:
+      - layer: Bones
+        visible: 1
+        opacity: 0.6
+        selectable: 1
+        concepts: []
+      - layer: Muscles
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Ligaments
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: ConnectiveTissue
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Joints
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      opensTool: 
+    - id: bones_ligaments
+      name:
+        en: Bones and ligaments
+        tr: "Kemikler ve ba\u011Flar"
+        pt: Ossos e ligamentos
+        la: Bones and ligaments
+      layers:
+      - layer: Bones
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Muscles
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Ligaments
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: ConnectiveTissue
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Joints
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      opensTool: 
+    - id: core_support
+      name:
+        en: Core support structures
+        tr: "Temel destek yap\u0131lar\u0131"
+        pt: Estruturas de suporte principais
+        la: Core support structures
+      layers:
+      - layer: Bones
+        visible: 1
+        opacity: 0.35
+        selectable: 0
+        concepts: []
+      - layer: Ligaments
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts:
+        - sacroiliac_and_sacropelvic_ligaments
+        - pubic_symphysis_complex
+      - layer: ConnectiveTissue
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts:
+        - pelvic_floor_connective_tissue
+        - pelvic_membranes_and_fascia
+      - layer: Muscles
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Joints
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      opensTool: 
+    - id: pelvimetry
+      name:
+        en: Pelvimetry view
+        tr: "Pelvimetri g\xF6r\xFCn\xFCm\xFC"
+        pt: Vista de pelvimetria
+        la: Pelvimetry view
+      layers:
+      - layer: Bones
+        visible: 1
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Muscles
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Ligaments
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: ConnectiveTissue
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      - layer: Joints
+        visible: 0
+        opacity: 1
+        selectable: 1
+        concepts: []
+      opensTool: pelvimetry
+    categoryPreset:
+    - key: bones
+      value: bones_only
+    - key: muscles
+      value: bones_muscles
+    - key: ligaments_support
+      value: bones_ligaments
+    - key: joints
+      value: bones_joints
+    - key: pelvimetry
+      value: pelvimetry
+    displayParent:
+    - key: hip_joint_capsule
+      value: hip_joint
+    - key: sacroiliac_joint_tissue
+      value: sacroiliac_joint
+    - key: interpubic_disc
+      value: pubic_symphysis
+    - key: vertebral_arch
+      value: lumbar_vertebrae
+    - key: vertebral_body
+      value: lumbar_vertebrae
+    - key: l4l5_articulation
+      value: lumbar_spinal_joints
+    - key: acetabular_labrum
+      value: hip_joint
+    - key: hip_articular_cartilage
+      value: hip_joint
+    - key: transverse_acetabular_ligament
+      value: hip_joint
+    extraParents:
+    - key: acetabulum
+      value: hip_joint
+    - key: ischiopubic_ramus
+      value: pubis
+    - key: pubic_symphysis_surface
+      value: pubis
+    - key: sacroiliac_joint_surface
+      value: sacrum
+    - key: obturator_foramen
+      value: pubis
+    - key: obturator_foramen
+      value: ischium
+    - key: levator_tendinous_arch
+      value: levator_ani
+    - key: perineal_body
+      value: superficial_perineal_muscles
+    - key: anococcygeal_body
+      value: levator_ani
+    sections:
+    - bones
+    - muscles
+    - ligaments_support
+    - joints
+    opacityStep: 0.05
+    ghostLevel: 0.2
+    questOpacityLevels:
+    - 0
+    - 0.25
+    - 0.5
+    - 1
+    basicLabelMax: 8
+    basicLabelConcepts:
+    - hip_bone
+    - sacrum
+    - coccyx
+    - femur
+    - l5
+    - ilium
+    - ischium
+    - pubis
+    - sacral_promontory
+    - ischial_spine
+    - ischial_tuberosity
+    - levator_ani
+    - coccygeus
+    - obturator_internus
+    - sacrospinous_ligament
+    - sacrotuberous_ligament
+    - iliolumbar_ligament
+    - inguinal_ligament
+    - anterior_longitudinal_ligament
+    - perineal_body
+    - perineal_membrane
+    - sacroiliac_joint
+    - pubic_symphysis
+    - hip_joint_capsule
+    - obturator_membrane

@@ -49,6 +49,8 @@ namespace PelVR.Anatomy.Atlas
         class TestInteractor : XRBaseInteractor { }
 
         public static string OutputFolder = "";
+        /// <summary>Runs the short test for a computer without the education package.</summary>
+        public static bool NamesOnly;
         public static Action<int> Finished;
 
         static readonly Vector3 Eyes = new Vector3(0f, 1.55f, 0.15f);
@@ -70,7 +72,7 @@ namespace PelVR.Anatomy.Atlas
             view.nearClipPlane = 0.05f;
             view.enabled = false;
             yield return Wait(4.5f); // rig, simulator and panels settle
-            var run = Run();
+            var run = NamesOnly ? RunNamesOnly() : Run();
             while (true)
             {
                 bool more;
@@ -321,6 +323,52 @@ namespace PelVR.Anatomy.Atlas
                 Check(parts.IsAligned, $"open/close {i + 1}: all parts in place");
             }
             Check(VisibleModels() == 1, "one anatomy model at the end");
+        }
+
+        // ------------------------------------------------------------------ without the education package
+
+        IEnumerator RunNamesOnly()
+        {
+            var classroom = Capture();
+            atlas.Session.ForgetDescriptions();
+            Check(!atlas.Session.HasDescriptions, "no education catalog");
+            atlas.Open();
+            yield return Until(() => atlas.State == AtlasState.Atlas);
+            Check(atlas.State == AtlasState.Atlas, "the atlas opens without it");
+            var explorer = atlas.Session.Controller;
+            var whole = atlas.Model.Selection.Bindings.Select(b => explorer.Selection.Catalog.GetWhole(b.StructureId)).Where(e => e != null).ToList();
+            log.AppendLine($"{atlas.Model.Selection.Bindings.Count} meshes, {explorer.Education.concepts.Count} structures from the model's own data, model {atlas.Model.Selection.transform.root.name}");
+            Check(whole.All(e => explorer.ConceptOf(e) != null && explorer.ConceptOf(e).name.Get(AnatomyLanguage.English).Length > 0), "every mesh has a named structure");
+            Check(explorer.Education.concepts.All(c => !c.hasInfoText && !c.hasDefinition && !c.hasLocation && !c.hasFunction), "no description is made up");
+            foreach (var category in explorer.Config.sections.Where(s => s != "pelvimetry"))
+                log.AppendLine($"list {category}: {explorer.BuildTree(category).Count} entries");
+            Check(explorer.BuildTree("bones").Count > 0, "structures are listed");
+            explorer.SelectEntry(whole[0]);
+            foreach (var section in new[] { AtlasSection.Layers, AtlasSection.Views, AtlasSection.Structures, AtlasSection.Pelvimetry, AtlasSection.Assembly })
+            {
+                atlas.UI.Section = section;
+                explorer.SelectEntry(whole[0]);
+                yield return Wait(0.3f);
+            }
+            foreach (AnatomyLanguage language in Enum.GetValues(typeof(AnatomyLanguage)))
+            {
+                explorer.SetLanguage(language);
+                yield return Wait(0.2f);
+                Check(TextsFit(out string bad), $"{language}: panel texts fit {bad}");
+            }
+            explorer.SetLanguage(AnatomyLanguage.Turkish);
+            atlas.UI.Section = AtlasSection.Structures;
+            yield return Wait(0.5f);
+            yield return Shot("30_names_only", Eyes, Eyes + new Vector3(0f, -0.23f, 1f), 88f);
+            explorer.IsolateSelected();
+            yield return null;
+            Check(atlas.Model.Selection.Bindings.Count(b => b.Renderer.enabled) == 1, "isolate works");
+            explorer.ShowAll();
+            Check(atlas.SetDisassembling(true), "parts can be taken");
+            atlas.Close();
+            yield return Until(() => atlas.State == AtlasState.Classroom);
+            yield return Wait(1f);
+            CheckRestored(classroom, "after closing");
         }
 
         bool PointAtModel(Hand hand)

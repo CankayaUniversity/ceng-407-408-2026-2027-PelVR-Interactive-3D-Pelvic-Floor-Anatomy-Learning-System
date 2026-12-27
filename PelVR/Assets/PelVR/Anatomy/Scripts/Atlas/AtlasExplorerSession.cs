@@ -23,7 +23,9 @@ namespace PelVR.Anatomy.Atlas
         [SerializeField] PelvimetryAlignmentGuard guard;
 
         [Header("Data and materials")]
-        [Tooltip("Education_v1 catalog. It comes with the team's explorer package, so it can be missing on a computer.")]
+        [Tooltip("Interface texts, layers and view presets. Shared through Git, without any description of a structure.")]
+        [SerializeField] AnatomyEducationCatalog core;
+        [Tooltip("Education_v1: the descriptions. It comes with the team's explorer package and may be missing; everything else works without it.")]
         [SerializeField] AnatomyEducationCatalog education;
         [SerializeField] Material transparentMaterial;
         [SerializeField] Material overlayMaterial;
@@ -34,9 +36,14 @@ namespace PelVR.Anatomy.Atlas
         bool bound;
 
         public ExplorerV34Controller Controller => controller;
-        public bool HasContent => education != null;
+        /// <summary>False when the education package is not on this computer: names and tools only.</summary>
+        public bool HasDescriptions => education != null;
+#if UNITY_EDITOR
+        /// <summary>For tests: behaves as on a computer without the education package. Before the first opening only.</summary>
+        public void ForgetDescriptions() => education = null;
+#endif
 
-        public void Configure(GameObject services, AnatomyEducationCatalog catalog, Material transparent, Material overlay, Material marker)
+        public void Configure(GameObject services, AnatomyEducationCatalog coreCatalog, AnatomyEducationCatalog catalog, Material transparent, Material overlay, Material marker)
         {
             controller = services.GetComponent<ExplorerV34Controller>();
             explorer = services.GetComponent<BoneAnatomyExplorer>();
@@ -47,7 +54,7 @@ namespace PelVR.Anatomy.Atlas
             labels = services.GetComponent<AnatomyLabelService>();
             pelvimetry = services.GetComponent<PelvimetryTool>();
             guard = services.GetComponent<PelvimetryAlignmentGuard>();
-            education = catalog; transparentMaterial = transparent; overlayMaterial = overlay; markerMaterial = marker;
+            core = coreCatalog; education = catalog; transparentMaterial = transparent; overlayMaterial = overlay; markerMaterial = marker;
         }
 
         void Bind(SharedAnatomyModel model, IAnatomyViewRig rig)
@@ -55,14 +62,16 @@ namespace PelVR.Anatomy.Atlas
             if (bound) return;
             bound = true;
             var selection = model.Selection;
+            selection.Initialize();
+            var catalog = education != null ? education : AnatomyCatalogFallback.Build(core, selection.Catalog);
             explorer.Configure(selection, null, measurements, null);
             measurements.Configure(selection, model.ReferenceSpace, overlayMaterial);
             viewState.Configure(selection, transparentMaterial);
             multi.Configure(selection);
             focus.Configure(selection, multi, viewState, null, model.ReferenceSpace);
-            labels.Configure(selection, multi, education);
+            labels.Configure(selection, multi, catalog);
             pelvimetry.Configure(measurements, overlayMaterial);
-            controller.Configure(explorer, education, viewState, multi, focus, labels, pelvimetry, markerMaterial);
+            controller.Configure(explorer, catalog, viewState, multi, focus, labels, pelvimetry, markerMaterial);
             guard.Configure(model.Parts, measurements, pelvimetry);
             controller.ViewRig = rig;
             pelvimetry.ScaleWithModel = true;

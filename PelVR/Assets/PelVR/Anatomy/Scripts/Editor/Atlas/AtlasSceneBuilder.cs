@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using PelVR.Anatomy.Explorer;
+using PelVR.Anatomy.Explorer.EditorTools;
 using PelVR.Anatomy.Modular;
 using PelVR.UI;
 using PelVR.UI.Editor;
@@ -26,7 +27,6 @@ namespace PelVR.Anatomy.Atlas.EditorTools
         const string Art = "Assets/PelVR/Art/Atlas";
         const string Data = "Assets/PelVR/Anatomy/Data/Atlas";
         const string BookPrefab = Art + "/PelVR_AtlasBook.prefab";
-        const string EducationPath = "Assets/PelVR/Anatomy/Data/Education_v1/PelVR_Anatomy_EducationCatalog.asset";
         const string GhostPath = "Assets/PelVR/Anatomy/Materials/M_PelVR_BoneRegion_Ghost.mat";
         const string KeyboardPath = "Assets/Prefabs/UI/PelVR_VirtualKeyboard.prefab";
         const string RootName = "PelVR_Atlas";
@@ -47,9 +47,11 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             var layout = Asset<AtlasLayout>("AtlasLayout_ImmersiveLab", FillLayout);
             var kit = Asset<AtlasUIKit>("AtlasUIKit", FillKit);
             var book = BuildBookPrefab(settings);
+            if (AssetDatabase.LoadAssetAtPath<AnatomyEducationCatalog>(AtlasSetup.CorePath) == null) AtlasSetup.UpdateCore();
 
-            AssetDatabase.DeleteAsset(ScenePath);
-            if (!AssetDatabase.CopyAsset(LabScene, ScenePath)) throw new IOException("Could not copy " + LabScene);
+            if (File.Exists(ScenePath)) File.Copy(LabScene, ScenePath, true); // keeps the scene's GUID
+            else if (!AssetDatabase.CopyAsset(LabScene, ScenePath)) throw new IOException("Could not copy " + LabScene);
+            AssetDatabase.ImportAsset(ScenePath);
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             var lab = scene.GetRootGameObjects().First(g => g.name == "PelVR_Lab").transform;
             var environment = scene.GetRootGameObjects().First(g => g.name == "Environment").transform;
@@ -90,7 +92,8 @@ namespace PelVR.Anatomy.Atlas.EditorTools
                 typeof(AnatomyFocusService), typeof(AnatomyLabelService), typeof(PelvimetryTool), typeof(PelvimetryAlignmentGuard), typeof(ExplorerV34Controller) })
                 services.AddComponent(type);
             var overlayShader = Shader.Find("PelVR/Anatomy/Overlay");
-            session.Configure(services, AssetDatabase.LoadAssetAtPath<AnatomyEducationCatalog>(EducationPath), AssetDatabase.LoadAssetAtPath<Material>(GhostPath),
+            session.Configure(services, AssetDatabase.LoadAssetAtPath<AnatomyEducationCatalog>(AtlasSetup.CorePath),
+                AssetDatabase.LoadAssetAtPath<AnatomyEducationCatalog>(EducationV1DataImporter.AssetPath), AssetDatabase.LoadAssetAtPath<Material>(GhostPath),
                 Material("M_Atlas_MeasureOverlay", overlayShader, m => { m.SetColor("_Color", new Color32(0x1D, 0x5F, 0xD1, 255)); m.renderQueue = 3050; }),
                 Material("M_Atlas_Landmark", overlayShader, m => { m.SetColor("_Color", new Color32(0x0B, 0x3D, 0x91, 255)); m.renderQueue = 3050; }));
 

@@ -11,7 +11,7 @@ namespace PelVR.Anatomy.Atlas.EditorTools
     [InitializeOnLoad]
     static class AtlasTestRunner
     {
-        const string RunningKey = "PelVR.AtlasTest", FolderKey = "PelVR.AtlasTestFolder", ExitKey = "PelVR.AtlasTestExit";
+        const string RunningKey = "PelVR.AtlasTest", FolderKey = "PelVR.AtlasTestFolder", ExitKey = "PelVR.AtlasTestExit", NamesOnlyKey = "PelVR.AtlasTestNamesOnly";
 
         static AtlasTestRunner()
         {
@@ -27,7 +27,7 @@ namespace PelVR.Anatomy.Atlas.EditorTools
         /// <summary>Batch: builds the local model and the sandbox scene, then quits.</summary>
         public static void BuildAll()
         {
-            AtlasModelBuilder.Build();
+            AtlasSetup.Prepare();
             AtlasSceneBuilder.Build();
             EditorApplication.Exit(0); // no -quit: it waits for unrelated background tasks
         }
@@ -37,6 +37,13 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-atlasOut");
             Run(args[i + 1], true);
+        }
+
+        /// <summary>Batch: only what must work without the education package.</summary>
+        public static void RunBatchNamesOnly()
+        {
+            SessionState.SetBool(NamesOnlyKey, true);
+            RunBatch();
         }
 
         static void Run(string folder, bool exit)
@@ -57,6 +64,8 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             SessionState.SetBool(RunningKey, false);
             EditorApplication.playModeStateChanged -= OnPlayMode;
             AtlasSelfTest.OutputFolder = SessionState.GetString(FolderKey, "");
+            AtlasSelfTest.NamesOnly = SessionState.GetBool(NamesOnlyKey, false);
+            SessionState.SetBool(NamesOnlyKey, false);
             AtlasSelfTest.Finished = fails =>
             {
                 Debug.Log($"PelVR atlas self-test finished, {fails} failed: {AtlasSelfTest.OutputFolder}");

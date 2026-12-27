@@ -21,7 +21,6 @@ namespace PelVR.Anatomy.Atlas.EditorTools
         public const string ResourcePath = "PelVR_LocalOnly/PelVR_AtlasModel";
         const float Tolerance = 1e-4f; // 0.1 mm
 
-        [MenuItem("PelVR/Atlas/1 - Build Atlas Model (team only)", priority = 90)]
         public static bool Build()
         {
             var full = Resources.Load<GameObject>(FullModelLoader.ResourcePath);
