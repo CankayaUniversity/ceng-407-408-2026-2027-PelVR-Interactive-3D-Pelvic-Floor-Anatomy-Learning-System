@@ -51,6 +51,12 @@ namespace PelVR.Anatomy
             AnatomyInfoPanel.Suppressed = true;
             StructureNameTag.Suppressed = true;
 
+            // Parts taken out in the classroom go back first: the next owner starts from the whole model.
+            if (shared.Parts != null)
+            {
+                shared.Parts.SetSeparated(false);
+                if (!shared.Parts.IsAligned) shared.Parts.PutTogether();
+            }
             suspended.Clear();
             Suspend(GetComponentInChildren<TwoHandZoom>()); // before the viewer it belongs to
             Suspend(GetComponentInChildren<AnatomyModelViewer>());

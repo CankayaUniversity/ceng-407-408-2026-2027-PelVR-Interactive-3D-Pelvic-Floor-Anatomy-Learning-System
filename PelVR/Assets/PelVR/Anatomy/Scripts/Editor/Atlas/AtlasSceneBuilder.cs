@@ -66,6 +66,7 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             Set(source, ("resourcePath", AtlasModelBuilder.ResourcePath));
             var parts = model.AddComponent<ModularAnatomyController>();
             Set(parts, ("returnSeconds", 0.35f), ("fitDistance", 0.035f), ("fitAngle", 25f));
+            Modular.EditorTools.ModularAnatomyBuilder.AddButtons(parts); // the classroom takes the model apart like in the modular lab
             var shared = model.AddComponent<SharedAnatomyModel>();
             model.AddComponent<ClassroomModelClient>().Configure(new Behaviour[] { adapter });
             model.AddComponent<AnatomyModelPresenter>().Configure(manipulation);

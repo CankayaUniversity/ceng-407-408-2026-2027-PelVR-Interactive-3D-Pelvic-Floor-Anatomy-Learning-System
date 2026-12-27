@@ -181,6 +181,7 @@ namespace PelVR.Anatomy.Atlas
             var book = atlas.Book;
             yield return Shot("01_classroom_book_closed", new Vector3(0.05f, 1.62f, 0.02f), new Vector3(0.22f, 1.0f, 1.2f), 74f);
 
+            yield return Classroom(parts, model, book);
             yield return BookLanguages(book);
 
             // pointing at the book
@@ -522,6 +523,49 @@ namespace PelVR.Anatomy.Atlas
                 }
             }
             return found;
+        }
+
+        // ------------------------------------------------------------------ the room with the book closed
+
+        IEnumerator Classroom(ModularAnatomyController parts, SharedAnatomyModel model, AtlasBook book)
+        {
+            var home = Capture();
+            var buttons = FindAnyObjectByType<ModularControlButtons>();
+            Check(buttons != null && buttons.gameObject.activeInHierarchy, "classroom: the panel has the buttons for taking the model apart");
+            var toggle = buttons.GetComponentsInChildren<UnityEngine.UI.Button>().First(b => b.name == "ModularToggle");
+            yield return Shot("26_classroom_panel", new Vector3(0.05f, 1.62f, 0.02f), new Vector3(-0.35f, 1.15f, 1.2f), 60f);
+            toggle.onClick.Invoke();
+            yield return null;
+            var part = parts.GetPart("OsCoxa_R");
+            Check(parts.Separated && part.Grab != null && part.Grab.enabled, "classroom: taken apart, parts can be held");
+            var hand = new GameObject("TestHand").AddComponent<TestInteractor>();
+            yield return null;
+            hand.transform.position = part.Binding.Renderer.bounds.center;
+            hand.StartManualInteraction((UnityEngine.XR.Interaction.Toolkit.Interactables.IXRSelectInteractable)part.Grab);
+            yield return null;
+            hand.transform.position += Vector3.up * 0.3f;
+            yield return Wait(0.2f);
+            hand.EndManualInteraction();
+            yield return Wait(0.2f);
+            Check(!part.IsHome && parts.DetachedCount == 1, "classroom: a held part follows the hand and stays out");
+            var selection = AnatomySelection.Instance;
+            selection.Select("ilium");
+            yield return Wait(0.3f);
+            Check(selection.SelectedId == "ilium" && FindObjectsByType<UIPanel>().Any(p => p.name == "Lab_Info" && p.IsOpen), "classroom: selecting and info card work with a part out");
+            selection.ClearSelection();
+            // opening the book with a part still out
+            atlas.Open();
+            yield return Until(() => atlas.State == AtlasState.Atlas);
+            Check(parts.IsAligned && !parts.Separated, "opening the book puts the model together first");
+            atlas.Close();
+            yield return Until(() => atlas.State == AtlasState.Classroom);
+            yield return Wait(1.2f);
+            CheckRestored(home, "classroom after a book opened with a part out");
+            toggle.onClick.Invoke();
+            Check(parts.Separated, "classroom: taking apart works again after the atlas");
+            toggle.onClick.Invoke();
+            Check(!parts.Separated && parts.IsAligned && model.GetComponentInChildren<TwoHandZoom>().enabled, "classroom: put together, two-hand zoom is back");
+            Destroy(hand.gameObject);
         }
 
         IEnumerator BookLanguages(AtlasBook book)

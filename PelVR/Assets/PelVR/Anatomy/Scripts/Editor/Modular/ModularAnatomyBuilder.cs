@@ -98,14 +98,19 @@ namespace PelVR.Anatomy.Modular.EditorTools
             model.AddComponent<AnatomyModelSource>();
             var controller = model.AddComponent<ModularAnatomyController>();
 
-            // The new buttons are copies of the panel's own reset button, below it.
+            AddButtons(controller);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>The lab panel's buttons for taking the model apart: copies of its own reset button, below it.</summary>
+        public static void AddButtons(ModularAnatomyController controller)
+        {
             var reset = Object.FindObjectsByType<ModelControlButton>().First(b => b.name == "ResetView");
             var panel = reset.transform.parent.gameObject;
             var toggle = CopyButton(reset, "ModularToggle");
             var part = CopyButton(reset, "ModularReturnPart");
             var all = CopyButton(reset, "ModularReturnAll");
             panel.AddComponent<ModularControlButtons>().Configure(controller, toggle, part, all);
-            EditorSceneManager.SaveScene(scene);
         }
 
         static Button CopyButton(ModelControlButton source, string name)
