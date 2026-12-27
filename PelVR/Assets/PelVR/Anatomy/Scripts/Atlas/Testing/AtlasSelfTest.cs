@@ -22,7 +22,7 @@ namespace PelVR.Anatomy.Atlas
     /// </summary>
     public class AtlasSelfTest : MonoBehaviour
     {
-        class Hand : IAnatomyHand
+        internal class Hand : IAnatomyHand
         {
             public Vector3 Position;
             public Quaternion Rotation = Quaternion.identity;
@@ -37,7 +37,7 @@ namespace PelVR.Anatomy.Atlas
             public void PointAt(Vector3 target) => Rotation = Quaternion.LookRotation(target - Position);
         }
 
-        class Hands : IAnatomyHandSource
+        internal class Hands : IAnatomyHandSource
         {
             public readonly Hand Left = new Hand(), Right = new Hand();
             readonly IAnatomyHand[] both;

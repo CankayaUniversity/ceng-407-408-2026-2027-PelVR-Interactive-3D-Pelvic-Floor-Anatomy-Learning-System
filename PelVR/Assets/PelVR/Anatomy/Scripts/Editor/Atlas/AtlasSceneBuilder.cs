@@ -17,8 +17,7 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 namespace PelVR.Anatomy.Atlas.EditorTools
 {
     /// <summary>
-    /// Builds the atlas (stand, book, panels, model handling) into a copy of the anatomy laboratory. The shared laboratory scene is
-    /// only read. Settings assets are created once and never overwritten, so values tuned in the Inspector survive a rebuild.
+    /// Puts the atlas (stand, book, panels, model handling) into an anatomy laboratory as one prefab. Settings assets are created once and never overwritten, so values tuned in the Inspector survive a rebuild.
     /// </summary>
     public static class AtlasSceneBuilder
     {
@@ -30,6 +29,7 @@ namespace PelVR.Anatomy.Atlas.EditorTools
         const string GhostPath = "Assets/PelVR/Anatomy/Materials/M_PelVR_BoneRegion_Ghost.mat";
         const string KeyboardPath = "Assets/Prefabs/UI/PelVR_VirtualKeyboard.prefab";
         const string RootName = "PelVR_Atlas";
+        const string AtlasPrefab = "Assets/PelVR/Prefabs/PelVR_Atlas.prefab";
 
         // Measures of Atlas_BookStand.fbx and Atlas_Book.fbx (metres, degrees).
         const float StandTilt = 20f, BoardHeight = 0.0799f, BoardThickness = 0.014f, LedgeInset = 0.012f, BookGap = 0.0027f;
@@ -40,10 +40,86 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) Build();
         }
 
+        /// <summary>The atlas test room: a fresh copy of the shared laboratory, with the atlas put in if the laboratory doesn't have it yet.</summary>
         public static void Build()
         {
+            if (File.Exists(ScenePath)) File.Copy(LabScene, ScenePath, true); // keeps the scene's GUID
+            else if (!AssetDatabase.CopyAsset(LabScene, ScenePath)) throw new IOException("Could not copy " + LabScene);
+            AssetDatabase.ImportAsset(ScenePath);
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Install(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("PelVR/Atlas/4 - Install In Open Laboratory", priority = 93)]
+        static void InstallFromMenu()
+        {
+            Install(UnityEngine.SceneManagement.SceneManager.GetActiveScene()); // not saved: look at it first
+        }
+
+        /// <summary>Batch: puts the atlas into the shared laboratory and saves it.</summary>
+        public static void InstallInLab()
+        {
+            var scene = EditorSceneManager.OpenScene(LabScene, OpenSceneMode.Single);
+            Install(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            EditorApplication.Exit(0);
+        }
+
+        /// <summary>
+        /// Puts the atlas into a laboratory: one PelVR_Atlas prefab, the components that let the room's own model be shared, and the
+        /// take-apart buttons. Nothing of the room is moved, replaced or removed. Running it again only fills in what is missing,
+        /// for example after the laboratory's own builder has made the lab root anew.
+        /// </summary>
+        public static void Install(UnityEngine.SceneManagement.Scene scene)
+        {
+            var roots = scene.GetRootGameObjects();
+            var lab = roots.First(g => g.name == "PelVR_Lab").transform;
+            var environment = roots.First(g => g.name == "Environment").transform;
+            var adapter = lab.GetComponentInChildren<BoneModelAdapter>(true);
+            var shared = ShareModel(adapter);
+            var table = environment.GetComponentsInChildren<Transform>(true).First(t => t.name == "LabTable").GetComponentInChildren<Collider>().bounds;
+
+            var root = roots.FirstOrDefault(g => g.name == RootName);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AtlasPrefab);
+            if (root == null && prefab != null) root = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            if (root == null) root = CreateAtlas(table);
+            Connect(root, shared, lab, environment, table);
+            if (prefab == null)
+            {
+                UIKitBuilder.EnsureFolder(Path.GetDirectoryName(AtlasPrefab).Replace('\\', '/'));
+                PrefabUtility.SaveAsPrefabAssetAndConnect(root, AtlasPrefab, InteractionMode.AutomatedAction);
+                Connect(root, shared, lab, environment, table); // what belongs to the room is not part of the prefab
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            Debug.Log($"PelVR atlas installed in {scene.path}.");
+        }
+
+        /// <summary>The room's one model gets an owner system and its parts; its own scripts stay as they are.</summary>
+        static SharedAnatomyModel ShareModel(BoneModelAdapter adapter)
+        {
+            var model = adapter.gameObject;
+            T Get<T>() where T : Component => model.TryGetComponent<T>(out var there) ? there : model.AddComponent<T>();
+            if (!model.TryGetComponent<AnatomyModelSource>(out _)) Set(model.AddComponent<AnatomyModelSource>(), ("resourcePath", AtlasModelBuilder.ResourcePath));
+            if (!model.TryGetComponent<ModularAnatomyController>(out var parts))
+            {
+                parts = model.AddComponent<ModularAnatomyController>();
+                Set(parts, ("returnSeconds", 0.35f), ("fitDistance", 0.035f), ("fitAngle", 25f));
+            }
+            if (Object.FindAnyObjectByType<ModularControlButtons>(FindObjectsInactive.Include) == null) Modular.EditorTools.ModularAnatomyBuilder.AddButtons(parts);
+            var shared = Get<SharedAnatomyModel>();
+            Get<ClassroomModelClient>().Configure(new Behaviour[] { adapter });
+            Get<AnatomyModelPresenter>().Configure(Asset<ModelManipulationSettings>("ModelManipulationSettings", null));
+            Get<AnatomyModelGrabber>().enabled = false;
+            return shared;
+        }
+
+        /// <summary>Everything of the atlas that doesn't depend on a room, for the prefab.</summary>
+        static GameObject CreateAtlas(Bounds table)
+        {
             var settings = Asset<AtlasSettings>("AtlasSettings", null);
-            var manipulation = Asset<ModelManipulationSettings>("ModelManipulationSettings", null);
             var layout = Asset<AtlasLayout>("AtlasLayout_ImmersiveLab", null);
             AddMissing(layout);
             var kit = Asset<AtlasUIKit>("AtlasUIKit", null);
@@ -52,46 +128,21 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             if (AssetDatabase.LoadAssetAtPath<AnatomyEducationCatalog>(AtlasSetup.CorePath) == null) AtlasSetup.UpdateCore();
             AtlasSetup.EnsureCredits();
 
-            if (File.Exists(ScenePath)) File.Copy(LabScene, ScenePath, true); // keeps the scene's GUID
-            else if (!AssetDatabase.CopyAsset(LabScene, ScenePath)) throw new IOException("Could not copy " + LabScene);
-            AssetDatabase.ImportAsset(ScenePath);
-            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            var lab = scene.GetRootGameObjects().First(g => g.name == "PelVR_Lab").transform;
-            var environment = scene.GetRootGameObjects().First(g => g.name == "Environment").transform;
-
-            // The room's one model gets an owner system; its own scripts stay as they are.
-            var adapter = Object.FindAnyObjectByType<BoneModelAdapter>();
-            var model = adapter.gameObject;
-            var source = model.AddComponent<AnatomyModelSource>();
-            Set(source, ("resourcePath", AtlasModelBuilder.ResourcePath));
-            var parts = model.AddComponent<ModularAnatomyController>();
-            Set(parts, ("returnSeconds", 0.35f), ("fitDistance", 0.035f), ("fitAngle", 25f));
-            Modular.EditorTools.ModularAnatomyBuilder.AddButtons(parts); // the classroom takes the model apart like in the modular lab
-            var shared = model.AddComponent<SharedAnatomyModel>();
-            model.AddComponent<ClassroomModelClient>().Configure(new Behaviour[] { adapter });
-            model.AddComponent<AnatomyModelPresenter>().Configure(manipulation);
-            model.AddComponent<AnatomyModelGrabber>().enabled = false;
-
-            var table = environment.GetComponentsInChildren<Transform>(true).First(t => t.name == "LabTable").GetComponentInChildren<Collider>().bounds;
-
             var root = new GameObject(RootName);
-            root.transform.SetParent(lab, false);
             var atlas = root.AddComponent<AnatomyAtlasController>();
             var hands = root.AddComponent<AnatomyHands>();
             var session = root.AddComponent<AtlasExplorerSession>();
             var pointer = root.AddComponent<AtlasPointer>();
             pointer.Configure(settings);
             pointer.enabled = false;
-            var dimmer = root.AddComponent<RoomDimmer>();
-            var fading = environment.GetComponentsInChildren<TMP_Text>().Where(t => t.transform.parent != null && t.name == "WhiteboardText" || t.GetComponentInParent<Canvas>() != null && t.GetComponentInParent<Canvas>().name == "WhiteboardText").ToArray();
+            root.AddComponent<RoomDimmer>();
+            root.AddComponent<ClassroomPanels>();
 
-            var top = new GameObject("TableTop").transform;
-            top.SetParent(root.transform, false);
+            var top = Child("TableTop", root.transform);
             top.position = new Vector3(table.center.x, table.max.y, table.center.z);
 
-            var services = new GameObject("ExplorerServices");
+            var services = Child("ExplorerServices", root.transform).gameObject;
             services.SetActive(false);
-            services.transform.SetParent(root.transform, false);
             foreach (var type in new[] { typeof(BoneAnatomyExplorer), typeof(AnatomyMeasurementSystem), typeof(AnatomyViewStateService), typeof(AnatomyMultiSelection),
                 typeof(AnatomyFocusService), typeof(AnatomyLabelService), typeof(PelvimetryTool), typeof(PelvimetryAlignmentGuard), typeof(ExplorerV34Controller) })
                 services.AddComponent(type);
@@ -101,48 +152,47 @@ namespace PelVR.Anatomy.Atlas.EditorTools
                 Material("M_Atlas_MeasureOverlay", overlayShader, m => { m.SetColor("_Color", new Color32(0x1D, 0x5F, 0xD1, 255)); m.renderQueue = 3050; }),
                 Material("M_Atlas_Landmark", overlayShader, m => { m.SetColor("_Color", new Color32(0x0B, 0x3D, 0x91, 255)); m.renderQueue = 3050; }));
 
-            var labels = new GameObject("Labels").AddComponent<AtlasLabels>();
-            labels.transform.SetParent(root.transform, false);
-            labels.Configure(settings, Object.FindAnyObjectByType<StructureNameTag>(),
-                Material("M_Atlas_Leader", Shader.Find("Universal Render Pipeline/Unlit"), m => m.SetColor("_BaseColor", new Color32(0xF3, 0xF0, 0xFA, 255))));
-            labels.enabled = false;
-
-            var outline = new GameObject("SelectionContour").AddComponent<AtlasSelectionOutline>();
-            outline.transform.SetParent(root.transform, false);
+            Child("Labels", root.transform).gameObject.AddComponent<AtlasLabels>().enabled = false;
+            var outline = Child("SelectionContour", root.transform).gameObject.AddComponent<AtlasSelectionOutline>();
             outline.Configure(Material("M_Atlas_SelectionContour", Shader.Find("PelVR/Anatomy/SelectionOutline"), m => { }));
             outline.enabled = false;
-
-            var ui = new GameObject("Interface").AddComponent<AtlasUI>();
-            ui.transform.SetParent(root.transform, false);
-            ui.Configure(layout, kit);
+            Child("Interface", root.transform).gameObject.AddComponent<AtlasUI>().Configure(layout, kit);
 
             var station = (GameObject)PrefabUtility.InstantiatePrefab(book, root.transform);
             station.transform.SetPositionAndRotation(new Vector3(table.center.x + 0.64f, table.max.y, table.min.z + 0.31f), Quaternion.Euler(0f, 30f, 0f));
-
-            dimmer.Configure(new[] { environment, station.transform }, fading); // the open book is part of the room behind the panels
-
-            var classroom = root.AddComponent<ClassroomPanels>();
-            var panels = lab.GetComponentsInChildren<UIPanel>(true).Where(p => p.name.StartsWith("Lab_")).ToArray();
-            var others = lab.GetComponentsInChildren<Transform>(true).Where(t => t.name == "RoomNavBar").Select(t => t.gameObject).ToArray();
-            classroom.Configure(panels, others);
-
             BuildPrompt(root.transform, settings, atlas, station.GetComponentInChildren<AtlasBook>(), hands);
-            atlas.Configure(settings, shared, hands, session, pointer, labels, outline, ui, station.GetComponentInChildren<AtlasBook>(), dimmer, classroom, top);
 
             Renderer BookPart(string part) => station.GetComponentsInChildren<Renderer>(true).First(r => r.name == part);
             root.AddComponent<AtlasBookPages>().Configure(atlas, Asset<AtlasBookContent>("AtlasBookContent", FillBook), BookPart("FrontCover"), BookPart("LeftPages"), BookPart("RightPages"));
             root.AddComponent<AtlasPanelSwitch>().Configure(atlas);
 
-            if (Object.FindAnyObjectByType<VirtualKeyboard>(FindObjectsInactive.Include) == null)
-            {
-                var keyboard = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(KeyboardPath), lab);
-                keyboard.name = "VirtualKeyboard";
-            }
+            var keyboard = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(KeyboardPath), root.transform);
+            keyboard.name = "VirtualKeyboard";
+            return root;
+        }
 
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-            AssetDatabase.SaveAssets();
-            Debug.Log($"PelVR atlas scene built: {ScenePath} (table {table.min} to {table.max}, {panels.Length} classroom panels).");
+        /// <summary>The few references from the atlas to the room it stands in.</summary>
+        static void Connect(GameObject root, SharedAnatomyModel shared, Transform lab, Transform environment, Bounds table)
+        {
+            var settings = Asset<AtlasSettings>("AtlasSettings", null);
+            var book = root.GetComponentInChildren<AtlasBook>(true);
+            var station = root.transform.Cast<Transform>().First(t => book.transform.IsChildOf(t));
+            var top = root.transform.Find("TableTop");
+            var labels = root.GetComponentInChildren<AtlasLabels>(true);
+            var dimmer = root.GetComponent<RoomDimmer>();
+            var classroom = root.GetComponent<ClassroomPanels>();
+            var atlas = root.GetComponent<AnatomyAtlasController>();
+
+            var fading = environment.GetComponentsInChildren<TMP_Text>().Where(t => t.name == "WhiteboardText" || t.GetComponentInParent<Canvas>() != null && t.GetComponentInParent<Canvas>().name == "WhiteboardText").ToArray();
+            dimmer.Configure(new[] { environment, station }, fading); // the open book is part of the room behind the panels
+            var panels = lab.GetComponentsInChildren<UIPanel>(true).Where(p => p.name.StartsWith("Lab_")).ToArray();
+            var others = lab.GetComponentsInChildren<Transform>(true).Where(t => t.name == "RoomNavBar").Select(t => t.gameObject).ToArray();
+            classroom.Configure(panels, others);
+            labels.Configure(settings, lab.GetComponentInChildren<StructureNameTag>(true),
+                Material("M_Atlas_Leader", Shader.Find("Universal Render Pipeline/Unlit"), m => m.SetColor("_BaseColor", new Color32(0xF3, 0xF0, 0xFA, 255))));
+            atlas.Configure(settings, shared, root.GetComponent<AnatomyHands>(), root.GetComponent<AtlasExplorerSession>(), root.GetComponent<AtlasPointer>(), labels,
+                root.GetComponentInChildren<AtlasSelectionOutline>(true), root.GetComponentInChildren<AtlasUI>(true), book, dimmer, classroom, top);
+            foreach (var changed in new Object[] { dimmer, classroom, labels, atlas }) PrefabUtility.RecordPrefabInstancePropertyModifications(changed);
         }
 
         // ------------------------------------------------------------------ assets

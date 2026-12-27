@@ -66,15 +66,35 @@ namespace PelVR.Anatomy.Atlas
         {
             if (transition != null) StopCoroutine(transition);
             transition = null;
-            if (State != AtlasState.Classroom) RestoreNow();
-            model.Unregister(this);
+            if (model == null) LeaveRoom(); // the room is being unloaded and its model went first
+            else
+            {
+                if (State != AtlasState.Classroom) RestoreNow();
+                model.Unregister(this);
+            }
         }
 
         public void Open()
         {
             if (State != AtlasState.Classroom || ActivityMode.Active) return;
+            if (!HasModel)
+            {
+                Debug.LogWarning("PelVR atlas: the bone model is not on this computer. Import the team's package (PelVR > Atlas > 0 - Check Setup).", this);
+                UIAudio.Play(UISound.Error);
+                return;
+            }
             closeRequested = false;
             transition = StartCoroutine(OpenRoutine());
+        }
+
+        bool HasModel
+        {
+            get
+            {
+                if (model.Selection == null) return false;
+                foreach (var b in model.Selection.Bindings) if (b != null && b.LookupMesh != null) return true;
+                return false;
+            }
         }
 
         public void Close()
@@ -158,6 +178,13 @@ namespace PelVR.Anatomy.Atlas
             classroom.Reopen();
             transition = null;
             Enter(AtlasState.Classroom);
+        }
+
+        void LeaveRoom()
+        {
+            pointer.enabled = labels.enabled = outline.enabled = false;
+            if (ui != null) ui.Hide();
+            State = AtlasState.Classroom;
         }
 
         void StopInteraction()

@@ -35,7 +35,20 @@ namespace PelVR.Anatomy
             model.Register(this);
         }
 
-        void OnDisable() => model.Unregister(this);
+        void OnDisable()
+        {
+            if (lent) ReleaseSwitches(); // the room is left while someone else has the model: these are shared by all rooms
+            model.Unregister(this);
+        }
+
+        bool lent;
+
+        void ReleaseSwitches()
+        {
+            lent = false;
+            AnatomyInfoPanel.Suppressed = cardsSuppressed;
+            StructureNameTag.Suppressed = namesSuppressed;
+        }
 
         public void OnModelRevoked(SharedAnatomyModel shared)
         {
@@ -48,6 +61,7 @@ namespace PelVR.Anatomy
             }
             cardsSuppressed = AnatomyInfoPanel.Suppressed;
             namesSuppressed = StructureNameTag.Suppressed;
+            lent = true;
             AnatomyInfoPanel.Suppressed = true;
             StructureNameTag.Suppressed = true;
 
@@ -77,8 +91,7 @@ namespace PelVR.Anatomy
             foreach (var behaviour in suspended)
                 if (behaviour != null) behaviour.enabled = true;
             suspended.Clear();
-            AnatomyInfoPanel.Suppressed = cardsSuppressed;
-            StructureNameTag.Suppressed = namesSuppressed;
+            ReleaseSwitches();
             if (AnatomySelection.Instance != null) AnatomySelection.Instance.SelectionEnabled = selectionEnabled;
         }
     }

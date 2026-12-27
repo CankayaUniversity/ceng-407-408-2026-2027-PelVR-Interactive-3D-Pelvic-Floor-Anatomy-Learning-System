@@ -11,7 +11,7 @@ namespace PelVR.Anatomy.Atlas.EditorTools
     [InitializeOnLoad]
     static class AtlasTestRunner
     {
-        const string RunningKey = "PelVR.AtlasTest", FolderKey = "PelVR.AtlasTestFolder", ExitKey = "PelVR.AtlasTestExit", NamesOnlyKey = "PelVR.AtlasTestNamesOnly";
+        const string RunningKey = "PelVR.AtlasTest", FolderKey = "PelVR.AtlasTestFolder", ExitKey = "PelVR.AtlasTestExit", NamesOnlyKey = "PelVR.AtlasTestNamesOnly", RoomsKey = "PelVR.AtlasTestRooms";
 
         static AtlasTestRunner()
         {
@@ -46,10 +46,17 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             RunBatch();
         }
 
+        /// <summary>Batch: walks between the lobby and the shared laboratory and opens the atlas on every visit.</summary>
+        public static void RunRoomsBatch()
+        {
+            SessionState.SetBool(RoomsKey, true);
+            RunBatch();
+        }
+
         static void Run(string folder, bool exit)
         {
             Directory.CreateDirectory(folder);
-            EditorSceneManager.OpenScene(AtlasSceneBuilder.ScenePath);
+            EditorSceneManager.OpenScene(SessionState.GetBool(RoomsKey, false) ? "Assets/PelVR/Scenes/Lobby.unity" : AtlasSceneBuilder.ScenePath);
             EditorSceneManager.playModeStartScene = null; // this run only; "Play Always Starts In Lobby" is set again by its own script
             SessionState.SetBool(RunningKey, true);
             SessionState.SetString(FolderKey, folder);
@@ -63,15 +70,23 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             if (change != PlayModeStateChange.EnteredPlayMode) return;
             SessionState.SetBool(RunningKey, false);
             EditorApplication.playModeStateChanged -= OnPlayMode;
-            AtlasSelfTest.OutputFolder = SessionState.GetString(FolderKey, "");
-            AtlasSelfTest.NamesOnly = SessionState.GetBool(NamesOnlyKey, false);
-            SessionState.SetBool(NamesOnlyKey, false);
-            AtlasSelfTest.Finished = fails =>
+            string folder = SessionState.GetString(FolderKey, "");
+            Action<int> finished = fails =>
             {
-                Debug.Log($"PelVR atlas self-test finished, {fails} failed: {AtlasSelfTest.OutputFolder}");
+                Debug.Log($"PelVR atlas self-test finished, {fails} failed: {folder}");
                 if (SessionState.GetBool(ExitKey, false)) EditorApplication.Exit(fails == 0 ? 0 : 1);
                 else EditorApplication.ExitPlaymode();
             };
+            if (SessionState.GetBool(RoomsKey, false))
+            {
+                SessionState.SetBool(RoomsKey, false);
+                new GameObject("AtlasRoomTest").AddComponent<AtlasRoomTest>().Begin(folder, finished);
+                return;
+            }
+            AtlasSelfTest.OutputFolder = folder;
+            AtlasSelfTest.NamesOnly = SessionState.GetBool(NamesOnlyKey, false);
+            SessionState.SetBool(NamesOnlyKey, false);
+            AtlasSelfTest.Finished = finished;
             new GameObject("AtlasSelfTest").AddComponent<AtlasSelfTest>();
         }
     }

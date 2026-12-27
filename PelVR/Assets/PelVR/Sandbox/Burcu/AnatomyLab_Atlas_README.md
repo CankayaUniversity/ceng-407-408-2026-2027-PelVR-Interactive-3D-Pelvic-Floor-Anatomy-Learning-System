@@ -1,6 +1,6 @@
 # Anatomy atlas: setup
 
-Scene: `Assets/PelVR/Sandbox/Burcu/AnatomyLab_Atlas.unity`. The scene, the panels, the book and all scripts are in Git. The anatomy models and the Education_v1 descriptions are not; they come with a team-only package.
+The atlas is part of the shared laboratory, `Assets/PelVR/Scenes/AnatomyLab.unity`: the prefab `Assets/PelVR/Prefabs/PelVR_Atlas.prefab`, six components on the room's `AnatomyModel` that let the one model be shared, and the take-apart buttons on the controls panel. `AnatomyLab_Atlas.unity` in this folder is only a test copy of that room. The scenes, the panels, the book and all scripts are in Git. The anatomy models and the Education_v1 descriptions are not; they come with a team-only package.
 
 | Installed | What works |
 |---|---|
@@ -22,3 +22,9 @@ If the older V3.4.1 explorer package is already imported, step 2 is not needed. 
 - `Data/Atlas/AtlasCore.asset` (in Git): interface texts, layers, view presets and list order. No descriptions, no sources.
 - `Data/Education_v1` (not in Git): the descriptions with their sources and review states.
 - After a change in Education_v1, `PelVR > Atlas > Data > Update Atlas Core From Education Data` brings the core up to date.
+
+## The shared laboratory
+
+- `PelVR > Integration > Add UI to Hospital Rooms` and the laboratory's own builder make the `PelVR_Lab` root anew, and with it the model and the controls panel. Afterwards open `AnatomyLab`, run `PelVR > Atlas > 4 - Install In Open Laboratory` and save the scene. The menu only adds what is missing, so running it twice changes nothing.
+- On a computer without the bone package the book stays closed and the console says why. The rest of the room works as before.
+- Batch check of the way between the rooms: `-executeMethod PelVR.Anatomy.Atlas.EditorTools.AtlasTestRunner.RunRoomsBatch -atlasOut <folder>`.

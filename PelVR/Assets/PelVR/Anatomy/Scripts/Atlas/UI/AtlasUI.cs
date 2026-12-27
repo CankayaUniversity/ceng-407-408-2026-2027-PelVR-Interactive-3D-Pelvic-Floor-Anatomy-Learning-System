@@ -138,19 +138,20 @@ namespace PelVR.Anatomy.Atlas
         {
             if (!open) return;
             open = false;
+            // First what outlives the room, so nothing stays behind when it is unloaded with the atlas open.
+            UITheme.TextScaleChanged -= InvalidateAll;
+#if UNITY_EDITOR
+            layout.Edited -= InvalidateAll;
+#endif
             explorer.ModeChanged -= OnMode;
             explorer.CategoryChanged -= OnCategory;
             explorer.LanguageChanged -= OnLanguage;
             explorer.SelectionChanged -= OnSelection;
             explorer.ViewChanged -= OnView;
             explorer.ToolChanged -= OnTool;
-            explorer.Selection.LevelChanged -= OnLevel;
+            if (explorer.Explorer != null && explorer.Selection != null) explorer.Selection.LevelChanged -= OnLevel;
             Atlas.InteractionChanged -= MarkChanged;
-            Atlas.Model.Parts.Changed -= MarkChanged;
-            UITheme.TextScaleChanged -= InvalidateAll;
-#if UNITY_EDITOR
-            layout.Edited -= InvalidateAll;
-#endif
+            if (Atlas.Model != null && Atlas.Model.Parts != null) Atlas.Model.Parts.Changed -= MarkChanged;
             CloseKeyboard();
         }
 
