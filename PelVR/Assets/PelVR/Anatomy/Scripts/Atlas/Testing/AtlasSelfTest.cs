@@ -174,6 +174,7 @@ namespace PelVR.Anatomy.Atlas
             var controls = FindObjectsByType<UIPanel>().FirstOrDefault(p => p.name == "Lab_Controls");
             var origin = FindAnyObjectByType<Unity.XR.CoreUtils.XROrigin>().transform;
             var originPose = (origin.position, origin.rotation);
+            log.AppendLine($"triangles: {model.Selection.Bindings.Sum(b => b.TriangleCount)}");
             log.AppendLine($"parts {parts.Parts.Count}, model source {model.Selection.transform.root.name}/{model.Selection.name}, reference space {model.ReferenceSpace.name} lossy {model.ReferenceSpace.lossyScale.x:F4}");
             Check(VisibleModels() == 1, "one anatomy model in the room");
             Check(controls != null && controls.IsOpen, "classroom panel open at the start");
@@ -446,12 +447,22 @@ namespace PelVR.Anatomy.Atlas
             yield return Wait(0.4f);
             var clinical = AnatomyDatabase.Current.structures.First(x => x.Id == "sacrum").clinicalRelevance.tr;
             Check(ShownTexts().Contains(clinical), "the classroom's clinical text is reused on the atlas card");
+            var contour = FindAnyObjectByType<AtlasSelectionOutline>();
+            Check(contour.Count == 1, $"one contour for the selection ({contour.Triangles} triangles)");
+            foreach (var id in new[] { "hip_bone", "levator_ani" })
+            {
+                explorer.SelectConcept(id);
+                yield return null;
+                log.AppendLine($"contour {id}: {contour.Count} meshes, {contour.Triangles} triangles");
+            }
+            explorer.SelectConcept("sacrum");
+            yield return Wait(0.3f);
             yield return Shot("07_card_sacrum_tr", Eyes, Eyes + new Vector3(0.3f, -0.15f, 1f), 60f);
             explorer.SelectConcept("iliococcygeus", "L");
             explorer.SetLanguage(AnatomyLanguage.Portuguese);
             yield return Wait(0.4f);
             yield return Shot("08_card_muscle_pt", Eyes, Eyes + new Vector3(0.3f, -0.15f, 1f), 60f);
-            explorer.SelectConcept("hip_bone", "R");
+            Check(explorer.SelectConcept("hip_bone", "R"), "one side of a paired bone can be chosen");
             explorer.SetLanguage(AnatomyLanguage.Latin);
             yield return Wait(0.4f);
             yield return Shot("08_card_hip_la", Eyes, Eyes + new Vector3(0.3f, -0.15f, 1f), 60f);

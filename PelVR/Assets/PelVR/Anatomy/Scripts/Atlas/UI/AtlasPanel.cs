@@ -302,7 +302,7 @@ namespace PelVR.Anatomy.Atlas
                 {
                     Themed.Variant = want;
                     var colors = Button.colors; // unavailable controls step back instead of standing out on the dark panel
-                    colors.disabledColor = WithAlpha(UITheme.Current.Get(ThemeColor.Primary), Idle == SelectableVariant.Ghost ? 0f : 0.55f);
+                    colors.disabledColor = WithAlpha(UITheme.Current.Get(ThemeColor.Primary), Idle == SelectableVariant.Ghost ? 0f : 0.16f);
                     Button.colors = colors;
                     styled = true;
                 }
@@ -319,7 +319,7 @@ namespace PelVR.Anatomy.Atlas
             void Tint()
             {
                 var color = UITheme.Current.Get(ThemeColor.TextPrimary);
-                if (!Button.interactable) color.a = 0.4f;
+                if (!Button.interactable) color.a = 0.32f;
                 if (Label != null) Label.color = color;
                 if (Icon != null) Icon.color = color;
             }
@@ -386,8 +386,20 @@ namespace PelVR.Anatomy.Atlas
         protected AtlasButton Tool(Transform parent, string text, string icon, Action action, Func<bool> enabled = null, Func<bool> on = null)
         {
             var b = Button(parent, text, action, icon, Kit.toolSize, Kit.toolHeight, stacked: true);
+            Size(b.Go, Mathf.Clamp(WidestWord(b.Label) + 14f, Kit.toolSize, Kit.toolSize * 1.45f)); // whole words at full size
             Bind(b.Button, () => { b.SetEnabled(enabled == null || enabled()); b.SetOn(on != null && on()); });
             return b;
+        }
+
+        static float WidestWord(TMP_Text label)
+        {
+            float widest = 0f, size = label.fontSize;
+            label.enableAutoSizing = false; // measured at full size
+            label.fontSize = label.fontSizeMax;
+            foreach (var word in label.text.Split(' ')) widest = Mathf.Max(widest, label.GetPreferredValues(word, 2000f, 100f).x);
+            label.fontSize = size;
+            label.enableAutoSizing = true;
+            return widest;
         }
 
         /// <summary>A list row: left-aligned, transparent until selected.</summary>
@@ -422,6 +434,14 @@ namespace PelVR.Anatomy.Atlas
             e.flexibleHeight = 0f;
             go.GetComponent<ScrollRect>().verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
             var content = go.GetComponent<ScrollRect>().content;
+            var bar = go.GetComponent<ScrollRect>().verticalScrollbar;
+            ((RectTransform)bar.transform).sizeDelta = new Vector2(Kit.scrollbarWidth, 0f); // wide enough to hit with a ray
+            if (bar.TryGetComponent<Image>(out var track)) track.color = WithAlpha(Theme.Get(ThemeColor.Primary), 0.7f);
+            var colors = bar.colors;
+            colors.normalColor = Theme.Get(ThemeColor.AccentSoft);
+            colors.highlightedColor = colors.selectedColor = Color.white;
+            colors.pressedColor = Theme.Get(ThemeColor.Accent);
+            bar.colors = colors;
             content.GetComponent<VerticalLayoutGroup>().spacing = 4f;
             return content;
         }

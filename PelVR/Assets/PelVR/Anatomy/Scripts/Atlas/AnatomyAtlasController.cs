@@ -22,6 +22,7 @@ namespace PelVR.Anatomy.Atlas
         [SerializeField] AtlasExplorerSession session;
         [SerializeField] AtlasPointer pointer;
         [SerializeField] AtlasLabels labels;
+        [SerializeField] AtlasSelectionOutline outline;
         [SerializeField] AtlasUI ui;
         [SerializeField] AtlasBook book;
         [SerializeField] RoomDimmer dimmer;
@@ -51,10 +52,10 @@ namespace PelVR.Anatomy.Atlas
         public bool IsHolding => grabber.IsHolding || model.Parts.AnyHeld;
 
         public void Configure(AtlasSettings atlasSettings, SharedAnatomyModel shared, AnatomyHands anatomyHands, AtlasExplorerSession explorerSession,
-            AtlasPointer atlasPointer, AtlasLabels atlasLabels, AtlasUI atlasUI, AtlasBook atlasBook, RoomDimmer roomDimmer, ClassroomPanels panels, Transform table)
+            AtlasPointer atlasPointer, AtlasLabels atlasLabels, AtlasSelectionOutline selectionOutline, AtlasUI atlasUI, AtlasBook atlasBook, RoomDimmer roomDimmer, ClassroomPanels panels, Transform table)
         {
             settings = atlasSettings; model = shared; hands = anatomyHands; session = explorerSession; pointer = atlasPointer;
-            labels = atlasLabels; ui = atlasUI; book = atlasBook; dimmer = roomDimmer; classroom = panels; tableTop = table;
+            labels = atlasLabels; outline = selectionOutline; ui = atlasUI; book = atlasBook; dimmer = roomDimmer; classroom = panels; tableTop = table;
             presenter = shared.GetComponent<AnatomyModelPresenter>();
             grabber = shared.GetComponent<AnatomyModelGrabber>();
         }
@@ -116,6 +117,7 @@ namespace PelVR.Anatomy.Atlas
             grabber.Source = Source;
             pointer.Begin(session.Controller, Source, () => IsHolding);
             labels.Begin(session.Controller, model, ui);
+            outline.Begin(session.Controller);
             transition = null;
             SetDisassembling(false);
             if (closeRequested) Close();
@@ -163,6 +165,7 @@ namespace PelVR.Anatomy.Atlas
             grabber.enabled = false;
             pointer.End();
             labels.End();
+            outline.End();
             if (model.Parts.Separated) model.Parts.StopGrabbing();
         }
 

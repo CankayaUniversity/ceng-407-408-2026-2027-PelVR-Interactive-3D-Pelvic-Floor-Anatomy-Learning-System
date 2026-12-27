@@ -106,6 +106,11 @@ namespace PelVR.Anatomy.Atlas.EditorTools
                 Material("M_Atlas_Leader", Shader.Find("Universal Render Pipeline/Unlit"), m => m.SetColor("_BaseColor", new Color32(0xF3, 0xF0, 0xFA, 255))));
             labels.enabled = false;
 
+            var outline = new GameObject("SelectionContour").AddComponent<AtlasSelectionOutline>();
+            outline.transform.SetParent(root.transform, false);
+            outline.Configure(Material("M_Atlas_SelectionContour", Shader.Find("PelVR/Anatomy/SelectionOutline"), m => { }));
+            outline.enabled = false;
+
             var ui = new GameObject("Interface").AddComponent<AtlasUI>();
             ui.transform.SetParent(root.transform, false);
             ui.Configure(layout, kit);
@@ -121,7 +126,7 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             classroom.Configure(panels, others);
 
             BuildPrompt(root.transform, settings, atlas, station.GetComponentInChildren<AtlasBook>(), hands);
-            atlas.Configure(settings, shared, hands, session, pointer, labels, ui, station.GetComponentInChildren<AtlasBook>(), dimmer, classroom, top);
+            atlas.Configure(settings, shared, hands, session, pointer, labels, outline, ui, station.GetComponentInChildren<AtlasBook>(), dimmer, classroom, top);
 
             root.AddComponent<AtlasPanelSwitch>().Configure(atlas);
 

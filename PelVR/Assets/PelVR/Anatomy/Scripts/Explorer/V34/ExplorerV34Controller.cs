@@ -229,17 +229,21 @@ namespace PelVR.Anatomy.Explorer
                 first ??= k;
                 if (k.StartsWith("bilateral:", StringComparison.Ordinal)) bilateral = k;
                 else if (k.StartsWith("group:", StringComparison.Ordinal)) group ??= k;
-                else if (side != null && (k.EndsWith("." + side, StringComparison.Ordinal))) sided ??= k;
+                else if (side != null && IsSide(k, side)) sided ??= k;
             }
             var key = side != null ? (sided ?? null) : (bilateral ?? group ?? first);
             return key != null ? ResolveKey(key) : null;
         }
 
+        // "OsCoxa_R:ilium.R" is a region of one side, "OsCoxa_R" a whole structure of one side.
+        private static bool IsSide(string key, string side) =>
+            key.EndsWith("." + side, StringComparison.Ordinal) || (key.IndexOf(':') < 0 && key.EndsWith("_" + side, StringComparison.Ordinal));
+
         public bool HasSides(EducationConcept c)
         {
             if (c == null) return false;
             bool l = false, r = false;
-            foreach (var k in c.selectionIds) { if (k.EndsWith(".L") && ResolveKey(k) != null) l = true; if (k.EndsWith(".R") && ResolveKey(k) != null) r = true; }
+            foreach (var k in c.selectionIds) { if (IsSide(k, "L") && ResolveKey(k) != null) l = true; if (IsSide(k, "R") && ResolveKey(k) != null) r = true; }
             return l && r;
         }
 

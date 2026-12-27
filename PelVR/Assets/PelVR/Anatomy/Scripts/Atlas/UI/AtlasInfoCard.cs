@@ -45,6 +45,7 @@ namespace PelVR.Anatomy.Atlas
             var body = Scroll(Root, UI.Layout.Get(Id).maxHeight);
             body.GetComponent<UnityEngine.UI.VerticalLayoutGroup>().spacing = Kit.sectionSpacing;
             if (concept != null) Concept(body, primary, concept);
+            else Label(body, Ui("no_description"), Kit.bodySize, ThemeColor.TextMuted, FontStyles.Italic);
             Selected(body);
             FitScroll(body);
             body.anchoredPosition = new Vector2(body.anchoredPosition.x, scrolledTo); // unfolding a list keeps the place in the text

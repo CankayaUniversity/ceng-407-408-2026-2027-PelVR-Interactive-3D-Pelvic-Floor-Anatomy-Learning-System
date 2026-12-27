@@ -43,6 +43,7 @@ namespace PelVR.Anatomy.Atlas
         public float toolSize = 126f;
         public float toolHeight = 100f;
         public float iconSize = 34f;
+        public float scrollbarWidth = 18f;
 
         public Sprite GetIcon(string id)
         {
