@@ -5,9 +5,13 @@ Sunucu açılışında preload() ile, aksi halde ilk kullanımda yüklenir.
 """
 import importlib.util
 import io
+import os
 import threading
 import wave
 from pathlib import Path
+
+# MKL, Whisper için ~2 GB fazladan bellek ayırıyor; kapalıyken aynı model ~0,3 GB kullanır.
+os.environ.setdefault("CT2_USE_MKL", "0")
 
 MODELS_DIR = Path(__file__).resolve().parent / "models"
 WHISPER_DIR = MODELS_DIR / "whisper-small"

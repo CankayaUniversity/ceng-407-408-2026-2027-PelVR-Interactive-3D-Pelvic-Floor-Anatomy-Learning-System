@@ -50,6 +50,8 @@
     @keyframes pulse { 50% { box-shadow:0 0 0 8px rgba(217,45,58,.18); } }
     @media (prefers-reduced-motion:reduce) { #mic.recording { animation:none; } }
     :focus-visible { outline:3px solid rgba(49,87,213,.45); outline-offset:2px; }
+    #mic-device { max-width:260px; border:1px solid #cbd4e6; border-radius:8px; padding:4px 6px; background:white; color:var(--ink); font-size:12px; }
+    .tools { flex-wrap:wrap; gap:8px 16px; align-items:center; }
     .tools label { cursor:pointer; display:flex; gap:6px; align-items:center; }
     .loading { color:var(--muted); font-style:italic; }
     @media (max-width:800px) { .shell { grid-template-columns:1fr; } aside { display:none; } header,.composer,#chat { padding-left:18px; padding-right:18px; } header span { display:none; } }
@@ -91,6 +93,7 @@
         <div class="tools">
           <label><input type="checkbox" id="auto-read"> <span id="auto-read-label"></span></label>
           <span id="voice-status" role="status"></span>
+          <select id="mic-device" hidden></select>
         </div>
       </div>
     </main>
@@ -98,17 +101,17 @@
   <script>
     const $ = id => document.getElementById(id);
     const chat = $('chat'), input = $('question'), send = $('send'), mic = $('mic');
-    const voiceStatus = $('voice-status'), languageSelect = $('language'), autoRead = $('auto-read');
+    const voiceStatus = $('voice-status'), languageSelect = $('language'), autoRead = $('auto-read'), micDevice = $('mic-device');
 
     const translations = {
       tr: {
         title:'AI Anatomi Asistanı', subtitle:'Onaylı ders materyallerine dayalı sohbet', languageLabel:'Dil', questionLabel:'Soru',
         description:'İnteraktif 3D Pelvik Taban Anatomi Öğrenme Sistemi',
-        checking:'Bağlanıyor...', online:'Yerel model hazır', offline:'Yerel model hazır değil',
+        checking:'Bağlanıyor...', cloud:'Çevrimiçi, yerel yedek var', cloudOnly:'Çevrimiçi, yerel yedek yok', online:'Çevrimdışı, yerel model hazır', offline:'Yerel model hazır değil',
         welcome:'Merhaba. Pelvik taban anatomisi hakkında, ders materyallerinde yer alan bir konuyu yazarak veya mikrofonla sorabilirsiniz.',
         placeholder:'Sorunuzu buraya yazın...', send:'Gönder', autoRead:'Cevapları sesli oku',
         preparing:'Yanıt hazırlanıyor...', listen:'Dinle', stop:'Durdur', sources:'Kaynak metinler', error:'Hata',
-        micStart:'Sesli soru sor', micStop:'Kaydı bitir ve gönder', micListening:'Dinleniyor... Bitirmek için mikrofona basın.',
+        micDevice:'Mikrofon', micSilent:'Seçili mikrofondan ses gelmiyor. Listeden başka bir mikrofon seçin.', micStart:'Sesli soru sor', micStop:'Kaydı bitir ve gönder', micListening:'Dinleniyor... Bitirmek için mikrofona basın.',
         micWorking:'Ses metne çevriliyor...', micEmpty:'Konuşma algılanmadı. Tekrar deneyin.', micError:'Mikrofona erişilemedi.', sttError:'Ses metne çevrilemedi. Tekrar deneyin veya yazın.',
         voiceOff:'Ses özelliği bu sunucuda kurulu değil', speechWorking:'Ses hazırlanıyor...', speechError:'Ses oluşturulamadı.',
         examples:['Levator ani kasını hangi kaslar oluşturur?','Kegel egzersizleri nasıl yapılır?','Sakrum kaç omurdan oluşur?']
@@ -116,11 +119,11 @@
       en: {
         title:'AI Anatomy Assistant', subtitle:'Chat grounded in approved course materials', languageLabel:'Language', questionLabel:'Question',
         description:'Interactive 3D Pelvic Floor Anatomy Learning System',
-        checking:'Connecting...', online:'Local model ready', offline:'Local model not ready',
+        checking:'Connecting...', cloud:'Online, with local backup', cloudOnly:'Online, no local backup', online:'Offline, local model ready', offline:'Local model not ready',
         welcome:'Hello. Type or say a question about a pelvic floor anatomy topic covered in the course materials.',
         placeholder:'Type your question here...', send:'Send', autoRead:'Read answers aloud',
         preparing:'Preparing answer...', listen:'Listen', stop:'Stop', sources:'Source passages', error:'Error',
-        micStart:'Ask by voice', micStop:'Stop recording and send', micListening:'Listening... Press the microphone to finish.',
+        micDevice:'Microphone', micSilent:'No sound from the selected microphone. Choose another one from the list.', micStart:'Ask by voice', micStop:'Stop recording and send', micListening:'Listening... Press the microphone to finish.',
         micWorking:'Transcribing...', micEmpty:'No speech detected. Please try again.', micError:'Could not access the microphone.', sttError:'Transcription failed. Try again or type.',
         voiceOff:'Voice is not installed on this server', speechWorking:'Preparing audio...', speechError:'Could not create audio.',
         examples:['Which muscles make up the levator ani?','How are Kegel exercises performed?','How many vertebrae form the sacrum?']
@@ -128,11 +131,11 @@
       pt: {
         title:'Assistente de Anatomia com IA', subtitle:'Chat baseado nos materiais aprovados do curso', languageLabel:'Idioma', questionLabel:'Pergunta',
         description:'Sistema Interativo 3D de Aprendizagem da Anatomia do Assoalho Pélvico',
-        checking:'Conectando...', online:'Modelo local pronto', offline:'Modelo local indisponível',
+        checking:'Conectando...', cloud:'Online, com reserva local', cloudOnly:'Online, sem reserva local', online:'Offline, modelo local pronto', offline:'Modelo local indisponível',
         welcome:'Olá. Digite ou fale uma pergunta sobre um tema de anatomia do assoalho pélvico abordado nos materiais do curso.',
         placeholder:'Digite sua pergunta aqui...', send:'Enviar', autoRead:'Ler respostas em voz alta',
         preparing:'Preparando resposta...', listen:'Ouvir', stop:'Parar', sources:'Trechos das fontes', error:'Erro',
-        micStart:'Perguntar por voz', micStop:'Encerrar gravação e enviar', micListening:'Ouvindo... Pressione o microfone para terminar.',
+        micDevice:'Microfone', micSilent:'O microfone selecionado não capta som. Escolha outro na lista.', micStart:'Perguntar por voz', micStop:'Encerrar gravação e enviar', micListening:'Ouvindo... Pressione o microfone para terminar.',
         micWorking:'Transcrevendo...', micEmpty:'Nenhuma fala detectada. Tente novamente.', micError:'Não foi possível acessar o microfone.', sttError:'Falha na transcrição. Tente novamente ou digite.',
         voiceOff:'O recurso de voz não está instalado neste servidor', speechWorking:'Preparando áudio...', speechError:'Não foi possível gerar o áudio.',
         examples:['Quais músculos formam o levantador do ânus?','Como são feitos os exercícios de Kegel?','Quantas vértebras formam o sacro?']
@@ -177,10 +180,11 @@
     function refreshControls() {
       const recording = recorder !== null;
       $('status-text').textContent = t(serverState);
-      $('status-dot').className = serverState === 'online' ? '' : 'off';
+      $('status-dot').className = ['cloud', 'cloudOnly', 'online'].includes(serverState) ? '' : 'off';
       send.disabled = busy || recording;
       document.querySelectorAll('#chips button').forEach(chip => { chip.disabled = busy || recording; });
-      languageSelect.disabled = recording;
+      languageSelect.disabled = micDevice.disabled = recording;
+      micDevice.setAttribute('aria-label', t('micDevice'));
       const canRecord = health?.stt && navigator.mediaDevices && window.MediaRecorder;
       mic.disabled = !canRecord || (busy && !recording);
       mic.title = t(!canRecord ? 'voiceOff' : recording ? 'micStop' : 'micStart');
@@ -194,7 +198,7 @@
         const response = await fetch('/health');
         if (!response.ok) throw new Error();
         health = await response.json();
-        serverState = health.model_ready ? 'online' : 'offline';
+        serverState = health.cloud ? (health.model_ready ? 'cloud' : 'cloudOnly') : health.model_ready ? 'online' : 'offline';
       } catch { health = null; serverState = 'offline'; }
       refreshControls();
     }
@@ -225,24 +229,16 @@
       if (!playback) return;
       const old = playback;
       playback = null;
-      old.controller.abort();
-      if (old.audio) { old.audio.pause(); URL.revokeObjectURL(old.audio.src); }
+      if (old.audio) { old.audio.pause(); old.audio.removeAttribute('src'); old.audio.load(); }
       label(old.button, 'listen');
     }
     async function speak(text, language, button) {
       if (playback?.button === button) return stopSpeech();
       stopSpeech();
-      const mine = playback = { button, controller: new AbortController(), audio: null };
+      const mine = playback = { button, audio: null };
       label(button, 'speechWorking');
       try {
-        const response = await fetch('/tts', {
-          method:'POST', headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({ text, language }), signal: mine.controller.signal
-        });
-        if (!response.ok) throw new Error();
-        const blob = await response.blob();
-        if (playback !== mine) return;
-        mine.audio = new Audio(URL.createObjectURL(blob));
+        mine.audio = new Audio('/tts?' + new URLSearchParams({ text, language }));
         mine.audio.addEventListener('ended', () => { if (playback === mine) stopSpeech(); });
         await mine.audio.play();
         if (playback === mine) label(button, 'stop');
@@ -290,7 +286,7 @@
         message.bubble.textContent = t('error') + ': ' + error.message;
         checkHealth();
       } finally {
-        busy = false; refreshControls();
+        busy = false; checkHealth();
         chat.scrollTop = chat.scrollHeight;
         input.focus();
       }
@@ -318,17 +314,50 @@
 
     // --- Mikrofon: kaydet, yerel Whisper'a gönder, metni otomatik sor ---
     let recorder = null;
+    // Gözlük takılı değilken de Windows varsayılanı Oculus'un sanal mikrofonu olabiliyor: sessizlik kaydeder.
+    const isVirtual = device => /oculus|quest|virtual|steam/i.test(device.label);
+    async function openMicrophone() {
+      const devices = async () => (await navigator.mediaDevices.enumerateDevices())
+        .filter(d => d.kind === 'audioinput' && d.deviceId && !['default', 'communications'].includes(d.deviceId));
+      let list = await devices();
+      if (!list.some(d => d.label)) { // Adlar ancak izin verildikten sonra görünür
+        const first = await navigator.mediaDevices.getUserMedia({ audio:true });
+        list = await devices();
+        if (!list.length) return first;
+        first.getTracks().forEach(track => track.stop());
+      }
+      const chosen = list.find(d => d.deviceId === micDevice.value) || list.find(d => !isVirtual(d)) || list[0];
+      micDevice.replaceChildren(...list.map(d => new Option(d.label || t('micDevice'), d.deviceId)));
+      if (chosen) micDevice.value = chosen.deviceId;
+      micDevice.hidden = list.length < 2;
+      return navigator.mediaDevices.getUserMedia({ audio: chosen ? { deviceId:{ exact:chosen.deviceId } } : true });
+    }
+    // Kayıt boyunca en yüksek ses seviyesini izler; sıfıra yakınsa yanlış mikrofon seçilidir.
+    function watchLevel(stream) {
+      const context = new AudioContext(), analyser = context.createAnalyser();
+      const samples = new Float32Array(analyser.fftSize);
+      let peak = 0;
+      context.createMediaStreamSource(stream).connect(analyser);
+      const timer = setInterval(() => {
+        analyser.getFloatTimeDomainData(samples);
+        for (const value of samples) peak = Math.max(peak, Math.abs(value));
+      }, 40);
+      return () => { clearInterval(timer); context.close(); return peak; };
+    }
+
     async function startRecording() {
       stopSpeech();
       let stream;
-      try { stream = await navigator.mediaDevices.getUserMedia({ audio:true }); }
+      try { stream = await openMicrophone(); }
       catch { setStatus('micError'); return; }
       const parts = [], language = currentLanguage;
+      const stopLevel = watchLevel(stream);
       const current = recorder = new MediaRecorder(stream);
       const limit = setTimeout(() => current.state === 'recording' && current.stop(), 30000);
       current.addEventListener('dataavailable', event => parts.push(event.data));
       current.addEventListener('stop', async () => {
         clearTimeout(limit);
+        const silent = stopLevel() < 0.005;
         stream.getTracks().forEach(track => track.stop());
         recorder = null; busy = true;
         setStatus('micWorking'); refreshControls();
@@ -342,7 +371,7 @@
           text = (await response.json()).text;
         } catch { failed = true; }
         busy = false; refreshControls();
-        if (!text) return setStatus(failed ? 'sttError' : 'micEmpty');
+        if (!text) return setStatus(silent ? 'micSilent' : failed ? 'sttError' : 'micEmpty');
         ask(text, true);
       });
       current.start();
@@ -357,6 +386,7 @@
     });
     applyLanguage(currentLanguage);
     checkHealth();
+    setInterval(checkHealth, 30000);
   </script>
 </body>
 </html>

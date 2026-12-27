@@ -1,8 +1,11 @@
-"""PelVR yerel asistan: İngilizce JSON dataset + Ollama ile TR / EN / PT soru-cevap.
+"""PelVR asistanı: İngilizce JSON dataset ile TR / EN / PT soru-cevap.
+
+İnternet varsa Groq + Edge-TTS, yoksa Ollama + Whisper + Piper kullanılır.
 
     .venv\\Scripts\\python local_rag_server.py   ->  http://127.0.0.1:8000
 """
 import ctypes
+import io
 import json
 import os
 import re
@@ -11,15 +14,20 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
+# scikit-learn yüklenmeden önce: OpenBLAS iş parçacıkları ~450 MB boşuna ayırıyor.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
 import requests
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 import local_speech
+import online_services
 from medical_glossary import english_terms_in, fold, terminology_for
 
 # --- AYARLAR ---
@@ -29,6 +37,8 @@ JSON_FILES = [
     "pelvis_dataset2.json",
     "pelvis_dataset3.json",
     "pelvis_dataset4.json",
+    "pelvis_dataset5.json",  # Doğum eylemi ders sunumları (PDF)
+    "pelvis_dataset6.json",  # Kenhub özet tabloları
 ]
 
 # "localhost" Windows'ta önce IPv6 dener ve her isteğe ~2 sn ekler; 127.0.0.1 kullanın.
@@ -59,6 +69,7 @@ MIN_SIMILARITY = 0.05
 # İlaç/doz soruları modele bırakılmaz: asistan kişisel tedavi önermemeli.
 MEDICATION = re.compile(r"\b(drugs?|medications?|medicines?|remed(y|ies)|pills?|dos(e|es|age)|prescri\w+)\b", re.I)
 NUM_CTX = 3072
+MIN_FREE_GB = 0.7  # Altında model yenilenir (~15 sn); yüksek tutulursa her soruda tetiklenir
 # Ollama 4 GB'lık kartta modelin bir kısmını CPU'da bırakıyor (~9 token/sn). Tüm katmanları
 # GPU'ya zorlamak ~33 token/sn veriyor. Sığmayan makinede: PELVR_NUM_GPU=auto
 NUM_GPU = os.getenv("PELVR_NUM_GPU", "99")
@@ -190,7 +201,7 @@ def free_commit_gb() -> float:
 
 def release_model_if_memory_low(model: str) -> None:
     """Ollama her yeni soruda önbellek biriktirir (12 GB'ı aştığı görüldü); azalınca modeli yeniler."""
-    if free_commit_gb() < 2:
+    if free_commit_gb() < MIN_FREE_GB:
         print("Bellek azaldı, model yeniden yükleniyor (~15 sn).")
         try:
             requests.post(f"{OLLAMA_BASE}/api/generate", json={"model": model, "keep_alive": 0}, timeout=30)
@@ -224,9 +235,24 @@ def ollama_chat(model: str, system: str, user: str, schema: dict | None = None, 
         raise HTTPException(502, "Ollama: invalid response") from error
 
 
-def ollama_json(*args, **kwargs) -> dict:
+_used = threading.local()  # Bu istekte hangi modellerin cevap verdiği
+
+
+def chat(model: str, system: str, user: str, schema: dict | None = None, max_tokens: int = 400) -> str:
+    """Önce bulut; internet yoksa, limit dolduysa veya hata olursa yerel Ollama."""
+    result = online_services.chat(system, user, as_json=schema is not None, max_tokens=max_tokens)
+    if result is None:
+        release_model_if_memory_low(model)
+        result = ollama_chat(model, system, user, schema, max_tokens), model
+    text, used = result
+    if used not in _used.models:
+        _used.models.append(used)
+    return text
+
+
+def chat_json(*args, **kwargs) -> dict:
     try:
-        return json.loads(ollama_chat(*args, **kwargs))
+        return json.loads(chat(*args, **kwargs))
     except json.JSONDecodeError as error:  # num_predict sınırında kesilmiş cevap
         raise HTTPException(502, "Ollama: incomplete response") from error
 
@@ -239,7 +265,7 @@ def translate_query_for_retrieval(query: str, model: str, hints: list[str]) -> s
     )
     if hints:
         system += " It mentions these terms: " + ", ".join(hints) + "."
-    return ollama_chat(model, system, query, max_tokens=80)
+    return chat(model, system, query, max_tokens=80)
 
 
 CHECK_SCHEMA = {
@@ -271,7 +297,7 @@ def generate_answer(question: str, context: str, model: str) -> str | None:
         "Do not mention the context. Plain text, no markdown."
     )
     # JSON şeması kullanılmaz: gemma3 bazı sorularda şemayla tekrar döngüsüne giriyor.
-    answer = ollama_chat(model, tutor_system(context), user, max_tokens=250)
+    answer = chat(model, tutor_system(context), user, max_tokens=250)
     return None if not answer or "NOT_COVERED" in answer.upper().replace(" ", "_") else answer
 
 
@@ -284,7 +310,7 @@ def translate_answer(answer: str, language: Language, model: str) -> str:
     terms = terminology_for(answer, language)
     if terms:
         system += f" Use these terms, inflected as needed: {terms}."
-    return ollama_chat(model, system, answer, max_tokens=400)
+    return chat(model, system, answer, max_tokens=400)
 
 
 def is_supported(answer: str, english_question: str, context: str, model: str) -> bool:
@@ -298,9 +324,10 @@ def is_supported(answer: str, english_question: str, context: str, model: str) -
     user = (
         f"Question: {english_question}\nProposed answer: {answer}\n\n"
         "Check this answer against the context. Set supported to false if it contradicts the context, "
-        "states a fact that is not in it, or does not address the question. Otherwise set supported to true."
+        "states a fact that is not in it, or does not address the question. Otherwise set supported to true. "
+        'Reply as JSON: {"supported": true} or {"supported": false}.'
     )
-    return bool(ollama_json(model, tutor_system(context), user, CHECK_SCHEMA, 20).get("supported"))
+    return bool(chat_json(model, tutor_system(context), user, CHECK_SCHEMA, 20).get("supported"))
 
 
 @app.get("/", include_in_schema=False)
@@ -320,6 +347,7 @@ def health():
         "model": model,
         "model_ready": ready,
         "chunks": len(knowledge_base),
+        "cloud": online_services.cloud_ready(),
         "stt": local_speech.stt_available(),
         "tts": local_speech.tts_languages(),
     }
@@ -334,11 +362,11 @@ def ask_pelvr(req: QuestionRequest):
     language = req.language or detect_language(question)
     model = MODEL_PROFILES.get(req.profile, MODEL_PROFILES["multilingual"])
 
+    _used.models = []
     cache_key = (language, question.lower(), req.top_k, model)
     if cache_key in answer_cache:
         return answer_cache[cache_key]
 
-    release_model_if_memory_low(model)
     # Dataset İngilizce: soru İngilizceye çevrilir, sözlükteki terimler sorguya eklenir.
     asked_in = detect_language(question)
     if language == "en" and asked_in == "en":
@@ -363,14 +391,14 @@ def ask_pelvr(req: QuestionRequest):
         response = AnswerResponse(
             answer=answer,
             sources=list(dict.fromkeys(e.source for e in evidence)),
-            model_used=model,
+            model_used=" + ".join(_used.models),
             language=language,
             covered=True,
             evidence=evidence,
         )
     else:
         response = AnswerResponse(
-            answer=NOT_COVERED[language], sources=[], model_used=model, language=language, covered=False
+            answer=NOT_COVERED[language], sources=[], model_used=" + ".join(_used.models) or "-", language=language, covered=False
         )
     if len(answer_cache) >= 500:
         answer_cache.clear()
@@ -380,25 +408,29 @@ def ask_pelvr(req: QuestionRequest):
 
 @app.post("/stt")
 def speech_to_text(audio: UploadFile = File(...), language: Language = Form("tr")):
+    data = audio.file.read()
+    text = online_services.transcribe(data, language, local_speech.PROMPTS[language])
+    if text is not None:
+        return {"text": text}
     if not local_speech.stt_available():
         raise HTTPException(503, "Whisper is not installed.")
     try:
-        text = local_speech.transcribe(audio.file, language)
+        text = local_speech.transcribe(io.BytesIO(data), language)
     except Exception as error:
         raise HTTPException(400, f"Audio could not be decoded: {error}") from error
     return {"text": text}
 
 
-class SpeechRequest(BaseModel):
-    text: str = Field(min_length=1, max_length=3000)
-    language: Language = "tr"
-
-
-@app.post("/tts")
-def text_to_speech(req: SpeechRequest):
-    if req.language not in local_speech.tts_languages():
-        raise HTTPException(503, f"No Piper voice installed for '{req.language}'.")
-    return Response(local_speech.synthesize(req.text, req.language), media_type="audio/wav")
+# GET: tarayıcı sesi indirirken çalmaya başlayabilsin diye (metin yalnızca bu bilgisayardaki sunucuya gider).
+@app.get("/tts")
+async def text_to_speech(text: str = Query(min_length=1, max_length=3000), language: Language = "tr"):
+    natural = await online_services.speech_stream(text, language)
+    if natural:
+        return StreamingResponse(natural, media_type="audio/mpeg")
+    if language not in local_speech.tts_languages():
+        raise HTTPException(503, f"No Piper voice installed for '{language}'.")
+    audio = await run_in_threadpool(local_speech.synthesize, text, language)
+    return Response(audio, media_type="audio/wav")
 
 
 if __name__ == "__main__":
