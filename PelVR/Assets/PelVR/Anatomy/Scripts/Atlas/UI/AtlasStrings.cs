@@ -3,7 +3,7 @@ using PelVR.Anatomy.Explorer;
 
 namespace PelVR.Anatomy.Atlas
 {
-    /// <summary>Interface text the explorer's own catalog doesn't have (book, assembly, VR hints). Latin falls back to English.</summary>
+    /// <summary>Interface text that neither the explorer's catalog nor the model's database has (book, assembly, VR hints). Latin falls back to English.</summary>
     public static class AtlasStrings
     {
         static readonly Dictionary<string, LocalizedText> table = new Dictionary<string, LocalizedText>
@@ -38,18 +38,12 @@ namespace PelVR.Anatomy.Atlas
                 "Bir yapıyı seçmek için ona doğrultun ve tetiğe basın.",
                 "Point at a structure and pull the trigger to select it.",
                 "Aponte para uma estrutura e pressione o gatilho para selecioná-la."),
-            ["view_anterior"] = new LocalizedText("Ön", "Anterior", "Anterior"),
-            ["view_posterior"] = new LocalizedText("Arka", "Posterior", "Posterior"),
-            ["view_superior"] = new LocalizedText("Üst", "Superior", "Superior"),
-            ["view_inferior"] = new LocalizedText("Alt", "Inferior", "Inferior"),
-            ["view_left"] = new LocalizedText("Sol yan", "Left lateral", "Lateral esquerda"),
-            ["view_right"] = new LocalizedText("Sağ yan", "Right lateral", "Lateral direita"),
             ["previous_view"] = new LocalizedText("Önceki görünüm", "Previous view", "Vista anterior"),
         };
 
         public static string Get(string key, AnatomyLanguage language) =>
             table.TryGetValue(key, out var text)
-                ? text.Get(language == AnatomyLanguage.Turkish ? Lang.TR : language == AnatomyLanguage.Portuguese ? Lang.PT : Lang.EN)
+                ? text.Get(StructureCard.ToApp(language))
                 : null;
 
         public static string Get(string key, Lang language) => table.TryGetValue(key, out var text) ? text.Get(language) : key;

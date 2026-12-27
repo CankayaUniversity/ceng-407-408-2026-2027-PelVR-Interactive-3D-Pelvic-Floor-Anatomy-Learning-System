@@ -412,6 +412,17 @@ namespace PelVR.Anatomy.Atlas
                 }
                 atlas.UI.Section = AtlasSection.None;
             }
+            explorer.SetLanguage(AnatomyLanguage.Turkish);
+            explorer.SelectConcept("sacrum");
+            yield return Wait(0.4f);
+            var clinical = AnatomyDatabase.Current.structures.First(x => x.Id == "sacrum").clinicalRelevance.tr;
+            Check(ShownTexts().Contains(clinical), "the classroom's clinical text is reused on the atlas card");
+            yield return Shot("07_card_sacrum_tr", Eyes, Eyes + new Vector3(0.3f, -0.15f, 1f), 60f);
+            explorer.SelectConcept("coccygeus");
+            explorer.SetLanguage(AnatomyLanguage.Portuguese);
+            yield return Wait(0.4f);
+            yield return Shot("07_card_coccygeus_pt", Eyes, Eyes + new Vector3(0.3f, -0.15f, 1f), 60f);
+            explorer.SetLanguage(AnatomyLanguage.Turkish);
             Check(found.Count == 0, $"no review states, course pages or ids in {cards} cards {string.Join(" / ", found.Take(6))}");
             explorer.ClearSelection();
         }
