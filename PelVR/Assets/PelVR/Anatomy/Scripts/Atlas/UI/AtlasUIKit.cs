@@ -30,6 +30,10 @@ namespace PelVR.Anatomy.Atlas
         public float bodySize = 27f;
         public float buttonSize = 24f;
         public float smallSize = 22f;
+        [Tooltip("Extra space between the lines of longer texts, in hundredths of the text size.")]
+        public float bodyLineSpacing = 10f;
+        [Tooltip("Space between the parts of the info card.")]
+        public float sectionSpacing = 18f;
 
         [Header("Controls (mm)")]
         public float buttonHeight = 64f;

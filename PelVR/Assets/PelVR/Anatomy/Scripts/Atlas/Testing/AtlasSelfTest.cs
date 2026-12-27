@@ -418,10 +418,14 @@ namespace PelVR.Anatomy.Atlas
             var clinical = AnatomyDatabase.Current.structures.First(x => x.Id == "sacrum").clinicalRelevance.tr;
             Check(ShownTexts().Contains(clinical), "the classroom's clinical text is reused on the atlas card");
             yield return Shot("07_card_sacrum_tr", Eyes, Eyes + new Vector3(0.3f, -0.15f, 1f), 60f);
-            explorer.SelectConcept("coccygeus");
+            explorer.SelectConcept("iliococcygeus", "L");
             explorer.SetLanguage(AnatomyLanguage.Portuguese);
             yield return Wait(0.4f);
-            yield return Shot("07_card_coccygeus_pt", Eyes, Eyes + new Vector3(0.3f, -0.15f, 1f), 60f);
+            yield return Shot("08_card_muscle_pt", Eyes, Eyes + new Vector3(0.3f, -0.15f, 1f), 60f);
+            explorer.SelectConcept("hip_bone", "R");
+            explorer.SetLanguage(AnatomyLanguage.Latin);
+            yield return Wait(0.4f);
+            yield return Shot("08_card_hip_la", Eyes, Eyes + new Vector3(0.3f, -0.15f, 1f), 60f);
             explorer.SetLanguage(AnatomyLanguage.Turkish);
             Check(found.Count == 0, $"no review states, course pages or ids in {cards} cards {string.Join(" / ", found.Take(6))}");
             explorer.ClearSelection();
