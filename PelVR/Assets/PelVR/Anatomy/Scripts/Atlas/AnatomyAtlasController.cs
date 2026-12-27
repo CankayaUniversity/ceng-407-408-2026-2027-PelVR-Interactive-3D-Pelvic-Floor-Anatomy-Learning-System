@@ -115,7 +115,7 @@ namespace PelVR.Anatomy.Atlas
             Enter(AtlasState.Atlas);
             grabber.Source = Source;
             pointer.Begin(session.Controller, Source, () => IsHolding);
-            labels.Begin(session.Controller, model);
+            labels.Begin(session.Controller, model, ui);
             transition = null;
             SetDisassembling(false);
             if (closeRequested) Close();

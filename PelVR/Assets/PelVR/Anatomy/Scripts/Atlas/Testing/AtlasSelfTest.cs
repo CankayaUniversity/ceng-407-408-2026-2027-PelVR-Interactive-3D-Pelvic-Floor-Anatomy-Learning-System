@@ -297,6 +297,33 @@ namespace PelVR.Anatomy.Atlas
 
             yield return RoomForTheModel(explorer, model);
             yield return HiddenPanels(explorer, model);
+            explorer.SetLabelMode(LabelMode.Basic);
+            atlas.UI.Section = AtlasSection.Layers;
+            yield return Wait(1f);
+            int basic = FindAnyObjectByType<AtlasLabels>().VisibleCount;
+            Check(basic > 2 && LabelsFree(basic, out _), $"basic labels ({basic}) don't cover each other or a panel");
+            yield return Steady("in the basic view");
+            yield return Shot("24_basic_labels", Eyes, Eyes + new Vector3(0f, -0.23f, 1f), 88f);
+            // a slow turn: labels follow without jumping
+            var start = atlas.Presenter.Current;
+            var labelled = FindAnyObjectByType<AtlasLabels>();
+            var last = new Dictionary<RectTransform, Vector3>();
+            float jump = 0f;
+            for (int i = 0; i < 120; i++)
+            {
+                atlas.Presenter.Place(new AnatomyModelPresenter.Placement { Center = start.Center, Rotation = Quaternion.Euler(0f, i * 0.25f, 0f) * start.Rotation, Size = start.Size });
+                yield return null;
+                foreach (var r in labelled.Shown)
+                {
+                    if (last.TryGetValue(r, out var was)) jump = Mathf.Max(jump, Vector3.Distance(was, r.position) / Mathf.Max(Time.unscaledDeltaTime, 1f / 90f));
+                    last[r] = r.position;
+                }
+                foreach (var old in last.Keys.Where(k => !k.gameObject.activeSelf).ToList()) last.Remove(old);
+            }
+            log.AppendLine($"fastest label while turning: {jump:F2} m/s");
+            atlas.Presenter.Place(start);
+            explorer.SetLabelMode(LabelMode.Selected);
+            atlas.UI.Section = AtlasSection.None;
             yield return Measurements(explorer, model);
             yield return WholeModel(explorer, model);
             yield return SingleParts(explorer, parts, model);
@@ -479,6 +506,34 @@ namespace PelVR.Anatomy.Atlas
                 }
             }
             return found;
+        }
+
+        bool LabelsFree(int expected, out string clash)
+        {
+            var sight = new AtlasSight(Camera.main.transform.position, atlas.UI.Facing);
+            var labels = FindAnyObjectByType<AtlasLabels>().Shown.Select(r => (name: r.GetComponentInChildren<TMPro.TMP_Text>().text, area: sight.Area(r))).ToList();
+            var others = atlas.UI.Panels.Where(p => p.IsShown).Select(p => (name: p.Id, area: sight.Area(p.Root))).ToList();
+            var found = new List<string>();
+            for (int i = 0; i < labels.Count; i++)
+                foreach (var other in labels.Skip(i + 1).Concat(others))
+                    if (labels[i].area.Overlaps(other.area)) found.Add(labels[i].name + " / " + other.name);
+            clash = $"({labels.Count} labels) {string.Join(", ", found)}";
+            return labels.Count == expected && found.Count == 0;
+        }
+
+        /// <summary>With nothing moving, no label moves.</summary>
+        IEnumerator Steady(string when)
+        {
+            yield return Wait(0.8f);
+            var labels = FindAnyObjectByType<AtlasLabels>();
+            var before = labels.Shown.Select(r => r.position).ToArray();
+            float most = 0f;
+            for (int i = 0; i < 60; i++)
+            {
+                yield return null;
+                most = Mathf.Max(most, labels.Shown.Select((r, k) => Vector3.Distance(r.position, before[k])).DefaultIfEmpty(0f).Max());
+            }
+            Check(most < 0.001f, $"labels are steady {when} (moved {most * 1000f:F2} mm)");
         }
 
         IEnumerator RoomForTheModel(ExplorerV34Controller explorer, SharedAnatomyModel model)
@@ -722,12 +777,16 @@ namespace PelVR.Anatomy.Atlas
             Check(a.IsHeld && b.IsHeld, "each hand holds its own part");
             Vector3 a0 = a.Binding.Renderer.bounds.center, b0 = b.Binding.Renderer.bounds.center;
             var modelPlacement = atlas.Presenter.Current;
+            explorer.SetLanguage(AnatomyLanguage.Turkish);
             right.transform.position += new Vector3(-0.22f, 0.12f, -0.12f);
             right.transform.rotation = Quaternion.Euler(0f, 30f, 0f);
             left.transform.position += new Vector3(0.22f, 0.10f, -0.10f);
             yield return Wait(0.3f);
             Check(Vector3.Distance(a.Binding.Renderer.bounds.center, a0) > 0.15f && Vector3.Distance(b.Binding.Renderer.bounds.center, b0) > 0.15f, "both follow their hands");
             Check(Mathf.Abs(atlas.Presenter.Current.Size - modelPlacement.Size) < 1e-4f && parts.DetachedCount == 2, "the rest of the model keeps its size and place");
+            yield return Wait(0.6f);
+            Check(LabelsFree(2, out string clash), "two held parts: two labels, clear of each other and of the panels " + clash);
+            yield return Steady("while the parts are held");
             yield return Shot("13_two_parts_held", Eyes, Eyes + new Vector3(0f, -0.23f, 1f), 88f);
             Vector3 stay = b.Binding.Renderer.bounds.center;
             right.EndManualInteraction();

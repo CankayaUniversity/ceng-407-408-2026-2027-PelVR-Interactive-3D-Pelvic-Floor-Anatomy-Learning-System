@@ -38,8 +38,16 @@ namespace PelVR.Anatomy.Atlas
 
         [Header("Labels")]
         public float labelInterval = 0.15f;
-        [Tooltip("How far a label floats from the middle of the model, relative to the model's radius.")]
-        public float labelReach = 1.15f;
+        [Tooltip("Space between a label and the point it names, metres. Labels go farther out when that place is taken.")]
+        public float labelGap = 0.07f;
+        [Tooltip("How quickly a label moves to a new place (per second).")]
+        public float labelFollow = 9f;
+        [Tooltip("How much better another place must be before a label moves there. Higher is calmer.")]
+        public float labelPatience = 2.5f;
+        [Tooltip("Labels stay within these angles from straight ahead (sideways, up and down).")]
+        public Vector2 labelField = new Vector2(48f, 38f);
+        [Tooltip("A label never comes nearer to the eyes than this, metres.")]
+        public float labelNearest = 0.42f;
         public float labelScale = 0.85f;
         [Tooltip("How far in front of its line a measured value floats, metres.")]
         public float valueInFront = 0.3f;
