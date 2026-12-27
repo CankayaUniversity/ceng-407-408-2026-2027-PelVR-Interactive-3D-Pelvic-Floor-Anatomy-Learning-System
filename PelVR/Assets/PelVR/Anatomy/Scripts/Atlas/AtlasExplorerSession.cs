@@ -57,13 +57,23 @@ namespace PelVR.Anatomy.Atlas
             core = coreCatalog; education = catalog; transparentMaterial = transparent; overlayMaterial = overlay; markerMaterial = marker;
         }
 
+        /// <summary>The education package, or names and layers only where it is missing.</summary>
+        public AnatomyEducationCatalog CatalogFor(SharedAnatomyModel model)
+        {
+            if (education != null) return education;
+            if (namesOnly != null) return namesOnly;
+            model.Selection.Initialize();
+            return namesOnly = AnatomyCatalogFallback.Build(core, model.Selection.Catalog);
+        }
+
+        AnatomyEducationCatalog namesOnly;
+
         void Bind(SharedAnatomyModel model, IAnatomyViewRig rig)
         {
             if (bound) return;
             bound = true;
             var selection = model.Selection;
-            selection.Initialize();
-            var catalog = education != null ? education : AnatomyCatalogFallback.Build(core, selection.Catalog);
+            var catalog = CatalogFor(model);
             explorer.Configure(selection, null, measurements, null);
             measurements.Configure(selection, model.ReferenceSpace, overlayMaterial);
             viewState.Configure(selection, transparentMaterial);
@@ -108,7 +118,7 @@ namespace PelVR.Anatomy.Atlas
             PelVREvents.SetLanguage(language == AnatomyLanguage.Turkish ? Lang.TR : language == AnatomyLanguage.Portuguese ? Lang.PT : Lang.EN);
         }
 
-        static AnatomyLanguage ToExplorer(Lang lang) =>
+        public static AnatomyLanguage ToExplorer(Lang lang) =>
             lang == Lang.TR ? AnatomyLanguage.Turkish : lang == Lang.PT ? AnatomyLanguage.Portuguese : AnatomyLanguage.English;
     }
 }

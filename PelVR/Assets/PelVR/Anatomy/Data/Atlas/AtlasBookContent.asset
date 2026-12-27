@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d074bc210bdcf93459a583dfcf41519c, type: 3}
+  m_Name: AtlasBookContent
+  m_EditorClassIdentifier: Assembly-CSharp::PelVR.Anatomy.Atlas.AtlasBookContent
+  subtitleKey: book_subtitle
+  category: bones
+  viewKey: view_anterior
+  concept: hip_bone
+  parts:
+  - ilium
+  - ischium
+  - pubis
+  - acetabulum
+  - obturator_foramen
+  - ischiopubic_ramus
+  regular: {fileID: 11400000, guid: f09df42f87d6f2742b77cfc44c79ac03, type: 2}
+  italic: {fileID: 11400000, guid: 5cd4f541c3c199549ba4106ef8abe085, type: 2}
+  semiBold: {fileID: 11400000, guid: d5c8235671440d44a847eccb1f72205e, type: 2}
+  coverText: {r: 0.9647059, g: 0.9372549, b: 0.8862745, a: 1}
+  heading: {r: 0.22745098, g: 0.16862746, b: 0.3882353, a: 1}
+  latin: {r: 0.41960785, g: 0.34117648, b: 0.65882355, a: 1}
+  body: {r: 0.16862746, g: 0.12941177, b: 0.27058825, a: 1}
+  resolution: {x: 900, y: 1200}

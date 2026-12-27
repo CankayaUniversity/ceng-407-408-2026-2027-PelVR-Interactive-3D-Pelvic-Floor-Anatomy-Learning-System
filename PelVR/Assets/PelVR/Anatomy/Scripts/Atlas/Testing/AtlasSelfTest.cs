@@ -181,6 +181,8 @@ namespace PelVR.Anatomy.Atlas
             var book = atlas.Book;
             yield return Shot("01_classroom_book_closed", new Vector3(0.05f, 1.62f, 0.02f), new Vector3(0.22f, 1.0f, 1.2f), 74f);
 
+            yield return BookLanguages(book);
+
             // pointing at the book
             hands.Right.Position = new Vector3(0.25f, 1.15f, 0.3f);
             hands.Right.PointAt(book.PointTarget.bounds.center);
@@ -465,6 +467,9 @@ namespace PelVR.Anatomy.Atlas
             Check(explorer.SelectConcept("hip_bone", "R"), "one side of a paired bone can be chosen");
             explorer.SetLanguage(AnatomyLanguage.Latin);
             yield return Wait(0.4f);
+            var latinPages = FindAnyObjectByType<AtlasBookPages>().Texts.ToList();
+            Check(latinPages.Contains("Os coxae") && latinPages.Contains("Ossa") && !latinPages.Any(t => Internal.IsMatch(t)), "book in Latin: names in Latin, the text in English");
+            yield return Shot("25_book_pages_LA", atlas.Book.transform.position + new Vector3(-0.12f, 0.55f, -0.25f), atlas.Book.transform.position + Vector3.up * 0.1f, 46f);
             yield return Shot("08_card_hip_la", Eyes, Eyes + new Vector3(0.3f, -0.15f, 1f), 60f);
             explorer.SetLanguage(AnatomyLanguage.Turkish);
             Check(found.Count == 0, $"no review states, course pages or ids in {cards} cards {string.Join(" / ", found.Take(6))}");
@@ -517,6 +522,33 @@ namespace PelVR.Anatomy.Atlas
                 }
             }
             return found;
+        }
+
+        IEnumerator BookLanguages(AtlasBook book)
+        {
+            var pages = FindAnyObjectByType<AtlasBookPages>();
+            var station = book.gameObject;
+            var data = atlas.Session.CatalogFor(atlas.Model);
+            var usual = PelVREvents.CurrentLang;
+            foreach (var lang in new[] { Lang.TR, Lang.PT, Lang.EN })
+            {
+                PelVREvents.SetLanguage(lang);
+                yield return null;
+                var language = AtlasExplorerSession.ToExplorer(lang);
+                var texts = pages.Texts.ToList();
+                Check(texts.Contains(data.Get("hip_bone").name.Get(language)) && texts.Contains(data.Get("hip_bone").definition.Get(language)) && texts.Contains(AtlasStrings.Get("book_subtitle", lang)),
+                    $"book in {lang}: cover and pages");
+                book.SetOpenness(0f);
+                yield return Shot($"25_book_cover_{lang}", book.transform.position + new Vector3(-0.12f, 0.55f, -0.25f), book.transform.position + Vector3.up * 0.1f, 46f);
+                book.SetOpenness(1f);
+                yield return Shot($"25_book_pages_{lang}", book.transform.position + new Vector3(-0.12f, 0.55f, -0.25f), book.transform.position + Vector3.up * 0.1f, 46f);
+                book.SetOpenness(0f);
+            }
+            log.AppendLine($"book letters {pages.Letters}, mesh vertices {pages.GetComponentsInChildren<TMPro.TextMeshPro>(true).Sum(t => t.mesh != null ? t.mesh.vertexCount : 0)}");
+            int drawings = pages.Drawings;
+            yield return Wait(0.3f);
+            Check(pages.Drawings == drawings && book.gameObject == station, "the pages are drawn once per language, the book stays the same object");
+            PelVREvents.SetLanguage(usual);
         }
 
         bool LabelsFree(int expected, out string clash)

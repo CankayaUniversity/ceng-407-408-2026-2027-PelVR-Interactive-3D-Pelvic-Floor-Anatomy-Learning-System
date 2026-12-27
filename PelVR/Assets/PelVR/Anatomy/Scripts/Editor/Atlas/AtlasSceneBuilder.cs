@@ -128,6 +128,8 @@ namespace PelVR.Anatomy.Atlas.EditorTools
             BuildPrompt(root.transform, settings, atlas, station.GetComponentInChildren<AtlasBook>(), hands);
             atlas.Configure(settings, shared, hands, session, pointer, labels, outline, ui, station.GetComponentInChildren<AtlasBook>(), dimmer, classroom, top);
 
+            Renderer BookPart(string part) => station.GetComponentsInChildren<Renderer>(true).First(r => r.name == part);
+            root.AddComponent<AtlasBookPages>().Configure(atlas, Asset<AtlasBookContent>("AtlasBookContent", FillBook), BookPart("FrontCover"), BookPart("LeftPages"), BookPart("RightPages"));
             root.AddComponent<AtlasPanelSwitch>().Configure(atlas);
 
             if (Object.FindAnyObjectByType<VirtualKeyboard>(FindObjectsInactive.Include) == null)
@@ -220,6 +222,36 @@ namespace PelVR.Anatomy.Atlas.EditorTools
                 kit.icons.Add(new AtlasUIKit.Icon { id = id, sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path) });
                 EditorUtility.SetDirty(kit);
             }
+        }
+
+        static void FillBook(AtlasBookContent content)
+        {
+            content.regular = Lettering("SourceSerif4-Regular");
+            content.italic = Lettering("SourceSerif4-Italic");
+            content.semiBold = Lettering("SourceSerif4-SemiBold");
+        }
+
+        /// <summary>A fixed font picture with the letters of the app's languages; nothing is added at run time.</summary>
+        static TMP_FontAsset Lettering(string name)
+        {
+            string path = $"{Art}/Fonts/{name} SDF.asset";
+            var asset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+            if (asset != null) return asset;
+            var font = AssetDatabase.LoadAssetAtPath<Font>($"{Art}/Fonts/{name}.ttf");
+            asset = TMP_FontAsset.CreateFontAsset(font, 60, 6, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 1024, 512, AtlasPopulationMode.Dynamic, false);
+            var letters = new System.Text.StringBuilder();
+            for (char c = ' '; c <= '~'; c++) letters.Append(c);
+            letters.Append("ÇçĞğİıÖöŞşÜüÂâÎîÛûÁáÀàÃãÉéÊêÍíÓóÔôÕõÚúªº–—‘’“”…·°");
+            if (!asset.TryAddCharacters(letters.ToString(), out string missing)) Debug.LogWarning($"PelVR atlas: {name} has no {missing}");
+            asset.atlasPopulationMode = AtlasPopulationMode.Static;
+            asset.name = name + " SDF";
+            asset.atlasTexture.name = name + " Atlas";
+            asset.material.name = name + " Material";
+            AssetDatabase.CreateAsset(asset, path);
+            AssetDatabase.AddObjectToAsset(asset.atlasTexture, asset);
+            AssetDatabase.AddObjectToAsset(asset.material, asset);
+            AssetDatabase.SaveAssetIfDirty(asset);
+            return asset;
         }
 
         // ------------------------------------------------------------------ book and stand
